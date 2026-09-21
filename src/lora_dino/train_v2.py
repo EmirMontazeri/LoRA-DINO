@@ -207,7 +207,18 @@ def main():
     for name, iou in zip(CLASSES, res["per_class"]):
         print(f"  {name:12s} {iou:5.2f}")
 
+    import subprocess
+    try:
+        sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"],
+                                      text=True, cwd=Path(__file__).parent).strip()
+        dirty = subprocess.check_output(["git", "status", "--porcelain"],
+                                        text=True, cwd=Path(__file__).parent).strip()
+        sha = sha + ("-dirty" if dirty else "")
+    except Exception:
+        sha = "unknown"
+
     (out / "results.json").write_text(json.dumps({
+        "commit": sha,
         "peak_vram_gb": torch.cuda.max_memory_allocated() / 1e9,
         "best_miou": best,
         "best_epoch": ckpt["epoch"] + 1,
