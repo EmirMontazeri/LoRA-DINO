@@ -106,6 +106,8 @@ def main():
                     help="'all', a rage like '6-11', or a list like '0,3,6'")
     ap.add_argument("--train-frac", type=float, default=1.0,
                     help="fraction of training crops to use")
+    ap.add_argument("--head-layers", nargs="+", type=int, default=[12],
+                    help="backbone layers to concatenate into the head")
     args = ap.parse_args()
 
     if not args.root:
@@ -125,7 +127,7 @@ def main():
         tuple(args.train_domains), tuple(args.val_domains),
         val_subset=args.val_subset, train_frac=args.train_frac)
     
-    model = DINOv2Seg()
+    model = DINOv2Seg(layers=tuple(args.head_layers))
     if args.lora_rank > 0:
         n_layers = model.backbone.config.num_hidden_layers
         layers = parse_layers(args.lora_layers, n_layers)

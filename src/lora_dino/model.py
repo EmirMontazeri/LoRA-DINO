@@ -62,7 +62,7 @@ def _set_module(root, dotted, new):
         setattr(parent, last, new)
 
 class DINOv2Seg(nn.Module):
-    def __init__(self, backbone=BACKBONE, num_classes=NUM_CLASSES):
+    def __init__(self, backbone=BACKBONE, num_classes=NUM_CLASSES, layers=(12,)):
         super().__init__()
         self.backbone = AutoModel.from_pretrained(backbone)
         for p in self.backbone.parameters():
@@ -71,7 +71,11 @@ class DINOv2Seg(nn.Module):
         cfg = self.backbone.config
         self.patch = cfg.patch_size
         self.n_skip = 1 + cfg.num_register_tokens
-        self.head = nn.Linear(cfg.hidden_size, num_classes)
+        self.layers = tuple(layers)
+        bad = [l for l in self.layers if not 1 <= l <= cfg.num_hidden_layers]
+        if bad:
+            raise ValueError(f"layer index out of range: {bad}")
+        self.head = nn.Linear(cfg.hidden_size * len(self.layers), num_classes)
         self.lora_attached = False
 
     def train(self, mode=True):
@@ -87,9 +91,11 @@ class DINOv2Seg(nn.Module):
         h, w = H // self.patch, W // self.patch
 
         with (nullcontext() if self.lora_attached else torch.no_grad()):
-            tokens = self.backbone(pixel_values=x).last_hidden_state
+            hs = self.backbone(pixel_values=x,
+                               output_hidden_states=True).hidden_states
 
-        tokens = tokens[:, self.n_skip:, :]          # (B, h*w, D)
+        tokens = torch.cat([self.backbone.layernorm(hs[l])[:, self.n_skip:, :]
+                            for l in self.layers], dim=-1)   # (B, h*w, D*len)
         logits = self.head(tokens)                   # (B, h*w, C)
         logits = logits.transpose(1, 2).reshape(B, -1, h, w)
         return F.interpolate(logits, size=(H, W),
