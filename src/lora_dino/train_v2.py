@@ -17,6 +17,7 @@ from torch.utils.data import DataLoader
 from .data import LoveDA, NUM_CLASSES, IGNORE_INDEX, CLASSES
 from .metrics import ConfusionMatrix
 from .model import DINOv2Seg, count_params, attach_lora, trainable_state
+from .losses import CEPlusLovasz
 
 
 def _seed_worker(worker_id):
@@ -108,6 +109,8 @@ def main():
                     help="fraction of training crops to use")
     ap.add_argument("--head-layers", nargs="+", type=int, default=[12],
                     help="backbone layers to concatenate into the head")
+    ap.add_argument("--lovasz", type=float, default=0.0,
+                    help="weight on the Lovasz-Softmax term; 0 = plain cross-entropy")
     args = ap.parse_args()
 
     if not args.root:
@@ -162,8 +165,9 @@ def main():
     opt = torch.optim.AdamW(groups)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(
         opt, T_max=args.epochs * len(train_ld))
-    crit = nn.CrossEntropyLoss(ignore_index=IGNORE_INDEX)
-
+    crit = CEPlusLovasz(ignore_index=IGNORE_INDEX, weight=args.lovasz)
+    if args.lovasz:
+        print(f"loss: CE + {args.lovasz:g} * Lovasz-Softmax")
     best = 0.0
 
     for ep in range(args.epochs):
