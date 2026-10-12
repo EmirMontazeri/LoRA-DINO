@@ -173,6 +173,9 @@ def main():
         groups.append({"params": lora_p,
                        "lr": args.lora_lr or args.lr / 10,
                        "weight_decay": 0.0})
+    print("optimizer: " + " / ".join(
+        f"{n} lr {g['lr']:g}" for n, g in
+        zip(["head"] + (["backbone"] if bb_p else []) + (["lora"] if lora_p else []), groups)))
     opt = torch.optim.AdamW(groups)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(
         opt, T_max=args.epochs * len(train_ld))
