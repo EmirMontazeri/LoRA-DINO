@@ -111,6 +111,9 @@ def main():
                     help="backbone layers to concatenate into the head")
     ap.add_argument("--lovasz", type=float, default=0.0,
                     help="weight on the Lovasz-Softmax term; 0 = plain cross-entropy")
+    ap.add_argument("--full-ft", action="store_true",
+                    help="unfreeze the whole backbone (upper-bound run)")
+    ap.add_argument("--backbone-lr", type=float, default=1e-5)
     args = ap.parse_args()
 
     if not args.root:
@@ -144,6 +147,13 @@ def main():
               f"targets {args.lora_targets}, rank {args.lora_rank}, "
               f"alpha {args.lora_alpha}, scaling alpha/sqrt(r) = "
               f"{args.lora_alpha / args.lora_rank ** 0.5:.3f}")
+    if args.full_ft:
+        if args.lora_rank > 0:
+            raise SystemExit("--full-ft and --lora-rank are mutually exclusive")
+        for p in model.backbone.parameters():
+            p.requires_grad = True
+        model.lora_attached = True   # forward() uses this flag to allow grad flow
+        print(f"full fine-tune: backbone lr {args.backbone_lr:g}")
     model = model.to(device)
     torch.cuda.reset_peak_memory_stats()
     total, trainable, pct = count_params(model)
@@ -151,17 +161,18 @@ def main():
 
     named = [(n, p) for n, p in model.named_parameters() if p.requires_grad]
     lora_p = [p for n, p in named if "lora_" in n]
-    head_p = [p for n, p in named if "lora_" not in n]
+    bb_p = [p for n, p in named if n.startswith("backbone.") and "lora_" not in n]
+    head_p = [p for n, p in named if not n.startswith("backbone.")]
     if args.lora_rank > 0 and not lora_p:
         raise SystemExit("--lora-rank set but no LoRA parameters are trainable")
 
     groups = [{"params": head_p, "lr": args.lr, "weight_decay": 1e-4}]
+    if bb_p:
+        groups.append({"params": bb_p, "lr": args.backbone_lr, "weight_decay": 0.05})
     if lora_p:
         groups.append({"params": lora_p,
                        "lr": args.lora_lr or args.lr / 10,
                        "weight_decay": 0.0})
-        print(f"optimizer: head lr {args.lr:g} / lora lr "
-              f"{args.lora_lr or args.lr / 10:g}")
     opt = torch.optim.AdamW(groups)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(
         opt, T_max=args.epochs * len(train_ld))
