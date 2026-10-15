@@ -62,7 +62,7 @@ def _set_module(root, dotted, new):
         setattr(parent, last, new)
 
 class DINOv2Seg(nn.Module):
-    def __init__(self, backbone=BACKBONE, num_classes=NUM_CLASSES, layers=(12,)):
+    def __init__(self, backbone=BACKBONE, num_classes=NUM_CLASSES, layers=None):
         super().__init__()
         self.backbone = AutoModel.from_pretrained(backbone)
         for p in self.backbone.parameters():
@@ -71,7 +71,7 @@ class DINOv2Seg(nn.Module):
         cfg = self.backbone.config
         self.patch = cfg.patch_size
         self.n_skip = 1 + cfg.num_register_tokens
-        self.layers = tuple(layers)
+        self.layers = tuple(layers) if layers else (cfg.num_hidden_layers,)
         bad = [l for l in self.layers if not 1 <= l <= cfg.num_hidden_layers]
         if bad:
             raise ValueError(f"layer index out of range: {bad}")

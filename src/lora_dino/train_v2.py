@@ -113,7 +113,9 @@ def main():
                     help="weight on the Lovasz-Softmax term; 0 = plain cross-entropy")
     ap.add_argument("--full-ft", action="store_true",
                     help="unfreeze the whole backbone (upper-bound run)")
-    ap.add_argument("--backbone-lr", type=float, default=1e-5)
+    ap.add_argument("--backbone", default="facebook/dinov2-with-registers-base")
+    ap.add_argument("--head-layers", nargs="+", type=int, default=None,
+                    help="backbone layers to concatenate; default = last layer only")
     args = ap.parse_args()
 
     if not args.root:
@@ -133,7 +135,8 @@ def main():
         tuple(args.train_domains), tuple(args.val_domains),
         val_subset=args.val_subset, train_frac=args.train_frac)
     
-    model = DINOv2Seg(layers=tuple(args.head_layers))
+    model = DINOv2Seg(backbone=args.backbone,
+                      layers=tuple(args.head_layers) if args.head_layers else None)
     if args.lora_rank > 0:
         n_layers = model.backbone.config.num_hidden_layers
         layers = parse_layers(args.lora_layers, n_layers)
