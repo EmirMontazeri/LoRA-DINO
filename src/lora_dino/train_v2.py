@@ -107,8 +107,6 @@ def main():
                     help="'all', a rage like '6-11', or a list like '0,3,6'")
     ap.add_argument("--train-frac", type=float, default=1.0,
                     help="fraction of training crops to use")
-    ap.add_argument("--head-layers", nargs="+", type=int, default=[12],
-                    help="backbone layers to concatenate into the head")
     ap.add_argument("--lovasz", type=float, default=0.0,
                     help="weight on the Lovasz-Softmax term; 0 = plain cross-entropy")
     ap.add_argument("--full-ft", action="store_true",
