@@ -15,6 +15,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 
 from .data import LoveDA, NUM_CLASSES, IGNORE_INDEX, CLASSES
+from .isaid import ISAID, CLASSES as ISAID_CLASSES
 from .metrics import ConfusionMatrix
 from .model import DINOv2Seg, count_params, attach_lora, trainable_state
 from .losses import CEPlusLovasz
@@ -42,8 +43,11 @@ def parse_layers(spec, n_layers):
     return sorted(out)
 
 def build_loaders(root, crop, batch, workers, train_domains, val_domains,
-                  val_subset=0, train_frac=1.0):
-    train_ds = LoveDA(root, "Train", train_domains, crop=crop, train=True)
+                  val_subset=0, train_frac=1.0, dataset="loveda"):
+    if dataset == "isaid":
+        train_ds = ISAID(root, "train", crop=crop, train=True)
+    else:
+        train_ds = LoveDA(root, "Train", train_domains, crop=crop, train=True)
 
     if train_frac < 1.0:
         rng = np.random.default_rng(12345)          # fixed: same subset for every run
@@ -52,7 +56,10 @@ def build_loaders(root, crop, batch, workers, train_domains, val_domains,
         train_ds.index = [train_ds.index[i] for i in keep]
         print(f"train subset: {len(train_ds.index)} crops ({train_frac:.0%})")
 
-    val_ds = LoveDA(root, "Val", val_domains, crop=crop, train=False)
+    if dataset == "isaid":
+        val_ds = ISAID(root, "val", crop=crop, train=False)
+    else:
+        val_ds = LoveDA(root, "Val", val_domains, crop=crop, train=False)
 
     if val_subset and val_subset < len(val_ds.index):
         stride = len(val_ds.index) // val_subset
@@ -71,9 +78,9 @@ def build_loaders(root, crop, batch, workers, train_domains, val_domains,
 
 
 @torch.no_grad()
-def evaluate(model, loader, device):
+def evaluate(model, loader, device, n_cls):
     model.eval()
-    cm = ConfusionMatrix(NUM_CLASSES, device=device)
+    cm = ConfusionMatrix(n_cls, device=device)
     for img, msk in loader:
         img, msk = img.to(device, non_blocking=True), msk.to(device, non_blocking=True)
         with torch.autocast("cuda", dtype=torch.bfloat16):
@@ -112,9 +119,14 @@ def main():
     ap.add_argument("--full-ft", action="store_true",
                     help="unfreeze the whole backbone (upper-bound run)")
     ap.add_argument("--backbone", default="facebook/dinov2-with-registers-base")
+    ap.add_argument("--backbone-lr", type=float, default=1e-5)
     ap.add_argument("--head-layers", nargs="+", type=int, default=None,
                     help="backbone layers to concatenate; default = last layer only")
+    ap.add_argument("--dataset", choices = ["loveda", "isaid"], default = "loveda")
     args = ap.parse_args()
+
+    classes = ISAID_CLASSES if args.dataset == "isaid" else CLASSES
+    n_cls = len(classes)
 
     if not args.root:
         raise SystemExit("set --root or the LOVEDA_ROOT env var")
@@ -131,9 +143,10 @@ def main():
     _, _, train_ld, val_ld = build_loaders(
         args.root, args.crop, args.batch, args.workers,
         tuple(args.train_domains), tuple(args.val_domains),
-        val_subset=args.val_subset, train_frac=args.train_frac)
+        val_subset=args.val_subset, train_frac=args.train_frac,
+        dataset=args.dataset)
     
-    model = DINOv2Seg(backbone=args.backbone,
+    model = DINOv2Seg(backbone=args.backbone, num_classes=n_cls,
                       layers=tuple(args.head_layers) if args.head_layers else None)
     if args.lora_rank > 0:
         n_layers = model.backbone.config.num_hidden_layers
@@ -203,7 +216,7 @@ def main():
 
         last = (ep + 1) == args.epochs
         if (ep + 1) % args.eval_every == 0 or last:
-            res = evaluate(model, val_ld, device)
+            res = evaluate(model, val_ld, device, n_cls)
             final_res = res
             print(f"ep {ep+1:02d}/{args.epochs}  "
                   f"loss {running/len(train_ld):.4f}  "
@@ -223,9 +236,9 @@ def main():
     _missing, unexpected = model.load_state_dict(ckpt["state"], strict=False)
     assert not unexpected, f"unexpected keys: {unexpected[:5]}"
 
-    res = evaluate(model, val_ld, device)
+    res = evaluate(model, val_ld, device, n_cls)
     print(f"per-class IoU (epoch {ckpt['epoch']+1}):")
-    for name, iou in zip(CLASSES, res["per_class"]):
+    for name, iou in zip(classes, res["per_class"]):
         print(f"  {name:12s} {iou:5.2f}")
 
     import subprocess
@@ -244,10 +257,10 @@ def main():
         "best_miou": best,
         "best_epoch": ckpt["epoch"] + 1,
         "oa": res["oa"],
-        "per_class": dict(zip(CLASSES, res["per_class"])),
+        "per_class": dict(zip(classes, res["per_class"])),
         "final_miou": final_res["miou"],
         "final_oa": final_res["oa"],
-        "final_per_class": dict(zip(CLASSES, final_res["per_class"])),
+        "final_per_class": dict(zip(classes, final_res["per_class"])),
         "lora": {"rank": args.lora_rank, "alpha": args.lora_alpha,
                  "targets": args.lora_targets,
                  "lr": args.lora_lr or args.lr / 10} if args.lora_rank else None,
