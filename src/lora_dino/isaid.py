@@ -15,6 +15,7 @@ import numpy as np
 import torch
 from PIL import Image
 from torch.utils.data import Dataset
+from .data import owned_from
 
 Image.MAX_IMAGE_PIXELS = None          # iSAID exceeds PIL's decompression guard
 
@@ -60,9 +61,10 @@ def rgb_to_index(mask_rgb):
 
 
 class ISAID(Dataset):
-    def __init__(self, root, split="train", crop=518, train=True):
+    def __init__(self, root, split="train", crop=518, train=True, dedup_overlap=False):
         self.crop = crop
         self.train = train
+        self.dedup_overlap = dedup_overlap
 
         root = Path(root)
         img_dir = root / split / "images"
@@ -151,6 +153,11 @@ class ISAID(Dataset):
 
         img = img[y:y + c, x:x + c]
         msk = msk[y:y + c, x:x + c]
+
+        if not self.train and self.dedup_overlap:
+            msk = msk.copy()      # the slice is a view into the cached mask
+            msk[:owned_from(y, self._starts(H, c), c)] = IGNORE_INDEX
+            msk[:, :owned_from(x, self._starts(W, c), c)] = IGNORE_INDEX
 
         # Images smaller than the crop are padded, never upscaled: black
         # pixels, and ignore labels so the padding is never scored or trained on.

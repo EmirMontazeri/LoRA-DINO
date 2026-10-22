@@ -43,7 +43,7 @@ def parse_layers(spec, n_layers):
     return sorted(out)
 
 def build_loaders(root, crop, batch, workers, train_domains, val_domains,
-                  val_subset=0, train_frac=1.0, dataset="loveda"):
+                  val_subset=0, train_frac=1.0, dataset="loveda", dedup=False):
     if dataset == "isaid":
         train_ds = ISAID(root, "train", crop=crop, train=True)
     else:
@@ -57,9 +57,10 @@ def build_loaders(root, crop, batch, workers, train_domains, val_domains,
         print(f"train subset: {len(train_ds.index)} crops ({train_frac:.0%})")
 
     if dataset == "isaid":
-        val_ds = ISAID(root, "val", crop=crop, train=False)
+        val_ds = ISAID(root, "val", crop=crop, train=False, dedup_overlap=dedup)
     else:
-        val_ds = LoveDA(root, "Val", val_domains, crop=crop, train=False)
+        val_ds = LoveDA(root, "Val", val_domains, crop=crop, train=False,
+                        dedup_overlap=dedup)
 
     if val_subset and val_subset < len(val_ds.index):
         stride = len(val_ds.index) // val_subset
@@ -87,6 +88,37 @@ def evaluate(model, loader, device, n_cls):
             logits = model(img)
         cm.update(logits.argmax(1), msk)
     return cm.compute()
+
+
+def build_model(args, n_cls):
+    """Backbone + head + LoRA / full-FT setup, exactly as a run was trained.
+
+    Shared with scripts/rescore.py so a checkpoint is always reloaded into an
+    identically-constructed model, never a reconstruction of it.
+    """
+    model = DINOv2Seg(backbone=args.backbone, num_classes=n_cls,
+                      layers=tuple(args.head_layers) if args.head_layers else None)
+    if args.lora_rank > 0:
+        n_layers = model.backbone.config.num_hidden_layers
+        layers = parse_layers(args.lora_layers, n_layers)
+        rpl = {i: (args.lora_rank if i in layers else 0) for i in range(n_layers)}
+        attached = attach_lora(model, rank=args.lora_rank, alpha=args.lora_alpha,
+                               targets=tuple(args.lora_targets),
+                               ranks_per_layer=rpl)
+        if not attached:
+            raise SystemExit("no LoRA modules attached -- check --lora-layers/--lora-targets")
+        print(f"LoRA: {len(attached)} modules on layers {layers}, "
+              f"targets {args.lora_targets}, rank {args.lora_rank}, "
+              f"alpha {args.lora_alpha}, scaling alpha/sqrt(r) = "
+              f"{args.lora_alpha / args.lora_rank ** 0.5:.3f}")
+    if args.full_ft:
+        if args.lora_rank > 0:
+            raise SystemExit("--full-ft and --lora-rank are mutually exclusive")
+        for p in model.backbone.parameters():
+            p.requires_grad = True
+        model.lora_attached = True   # forward() uses this flag to allow grad flow
+        print(f"full fine-tune: backbone lr {args.backbone_lr:g}")
+    return model
 
 
 def main():
@@ -123,6 +155,9 @@ def main():
     ap.add_argument("--head-layers", nargs="+", type=int, default=None,
                     help="backbone layers to concatenate; default = last layer only")
     ap.add_argument("--dataset", choices = ["loveda", "isaid"], default = "loveda")
+    ap.add_argument("--eval-protocol", choices=["once", "overlap"], default="once",
+                    help="once = every val pixel scored exactly once (default); "
+                         "overlap = legacy, flush-edge overlaps scored twice")
     args = ap.parse_args()
 
     classes = ISAID_CLASSES if args.dataset == "isaid" else CLASSES
@@ -144,30 +179,10 @@ def main():
         args.root, args.crop, args.batch, args.workers,
         tuple(args.train_domains), tuple(args.val_domains),
         val_subset=args.val_subset, train_frac=args.train_frac,
-        dataset=args.dataset)
-    
-    model = DINOv2Seg(backbone=args.backbone, num_classes=n_cls,
-                      layers=tuple(args.head_layers) if args.head_layers else None)
-    if args.lora_rank > 0:
-        n_layers = model.backbone.config.num_hidden_layers
-        layers = parse_layers(args.lora_layers, n_layers)
-        rpl = {i: (args.lora_rank if i in layers else 0) for i in range(n_layers)}
-        attached = attach_lora(model, rank=args.lora_rank, alpha=args.lora_alpha,
-                               targets=tuple(args.lora_targets),
-                               ranks_per_layer=rpl)
-        if not attached:
-            raise SystemExit("no LoRA modules attached -- check --lora-layers/--lora-targets")
-        print(f"LoRA: {len(attached)} modules on layers {layers}, "
-              f"targets {args.lora_targets}, rank {args.lora_rank}, "
-              f"alpha {args.lora_alpha}, scaling alpha/sqrt(r) = "
-              f"{args.lora_alpha / args.lora_rank ** 0.5:.3f}")
-    if args.full_ft:
-        if args.lora_rank > 0:
-            raise SystemExit("--full-ft and --lora-rank are mutually exclusive")
-        for p in model.backbone.parameters():
-            p.requires_grad = True
-        model.lora_attached = True   # forward() uses this flag to allow grad flow
-        print(f"full fine-tune: backbone lr {args.backbone_lr:g}")
+        dataset=args.dataset, dedup=(args.eval_protocol == "once"))
+    print(f"eval protocol: {args.eval_protocol}")
+
+    model = build_model(args, n_cls)
     model = model.to(device)
     torch.cuda.reset_peak_memory_stats()
     total, trainable, pct = count_params(model)
@@ -230,6 +245,11 @@ def main():
             print(f"ep {ep+1:02d}/{args.epochs}  "
                   f"loss {running/len(train_ld):.4f}  "
                   f"({time.time()-t0:.0f}s)")
+
+    # Final-epoch weights: the reported number is final mIoU, so these are the
+    # weights any later rescoring must use.  Saved before best.pt is loaded.
+    torch.save({"state": trainable_state(model),
+                "miou": final_res["miou"], "epoch": args.epochs - 1}, out / "last.pt")
 
     print(f"\nbest mIoU {best:.2f}")
     ckpt = torch.load(out / "best.pt", weights_only=True)

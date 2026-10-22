@@ -20,11 +20,26 @@ MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 
+def owned_from(start, starts, crop):
+    """Offset inside the tile at `start` where its *own* pixels begin.
+
+    The last tile is placed flush against the edge, so it overlaps the one
+    before it.  Pixels before this offset were already covered by the previous
+    tile; masking them to ignore makes every pixel count exactly once, while
+    the model still sees the full crop as context.  Shared by both datasets.
+    """
+    k = starts.index(start)
+    if k == 0:
+        return 0
+    return max(0, starts[k - 1] + crop - start)
+
+
 class LoveDA(Dataset):
     def __init__(self, root, split="Train", domains=("Urban", "Rural"),
-                 crop=518, train=True):
+                 crop=518, train=True, dedup_overlap=False):
         self.crop = crop
         self.train = train
+        self.dedup_overlap = dedup_overlap   # val only: score each pixel once
 
         self.items = []
         for dom in domains:
@@ -98,6 +113,12 @@ class LoveDA(Dataset):
         remapped = np.full_like(msk, IGNORE_INDEX)
         keep = msk > 0
         remapped[keep] = msk[keep] - 1
+
+        if not self.train and self.dedup_overlap:
+            c = self.crop
+            remapped[:owned_from(y, self._starts(H, c), c)] = IGNORE_INDEX
+            remapped[:, :owned_from(x, self._starts(W, c), c)] = IGNORE_INDEX
+
         msk = torch.from_numpy(remapped)
 
         return img, msk
