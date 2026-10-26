@@ -37,12 +37,17 @@ SET_HERE = {"root", "out", "eval_protocol"}
 def plan():
     """(group, source run, new name, overrides), in priority order."""
     P = []
-    # 1. Rank sweep, ViT-B, n=3 -- the paper's spine.
+    # 1. Rank sweep, ViT-B, n=3 -- the paper's spine.  Sources are the verified
+    #    commit-093a910 set: v2_* for probe/r1/r2/r8, and v2_*_s0 plus the
+    #    batch-32 lora_*_s1/s2 for r4/r16/r32.  (probe_s* and the remaining
+    #    lora_* runs are an older batch-16, eval-every-5 generation.)
     for s in range(3):
-        P.append(("1 rank sweep", f"probe_s{s}", f"probe_s{s}", {}))
+        P.append(("1 rank sweep", f"v2_probe_s{s}", f"probe_s{s}", {}))
     for r in (1, 2, 4, 8, 16, 32):
         for s in range(3):
-            P.append(("1 rank sweep", f"lora_r{r}_s{s}", f"lora_r{r}_s{s}", {}))
+            src = (f"v2_r{r}_s{s}" if r in (1, 2, 8) or s == 0
+                   else f"lora_r{r}_s{s}")
+            P.append(("1 rank sweep", src, f"lora_r{r}_s{s}", {}))
     # 2. Backbone scale at matched batch 8.
     for b in ("vits", "vitb", "vitl"):
         P.append(("2 backbone scale", f"b8_{b}_probe_s0", f"b8_{b}_probe_s0", {}))
@@ -129,6 +134,16 @@ def main():
         if args.get("train_frac", 1.0) < 1.0:
             args["eval_every"] = max(1, args["epochs"] // 30)
         args.update(over)
+
+        # Study protocol guard: batch 8 for the backbone-scale group, 32 for
+        # everything else; eval every epoch except the data-fraction runs.
+        want_batch = 8 if g.startswith("2 ") else 32
+        want_ee = max(1, args["epochs"] // 30) if args.get("train_frac", 1.0) < 1.0 else 1
+        if args.get("batch") != want_batch or args.get("eval_every") != want_ee:
+            problems.append(f"{src}: batch {args.get('batch')} / eval_every "
+                            f"{args.get('eval_every')}, expected {want_batch} / "
+                            f"{want_ee} -- skipped")
+            continue
 
         new = f"p2_{name}"
         cmd = (f'uv run python -m lora_dino.train_v2 --root "{a.root}" '

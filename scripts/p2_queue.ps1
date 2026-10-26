@@ -6,63 +6,63 @@ $env:PYTHONUNBUFFERED = '1'   # piped output would otherwise arrive in bursts
 
 # ===== 1 rank sweep =====
 if (-not (Test-Path runs/p2_probe_s0/results.json)) {
-    Write-Host "`n===== p2_probe_s0  (from probe_s0)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_probe_s0  (from v2_probe_s0)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_probe_s0 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_probe_s0 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 0 2>&1 | Tee-Object -FilePath runs/p2_probe_s0/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_probe_s0 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 0 --lora-rank 0 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_probe_s0/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_probe_s0  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_probe_s1/results.json)) {
-    Write-Host "`n===== p2_probe_s1  (from probe_s1)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_probe_s1  (from v2_probe_s1)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_probe_s1 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_probe_s1 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 1 2>&1 | Tee-Object -FilePath runs/p2_probe_s1/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_probe_s1 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 1 --lora-rank 0 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_probe_s1/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_probe_s1  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_probe_s2/results.json)) {
-    Write-Host "`n===== p2_probe_s2  (from probe_s2)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_probe_s2  (from v2_probe_s2)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_probe_s2 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_probe_s2 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 2 2>&1 | Tee-Object -FilePath runs/p2_probe_s2/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_probe_s2 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 2 --lora-rank 0 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_probe_s2/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_probe_s2  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r1_s0/results.json)) {
-    Write-Host "`n===== p2_lora_r1_s0  (from lora_r1_s0)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_lora_r1_s0  (from v2_r1_s0)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_lora_r1_s0 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r1_s0 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 0 --lora-rank 1 --lora-alpha 8.0 --lora-targets query value 2>&1 | Tee-Object -FilePath runs/p2_lora_r1_s0/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r1_s0 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 0 --lora-rank 1 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_lora_r1_s0/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r1_s0  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r1_s1/results.json)) {
-    Write-Host "`n===== p2_lora_r1_s1  (from lora_r1_s1)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_lora_r1_s1  (from v2_r1_s1)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_lora_r1_s1 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r1_s1 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 1 --lora-rank 1 --lora-alpha 8.0 --lora-targets query value 2>&1 | Tee-Object -FilePath runs/p2_lora_r1_s1/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r1_s1 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 1 --lora-rank 1 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_lora_r1_s1/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r1_s1  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r1_s2/results.json)) {
-    Write-Host "`n===== p2_lora_r1_s2  (from lora_r1_s2)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_lora_r1_s2  (from v2_r1_s2)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_lora_r1_s2 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r1_s2 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 2 --lora-rank 1 --lora-alpha 8.0 --lora-targets query value 2>&1 | Tee-Object -FilePath runs/p2_lora_r1_s2/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r1_s2 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 2 --lora-rank 1 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_lora_r1_s2/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r1_s2  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r2_s0/results.json)) {
-    Write-Host "`n===== p2_lora_r2_s0  (from lora_r2_s0)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_lora_r2_s0  (from v2_r2_s0)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_lora_r2_s0 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r2_s0 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 0 --lora-rank 2 --lora-alpha 8.0 --lora-targets query value 2>&1 | Tee-Object -FilePath runs/p2_lora_r2_s0/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r2_s0 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 0 --lora-rank 2 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_lora_r2_s0/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r2_s0  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r2_s1/results.json)) {
-    Write-Host "`n===== p2_lora_r2_s1  (from lora_r2_s1)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_lora_r2_s1  (from v2_r2_s1)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_lora_r2_s1 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r2_s1 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 1 --lora-rank 2 --lora-alpha 8.0 --lora-targets query value 2>&1 | Tee-Object -FilePath runs/p2_lora_r2_s1/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r2_s1 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 1 --lora-rank 2 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_lora_r2_s1/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r2_s1  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r2_s2/results.json)) {
-    Write-Host "`n===== p2_lora_r2_s2  (from lora_r2_s2)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_lora_r2_s2  (from v2_r2_s2)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_lora_r2_s2 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r2_s2 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 2 --lora-rank 2 --lora-alpha 8.0 --lora-targets query value 2>&1 | Tee-Object -FilePath runs/p2_lora_r2_s2/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r2_s2 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 2 --lora-rank 2 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_lora_r2_s2/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r2_s2  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r4_s0/results.json)) {
-    Write-Host "`n===== p2_lora_r4_s0  (from lora_r4_s0)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_lora_r4_s0  (from v2_r4_s0)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_lora_r4_s0 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r4_s0 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 0 --lora-rank 4 --lora-alpha 8.0 --lora-targets query value 2>&1 | Tee-Object -FilePath runs/p2_lora_r4_s0/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r4_s0 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 0 --lora-rank 4 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_lora_r4_s0/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r4_s0  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r4_s1/results.json)) {
@@ -78,27 +78,27 @@ if (-not (Test-Path runs/p2_lora_r4_s2/results.json)) {
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r4_s2  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r8_s0/results.json)) {
-    Write-Host "`n===== p2_lora_r8_s0  (from lora_r8_s0)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_lora_r8_s0  (from v2_r8_s0)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_lora_r8_s0 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r8_s0 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 0 --lora-rank 8 --lora-alpha 8.0 --lora-targets query value 2>&1 | Tee-Object -FilePath runs/p2_lora_r8_s0/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r8_s0 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 0 --lora-rank 8 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_lora_r8_s0/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r8_s0  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r8_s1/results.json)) {
-    Write-Host "`n===== p2_lora_r8_s1  (from lora_r8_s1)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_lora_r8_s1  (from v2_r8_s1)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_lora_r8_s1 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r8_s1 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 1 --lora-rank 8 --lora-alpha 8.0 --lora-targets query value 2>&1 | Tee-Object -FilePath runs/p2_lora_r8_s1/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r8_s1 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 1 --lora-rank 8 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_lora_r8_s1/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r8_s1  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r8_s2/results.json)) {
-    Write-Host "`n===== p2_lora_r8_s2  (from lora_r8_s2)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_lora_r8_s2  (from v2_r8_s2)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_lora_r8_s2 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r8_s2 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 2 --lora-rank 8 --lora-alpha 8.0 --lora-targets query value 2>&1 | Tee-Object -FilePath runs/p2_lora_r8_s2/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r8_s2 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 2 --lora-rank 8 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_lora_r8_s2/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r8_s2  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r16_s0/results.json)) {
-    Write-Host "`n===== p2_lora_r16_s0  (from lora_r16_s0)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_lora_r16_s0  (from v2_r16_s0)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_lora_r16_s0 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r16_s0 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 0 --lora-rank 16 --lora-alpha 8.0 --lora-targets query value 2>&1 | Tee-Object -FilePath runs/p2_lora_r16_s0/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r16_s0 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 0 --lora-rank 16 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_lora_r16_s0/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r16_s0  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r16_s1/results.json)) {
@@ -114,9 +114,9 @@ if (-not (Test-Path runs/p2_lora_r16_s2/results.json)) {
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r16_s2  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r32_s0/results.json)) {
-    Write-Host "`n===== p2_lora_r32_s0  (from lora_r32_s0)  $(Get-Date -Format s) ====="
+    Write-Host "`n===== p2_lora_r32_s0  (from v2_r32_s0)  $(Get-Date -Format s) ====="
     New-Item -ItemType Directory -Force runs/p2_lora_r32_s0 | Out-Null
-    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r32_s0 --eval-protocol once --epochs 30 --batch 16 --crop 518 --lr 0.002 --workers 4 --eval-every 5 --val-subset 0 --seed 0 --lora-rank 32 --lora-alpha 8.0 --lora-targets query value 2>&1 | Tee-Object -FilePath runs/p2_lora_r32_s0/train.log
+    uv run python -m lora_dino.train_v2 --root "D:\Userfiles\documents\cvpr\datasets\loveda" --out runs/p2_lora_r32_s0 --eval-protocol once --epochs 30 --batch 32 --crop 518 --lr 0.002 --workers 4 --eval-every 1 --val-subset 0 --seed 0 --lora-rank 32 --lora-alpha 8.0 --lora-targets query value --train-domains Urban Rural --val-domains Urban Rural --lora-layers all --train-frac 1.0 2>&1 | Tee-Object -FilePath runs/p2_lora_r32_s0/train.log
     if ($LASTEXITCODE -ne 0) { Add-Content runs/p2_failed.txt "p2_lora_r32_s0  $(Get-Date -Format s)" }
 }
 if (-not (Test-Path runs/p2_lora_r32_s1/results.json)) {
