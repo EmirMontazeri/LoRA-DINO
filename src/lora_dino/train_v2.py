@@ -43,18 +43,23 @@ def parse_layers(spec, n_layers):
     return sorted(out)
 
 def build_loaders(root, crop, batch, workers, train_domains, val_domains,
-                  val_subset=0, train_frac=1.0, dataset="loveda", dedup=False):
+                  val_subset=0, train_frac=1.0, dataset="loveda", dedup=False,
+                  subset_seed=12345):
     if dataset == "isaid":
         train_ds = ISAID(root, "train", crop=crop, train=True)
     else:
         train_ds = LoveDA(root, "Train", train_domains, crop=crop, train=True)
 
     if train_frac < 1.0:
-        rng = np.random.default_rng(12345)          # fixed: same subset for every run
+        # Nested subsets: shuffle the training list once per subset seed and
+        # keep the first k.  For a fixed seed every smaller fraction is
+        # contained in every larger one (5% < 10% < 25% < 50%), so changing
+        # the fraction only adds images, never swaps them.
+        rng = np.random.default_rng(subset_seed)
         k = max(1, int(len(train_ds.index) * train_frac))
-        keep = sorted(rng.choice(len(train_ds.index), k, replace=False))
+        keep = sorted(rng.permutation(len(train_ds.index))[:k])
         train_ds.index = [train_ds.index[i] for i in keep]
-        print(f"train subset: {len(train_ds.index)} crops ({train_frac:.0%})")
+        print(f"train subset: {len(train_ds.index)} crops ({train_frac:.0%})", f"subset seed {subset_seed}")
 
     if dataset == "isaid":
         val_ds = ISAID(root, "val", crop=crop, train=False, dedup_overlap=dedup)
@@ -158,7 +163,12 @@ def main():
     ap.add_argument("--eval-protocol", choices=["once", "overlap"], default="once",
                     help="once = every val pixel scored exactly once (default); "
                          "overlap = legacy, flush-edge overlaps scored twice")
+    ap.add_argument("--subset-seed", type=int, default=None,
+                    help="seed the nested training-subset shuffle (only used with --train-frac <1); default 12345 + --seed")
     args = ap.parse_args()
+
+    if args.train_frac < 1.0 and args.subset_seed is None:
+        args.subset_seed = 12345 + args.seed
 
     classes = ISAID_CLASSES if args.dataset == "isaid" else CLASSES
     n_cls = len(classes)
@@ -179,7 +189,8 @@ def main():
         args.root, args.crop, args.batch, args.workers,
         tuple(args.train_domains), tuple(args.val_domains),
         val_subset=args.val_subset, train_frac=args.train_frac,
-        dataset=args.dataset, dedup=(args.eval_protocol == "once"))
+        dataset=args.dataset, dedup=(args.eval_protocol == "once"),
+        subset_seed=args.subset_seed)
     print(f"eval protocol: {args.eval_protocol}")
 
     model = build_model(args, n_cls)
