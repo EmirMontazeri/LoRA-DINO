@@ -53,7 +53,7 @@ def main():
     dev = "cuda" if torch.cuda.is_available() else "cpu"
 
     ds = LoveDA(args.root, "Val", args.val_domains,
-                crop=args.crop, train=False)
+                crop=args.crop, train=False, dedup_overlap=True)  # protocol 2
 
     if args.val_subset and args.val_subset < len(ds.index):
         stride = len(ds.index) // args.val_subset
