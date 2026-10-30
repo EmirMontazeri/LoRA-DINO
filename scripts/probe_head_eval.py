@@ -1,8 +1,9 @@
 """Transplant probe-fitted linear heads into DINOv2Seg and evaluate mIoU.
 
-Decomposes the gap between token-level probe accuracy (~96-98%) and dense
-segmentation mIoU (~53.6) by dropping the probe's simplifications one at a
-time:
+Asks whether the trained linear head already extracts what is linearly
+available in the features.  Heads are fitted convexly (logistic regression)
+on Train-split tokens and evaluated densely on Val, dropping the separability
+probe's simplifications one at a time:
 
   A  balanced classes, pure tokens      <- the separability probe's setting
   B  natural priors,  pure tokens       <- drops class balancing
@@ -11,6 +12,10 @@ time:
 Head C is the closest possible linear readout to the trained head, fitted
 convexly to convergence.  If C lands near the trained head's mIoU, the linear
 readout is already at its optimum and the ceiling is structural.
+
+Protocol-2 version: last.pt (final epoch) rebuilt with train_v2.build_model;
+Val scored once per pixel (dedup_overlap); tokens sampled from every Train
+tile; the reference row must reproduce the run's own final mIoU.
 """
 import argparse
 import json
@@ -22,8 +27,8 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 from lora_dino.data import LoveDA, NUM_CLASSES, IGNORE_INDEX, CLASSES
-from lora_dino.model import DINOv2Seg, attach_lora
 from lora_dino.metrics import ConfusionMatrix
+from lora_dino.train_v2 import build_model
 
 
 def token_stats(msk, grid):
@@ -81,14 +86,16 @@ def fold_scaler(clf, sc):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", type=str, required=True,
-                    help="run dir with best.pt and results.json")
+                    help="run dir with last.pt / best.pt and results.json")
+    ap.add_argument("--ckpt", default="last", choices=["last", "best"])
     ap.add_argument("--root", type=str, required=True)
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--tokens", type=int, default=120000,
                     help="total training tokens to sample")
     ap.add_argument("--purity", type=float, default=0.9)
-    ap.add_argument("--max-tiles", type=int, default=1200)
+    ap.add_argument("--max-tiles", type=int, default=0,
+                    help="0 = every Train tile")
     ap.add_argument("--out", type=str, default=None)
     args = ap.parse_args()
 
@@ -99,19 +106,24 @@ def main():
     train_domains = tuple(cfg.get("train_domains", ["Urban", "Rural"]))
     val_domains = tuple(cfg.get("val_domains", ["Urban", "Rural"]))
 
-    model = DINOv2Seg()
-    if cfg.get("lora_rank", 0) > 0:
-        attach_lora(model, rank=cfg["lora_rank"],
-                    alpha=cfg.get("lora_alpha", 8.0),
-                    targets=tuple(cfg.get("lora_targets", ["query", "value"])))
-    ckpt = torch.load(run / "best.pt", weights_only=True)
-    _missing, unexpected = model.load_state_dict(ckpt["state"], strict=False)
+    model = build_model(argparse.Namespace(**cfg), NUM_CLASSES)
+    ckpt = torch.load(run / f"{args.ckpt}.pt", weights_only=True)
+    missing, unexpected = model.load_state_dict(ckpt["state"], strict=False)
     assert not unexpected, f"unexpected keys: {unexpected[:5]}"
+    trainable = {n for n, p in model.named_parameters() if p.requires_grad}
+    lost = trainable & set(missing)
+    assert not lost, f"trainable params missing from checkpoint: {sorted(lost)[:5]}"
+    # The fitted heads are trained on last_hidden_state (= layernorm of the
+    # final layer); that is only the head's input for a last-layer-only head.
+    n_layers = model.backbone.config.num_hidden_layers
+    assert model.layers == (n_layers,), \
+        f"head reads layers {model.layers}; this script supports last-layer heads only"
     model = model.to(dev).eval()
-    print(f"loaded {run.name}: rank {cfg.get('lora_rank', 0)}, "
-          f"epoch {ckpt['epoch']+1}, reported mIoU {ckpt['miou']:.2f}")
+    print(f"loaded {run.name}/{args.ckpt}.pt: rank {cfg.get('lora_rank', 0)}, "
+          f"epoch {ckpt['epoch']+1}, stored mIoU {ckpt['miou']:.2f}")
 
-    val_ds = LoveDA(args.root, "Val", val_domains, crop=crop, train=False)
+    val_ds = LoveDA(args.root, "Val", val_domains, crop=crop, train=False,
+                    dedup_overlap=True)                       # protocol 2
     val_ld = DataLoader(val_ds, batch_size=args.batch, shuffle=False,
                         num_workers=args.workers, pin_memory=True)
 
@@ -121,11 +133,18 @@ def main():
     print("\nevaluating trained head (reference)...")
     ref = evaluate(model, val_ld, dev)
     print(f"  mIoU {ref['miou']:.2f}  OA {ref['oa']:.2f}")
+    stored = float(ckpt["miou"])
+    ok = abs(ref["miou"] - stored) < 0.05
+    print(f"  reproduces the checkpoint's stored mIoU {stored:.2f}: "
+          f"{'YES' if ok else 'NO -- this eval path differs from training; stop'}")
+    if not ok:
+        raise SystemExit(1)
 
     # --- collect training tokens -------------------------------------------
     grid = crop // 14
-    tr_ds = LoveDA(args.root, "Train", train_domains, crop=crop, train=False)
-    if args.max_tiles < len(tr_ds.index):
+    tr_ds = LoveDA(args.root, "Train", train_domains, crop=crop, train=False,
+                   dedup_overlap=True)       # no token taken twice from one image
+    if 0 < args.max_tiles < len(tr_ds.index):
         stride = len(tr_ds.index) // args.max_tiles
         tr_ds.index = tr_ds.index[::stride][:args.max_tiles]
     tr_ld = DataLoader(tr_ds, batch_size=args.batch, shuffle=False,
@@ -218,7 +237,8 @@ def main():
 
     out = Path(args.out) if args.out else run / "probe_head_eval.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"run": run.name, "purity": args.purity,
+    out.write_text(json.dumps({"run": run.name, "ckpt": args.ckpt,
+                               "train_tiles": len(tr_ds), "purity": args.purity,
                                "n_tokens": int(len(X)), "rows": rows},
                               indent=2))
     print(f"\nwrote {out}")
