@@ -4,10 +4,22 @@ Images are DOTA-v1.0 PNGs of wildly varying size (278 to 13383 px on a side).
 Labels are RGB-coded PNGs: each class is one exact colour, background is black.
 We emit:  0..15 = classes, 255 = ignore (padding only).
 
-Preprocessing mirrors LoveDA in data.py exactly -- same ImageNet statistics,
-same random-crop-and-flip augmentation, same `_starts` tile rule -- so a
+Preprocessing mirrors LoveDA in data.py -- same ImageNet statistics, same
+random-crop-and-flip augmentation, same `_starts` tile rule -- so a
 cross-dataset comparison is not confounded by the input pipeline.
+
+Training crops are area-weighted: each image contributes one random crop per
+crop-sized area (at least one), so every region of the training set is
+equally likely to be seen and one epoch covers the training area once.  On
+LoveDA, where every image is 1024x1024, one crop per image is the same rule;
+on iSAID, whose images range from a few hundred to ~13k px, it is not.
+
+With npy_root, images and labels are read from the memory-mapped copy made by
+scripts/isaid_to_npy.py instead of decoding PNGs (byte-identical crops, but a
+crop reads only its own region).  The copy is checked against the PNGs'
+sizes and modification times, so a stale conversion is refused.
 """
+import json
 from pathlib import Path
 
 import cv2
@@ -61,7 +73,8 @@ def rgb_to_index(mask_rgb):
 
 
 class ISAID(Dataset):
-    def __init__(self, root, split="train", crop=518, train=True, dedup_overlap=False):
+    def __init__(self, root, split="train", crop=518, train=True, dedup_overlap=False,
+                 npy_root=None, area_weighted=True):
         self.crop = crop
         self.train = train
         self.dedup_overlap = dedup_overlap
@@ -91,22 +104,55 @@ class ISAID(Dataset):
         if len(self.items) != len(masks):
             print(f"warning: {len(masks) - len(self.items)} masks have no image")
 
-        if train:
-            # one random crop per image per epoch -- matches LoveDA
+        sizes = []
+        for ip, _ in self.items:
+            with Image.open(ip) as im:
+                W, H = im.size                     # header read only
+            sizes.append((H, W))
+
+        self.npy_dir = None
+        if npy_root is not None:
+            self.npy_dir = self._check_npy(Path(npy_root), split, sizes)
+
+        if train and area_weighted:
+            # one random crop per crop-sized area of each image (at least one)
+            self.index = [(i, None) for i, (H, W) in enumerate(sizes)
+                          for _ in range(max(1, int(np.ceil(H * W / crop ** 2))))]
+        elif train:
+            # one random crop per image per epoch (legacy rule)
             self.index = [(i, None) for i in range(len(self.items))]
         else:
             # deterministic grid, per image because sizes vary
-            self.index = []
-            for i, (ip, _) in enumerate(self.items):
-                with Image.open(ip) as im:
-                    W, H = im.size                 # header read only
-                for y in self._starts(H, crop):
-                    for x in self._starts(W, crop):
-                        self.index.append((i, (y, x)))
+            self.index = [(i, (y, x)) for i, (H, W) in enumerate(sizes)
+                          for y in self._starts(H, crop)
+                          for x in self._starts(W, crop)]
 
         # One-image cache: val tiles arrive grouped by image, so this turns
         # ~12 decodes of a 13k-pixel PNG into one.  Each worker holds its own.
         self._cache = None
+
+    def _check_npy(self, npy_root, split, sizes):
+        """Refuse a memory-mapped copy that does not match these PNGs."""
+        man = json.loads((npy_root / "manifest.json").read_text())
+        if man["classes"] != CLASSES or man["palette"] != [list(c) for c in PALETTE]:
+            raise RuntimeError(f"{npy_root} was converted with a different class list or palette")
+        if split not in man["splits"]:
+            raise RuntimeError(f"{npy_root} has no '{split}' split -- run isaid_to_npy.py")
+        ent = {e["stem"]: e for e in man["splits"][split]["images"]}
+        if len(ent) != len(self.items):
+            raise RuntimeError(f"{npy_root}/{split}: {len(ent)} converted images, "
+                               f"{len(self.items)} PNG pairs")
+        for (ip, mp), (H, W) in zip(self.items, sizes):
+            e = ent.get(ip.stem)
+            if e is None or (e["h"], e["w"]) != (H, W):
+                raise RuntimeError(f"{ip.name}: missing or wrong size in {npy_root}")
+            for p, nb, mt in ((ip, "image_bytes", "image_mtime"),
+                              (mp, "mask_bytes", "mask_mtime")):
+                st = p.stat()
+                if st.st_size != e[nb] or st.st_mtime != e[mt]:
+                    raise RuntimeError(f"{p.name} changed since conversion -- "
+                                       f"re-run isaid_to_npy.py")
+        return npy_root / split
 
     @staticmethod
     def _starts(size, crop):
@@ -118,6 +164,12 @@ class ISAID(Dataset):
         return sorted({int(round(k * step)) for k in range(n)})
 
     def _load(self, i):
+        if self.npy_dir is not None:
+            # read-only memory maps: slicing a crop reads only that region
+            stem = self.items[i][0].stem
+            return (np.load(self.npy_dir / f"{stem}.img.npy", mmap_mode="r"),
+                    np.load(self.npy_dir / f"{stem}.lbl.npy", mmap_mode="r"))
+
         if self._cache is not None and self._cache[0] == i:
             return self._cache[1], self._cache[2]
 

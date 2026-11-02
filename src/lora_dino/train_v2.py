@@ -44,9 +44,16 @@ def parse_layers(spec, n_layers):
 
 def build_loaders(root, crop, batch, workers, train_domains, val_domains,
                   val_subset=0, train_frac=1.0, dataset="loveda", dedup=False,
-                  subset_seed=12345):
+                  subset_seed=12345, npy_root=None):
     if dataset == "isaid":
-        train_ds = ISAID(root, "train", crop=crop, train=True)
+        if train_frac < 1.0:
+            # area-weighted training repeats each image's entry once per crop-sized
+            # area, so subsetting the index would subset crops, not images
+            raise SystemExit("--train-frac is not supported for iSAID")
+        if npy_root is None:
+            print("warning: iSAID from PNGs is loader-bound (~9 crops/s); "
+                  "pass --npy-root")
+        train_ds = ISAID(root, "train", crop=crop, train=True, npy_root=npy_root)
     else:
         train_ds = LoveDA(root, "Train", train_domains, crop=crop, train=True)
 
@@ -62,7 +69,8 @@ def build_loaders(root, crop, batch, workers, train_domains, val_domains,
         print(f"train subset: {len(train_ds.index)} crops ({train_frac:.0%})", f"subset seed {subset_seed}")
 
     if dataset == "isaid":
-        val_ds = ISAID(root, "val", crop=crop, train=False, dedup_overlap=dedup)
+        val_ds = ISAID(root, "val", crop=crop, train=False, dedup_overlap=dedup,
+                       npy_root=npy_root)
     else:
         val_ds = LoveDA(root, "Val", val_domains, crop=crop, train=False,
                         dedup_overlap=dedup)
@@ -160,6 +168,8 @@ def main():
     ap.add_argument("--head-layers", nargs="+", type=int, default=None,
                     help="backbone layers to concatenate; default = last layer only")
     ap.add_argument("--dataset", choices = ["loveda", "isaid"], default = "loveda")
+    ap.add_argument("--npy-root", default=None,
+                    help="iSAID only: memory-mapped copy made by scripts/isaid_to_npy.py")
     ap.add_argument("--eval-protocol", choices=["once", "overlap"], default="once",
                     help="once = every val pixel scored exactly once (default); "
                          "overlap = legacy, flush-edge overlaps scored twice")
@@ -190,7 +200,7 @@ def main():
         tuple(args.train_domains), tuple(args.val_domains),
         val_subset=args.val_subset, train_frac=args.train_frac,
         dataset=args.dataset, dedup=(args.eval_protocol == "once"),
-        subset_seed=args.subset_seed)
+        subset_seed=args.subset_seed, npy_root=args.npy_root)
     print(f"eval protocol: {args.eval_protocol}")
 
     model = build_model(args, n_cls)
