@@ -119,3 +119,22 @@ Design changes beyond the protocol, each needed for the result to be valid:
   run, with `best.pt` and the old protocol.
 - `runs/train_priors.json` -- old counting (overlap strip counted twice);
   not read by any current script.
+
+  ## iSAID native-scale baselines (protocol 2)
+
+| commit | runs |
+|---|---|
+| e4f978c (clean) | p2_isaid_{probe,r1,r8,r32}_s{0,1,2} — 12 runs, queue scripts/isaid_queue.ps1 |
+
+- 16 epochs, batch 32, crop 518, area-weighted training crops (35,797 per epoch), memory-mapped
+  loader (--npy-root), eval protocol once, final epoch (last.pt). Args identical to
+  runs/isaid_conv_e16 except --seed, --lora-rank, --out.
+- p2_isaid_r8_s0 was trained by the queue, NOT reused from isaid_conv_e16 as the queue header
+  says: the copy nested into runs/p2_isaid_r8_s0/isaid_conv_e16/, so no results.json existed at
+  the top level. The nested folder was a byte-identical duplicate of runs/isaid_conv_e16 and was deleted.
+- Same config and seed, two runs: isaid_conv_e16 (27f7d66) 63.05, p2_isaid_r8_s0 (e4f978c) 63.11.
+  Training code is identical between the two commits (e4f978c only adds the queue); the gap is
+  cudnn.benchmark nondeterminism, smaller than the seed std (0.17).
+- p2_isaid_r1_s0: first attempt interrupted at epoch 5 (editor restart, no results.json);
+  rerun from scratch by the resumed queue on 2026-11-03. Log and checkpoints are the rerun's.
+- isaid_conv_e{2,4,8,16}, isaid_conv_e2_stock (27f7d66): training-length study only, not in result tables.
