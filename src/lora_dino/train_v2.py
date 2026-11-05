@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 from .data import LoveDA, NUM_CLASSES, IGNORE_INDEX, CLASSES
@@ -44,7 +45,9 @@ def parse_layers(spec, n_layers):
 
 def build_loaders(root, crop, batch, workers, train_domains, val_domains,
                   val_subset=0, train_frac=1.0, dataset="loveda", dedup=False,
-                  subset_seed=12345, npy_root=None):
+                  subset_seed=12345, npy_root=None, input_scale=1):
+    if input_scale != 1 and dataset != "isaid":
+        raise SystemExit("--input-scale is only implemented for iSAID")
     if dataset == "isaid":
         if train_frac < 1.0:
             # area-weighted training repeats each image's entry once per crop-sized
@@ -53,7 +56,8 @@ def build_loaders(root, crop, batch, workers, train_domains, val_domains,
         if npy_root is None:
             print("warning: iSAID from PNGs is loader-bound (~9 crops/s); "
                   "pass --npy-root")
-        train_ds = ISAID(root, "train", crop=crop, train=True, npy_root=npy_root)
+        train_ds = ISAID(root, "train", crop=crop, train=True, npy_root=npy_root,
+                         scale=input_scale)
     else:
         train_ds = LoveDA(root, "Train", train_domains, crop=crop, train=True)
 
@@ -70,7 +74,7 @@ def build_loaders(root, crop, batch, workers, train_domains, val_domains,
 
     if dataset == "isaid":
         val_ds = ISAID(root, "val", crop=crop, train=False, dedup_overlap=dedup,
-                       npy_root=npy_root)
+                       npy_root=npy_root, scale=input_scale)
     else:
         val_ds = LoveDA(root, "Val", val_domains, crop=crop, train=False,
                         dedup_overlap=dedup)
@@ -99,6 +103,12 @@ def evaluate(model, loader, device, n_cls):
         img, msk = img.to(device, non_blocking=True), msk.to(device, non_blocking=True)
         with torch.autocast("cuda", dtype=torch.bfloat16):
             logits = model(img)
+        if logits.shape[-2:] != msk.shape[-2:]:
+            # --input-scale > 1: the model saw an upscaled tile; score on the
+            # native label grid.  For an exact factor of 2, bilinear with
+            # align_corners=False is the mean of each 2x2 block.
+            logits = F.interpolate(logits, size=msk.shape[-2:], mode="bilinear",
+                                   align_corners=False)
         cm.update(logits.argmax(1), msk)
     return cm.compute()
 
@@ -173,6 +183,9 @@ def main():
     ap.add_argument("--eval-protocol", choices=["once", "overlap"], default="once",
                     help="once = every val pixel scored exactly once (default); "
                          "overlap = legacy, flush-edge overlaps scored twice")
+    ap.add_argument("--input-scale", type=int, default=1,
+                    help="iSAID only: upscale each native (crop/scale)-px region by this "
+                         "factor before the model; val is scored at native resolution")
     ap.add_argument("--subset-seed", type=int, default=None,
                     help="seed the nested training-subset shuffle (only used with --train-frac <1); default 12345 + --seed")
     args = ap.parse_args()
@@ -200,8 +213,12 @@ def main():
         tuple(args.train_domains), tuple(args.val_domains),
         val_subset=args.val_subset, train_frac=args.train_frac,
         dataset=args.dataset, dedup=(args.eval_protocol == "once"),
-        subset_seed=args.subset_seed, npy_root=args.npy_root)
+        subset_seed=args.subset_seed, npy_root=args.npy_root,
+        input_scale=args.input_scale)
     print(f"eval protocol: {args.eval_protocol}")
+    if args.input_scale != 1:
+        print(f"input scale {args.input_scale}: {args.crop // args.input_scale} px native "
+              f"regions upscaled to {args.crop}; val scored at native resolution")
 
     model = build_model(args, n_cls)
     model = model.to(device)

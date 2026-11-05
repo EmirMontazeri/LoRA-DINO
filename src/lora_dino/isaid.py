@@ -18,6 +18,18 @@ With npy_root, images and labels are read from the memory-mapped copy made by
 scripts/isaid_to_npy.py instead of decoding PNGs (byte-identical crops, but a
 crop reads only its own region).  The copy is checked against the PNGs'
 sizes and modification times, so a stale conversion is refused.
+
+With scale > 1 (input upscaling), each crop is a (crop/scale)-px region of
+the native image, upscaled `scale` times (bilinear) to the crop size the
+model takes, so the model's patch grid is `scale` times finer on the ground
+while its input size -- and DINOv2's positional embeddings -- stay unchanged.
+Training labels are upscaled with it (each native label repeated scale x
+scale, exact).  Validation tiles the image at the native region size and
+returns the label at NATIVE resolution: every val pixel is still scored once,
+on the original grid, so the numbers compare directly with scale-1 runs.
+The number of training entries per image is kept at the scale-1 count, so an
+epoch has the same number of optimizer steps as a scale-1 epoch (each step
+sees 1/scale^2 of the area, at scale^2 the pixel density).
 """
 import json
 from pathlib import Path
@@ -74,8 +86,12 @@ def rgb_to_index(mask_rgb):
 
 class ISAID(Dataset):
     def __init__(self, root, split="train", crop=518, train=True, dedup_overlap=False,
-                 npy_root=None, area_weighted=True):
-        self.crop = crop
+                 npy_root=None, area_weighted=True, scale=1):
+        if scale < 1 or crop % scale:
+            raise ValueError(f"crop {crop} is not divisible by scale {scale}")
+        self.crop = crop                       # model input size
+        self.scale = scale
+        self.src = crop // scale               # native pixels per crop side
         self.train = train
         self.dedup_overlap = dedup_overlap
 
@@ -115,7 +131,9 @@ class ISAID(Dataset):
             self.npy_dir = self._check_npy(Path(npy_root), split, sizes)
 
         if train and area_weighted:
-            # one random crop per crop-sized area of each image (at least one)
+            # one random crop per crop-sized area of each image (at least one).
+            # Counted with the model crop size, not self.src, so an epoch has
+            # the same number of steps at every scale (see module docstring).
             self.index = [(i, None) for i, (H, W) in enumerate(sizes)
                           for _ in range(max(1, int(np.ceil(H * W / crop ** 2))))]
         elif train:
@@ -124,8 +142,8 @@ class ISAID(Dataset):
         else:
             # deterministic grid, per image because sizes vary
             self.index = [(i, (y, x)) for i, (H, W) in enumerate(sizes)
-                          for y in self._starts(H, crop)
-                          for x in self._starts(W, crop)]
+                          for y in self._starts(H, self.src)
+                          for x in self._starts(W, self.src)]
 
         # One-image cache: val tiles arrive grouped by image, so this turns
         # ~12 decodes of a 13k-pixel PNG into one.  Each worker holds its own.
@@ -195,7 +213,7 @@ class ISAID(Dataset):
         i, pos = self.index[k]
         img, msk = self._load(i)
         H, W = msk.shape
-        c = self.crop
+        c, s = self.src, self.scale             # c == self.crop when s == 1
 
         if self.train:
             y = np.random.randint(0, H - c + 1) if H > c else 0
@@ -211,12 +229,25 @@ class ISAID(Dataset):
             msk[:owned_from(y, self._starts(H, c), c)] = IGNORE_INDEX
             msk[:, :owned_from(x, self._starts(W, c), c)] = IGNORE_INDEX
 
-        # Images smaller than the crop are padded, never upscaled: black
+        if s > 1:
+            # cv2 uses pixel-centre alignment, matching the align_corners=False
+            # resampling of the logits in train_v2.evaluate
+            h, w = img.shape[:2]
+            img = cv2.resize(np.ascontiguousarray(img), (w * s, h * s),
+                             interpolation=cv2.INTER_LINEAR)
+            if self.train:                     # val labels stay at native resolution
+                msk = np.repeat(np.repeat(msk, s, axis=0), s, axis=1)
+
+        # Images smaller than the crop are padded, never resized to fit: black
         # pixels, and ignore labels so the padding is never scored or trained on.
-        ph, pw = c - img.shape[0], c - img.shape[1]
+        # Padding goes at the bottom/right only, so image and label stay aligned.
+        ph, pw = self.crop - img.shape[0], self.crop - img.shape[1]
         if ph > 0 or pw > 0:
             img = np.pad(img, ((0, ph), (0, pw), (0, 0)))
-            msk = np.pad(msk, ((0, ph), (0, pw)), constant_values=IGNORE_INDEX)
+        mc = c * s if self.train else c         # label size: crop (train), native tile (val)
+        mh, mw = mc - msk.shape[0], mc - msk.shape[1]
+        if mh > 0 or mw > 0:
+            msk = np.pad(msk, ((0, mh), (0, mw)), constant_values=IGNORE_INDEX)
 
         if self.train:
             if np.random.rand() < 0.5:
