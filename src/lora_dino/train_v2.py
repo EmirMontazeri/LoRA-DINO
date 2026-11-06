@@ -45,9 +45,9 @@ def parse_layers(spec, n_layers):
 
 def build_loaders(root, crop, batch, workers, train_domains, val_domains,
                   val_subset=0, train_frac=1.0, dataset="loveda", dedup=False,
-                  subset_seed=12345, npy_root=None, input_scale=1):
-    if input_scale != 1 and dataset != "isaid":
-        raise SystemExit("--input-scale is only implemented for iSAID")
+                  subset_seed=12345, npy_root=None, input_scale=1, epoch_crop=None):
+    if (input_scale != 1 or epoch_crop) and dataset != "isaid":
+        raise SystemExit("--input-scale and --epoch-crop are only implemented for iSAID")
     if dataset == "isaid":
         if train_frac < 1.0:
             # area-weighted training repeats each image's entry once per crop-sized
@@ -57,7 +57,7 @@ def build_loaders(root, crop, batch, workers, train_domains, val_domains,
             print("warning: iSAID from PNGs is loader-bound (~9 crops/s); "
                   "pass --npy-root")
         train_ds = ISAID(root, "train", crop=crop, train=True, npy_root=npy_root,
-                         scale=input_scale)
+                         scale=input_scale, epoch_crop=epoch_crop)
     else:
         train_ds = LoveDA(root, "Train", train_domains, crop=crop, train=True)
 
@@ -186,6 +186,9 @@ def main():
     ap.add_argument("--input-scale", type=int, default=1,
                     help="iSAID only: upscale each native (crop/scale)-px region by this "
                          "factor before the model; val is scored at native resolution")
+    ap.add_argument("--epoch-crop", type=int, default=None,
+                    help="iSAID only: crop size used to count training crops per epoch "
+                         "(default --crop); 518 keeps the native epoch length at a smaller --crop")
     ap.add_argument("--subset-seed", type=int, default=None,
                     help="seed the nested training-subset shuffle (only used with --train-frac <1); default 12345 + --seed")
     args = ap.parse_args()
@@ -214,7 +217,7 @@ def main():
         val_subset=args.val_subset, train_frac=args.train_frac,
         dataset=args.dataset, dedup=(args.eval_protocol == "once"),
         subset_seed=args.subset_seed, npy_root=args.npy_root,
-        input_scale=args.input_scale)
+        input_scale=args.input_scale, epoch_crop=args.epoch_crop)
     print(f"eval protocol: {args.eval_protocol}")
     if args.input_scale != 1:
         print(f"input scale {args.input_scale}: {args.crop // args.input_scale} px native "

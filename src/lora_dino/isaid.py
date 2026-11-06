@@ -30,6 +30,10 @@ on the original grid, so the numbers compare directly with scale-1 runs.
 The number of training entries per image is kept at the scale-1 count, so an
 epoch has the same number of optimizer steps as a scale-1 epoch (each step
 sees 1/scale^2 of the area, at scale^2 the pixel density).
+
+epoch_crop sets the crop size used to COUNT training entries (default: crop).
+A smaller crop at scale 1 with epoch_crop=518 keeps the 518-px epoch length,
+so a reduced-context run has the same number of steps as the baselines.
 """
 import json
 from pathlib import Path
@@ -86,7 +90,7 @@ def rgb_to_index(mask_rgb):
 
 class ISAID(Dataset):
     def __init__(self, root, split="train", crop=518, train=True, dedup_overlap=False,
-                 npy_root=None, area_weighted=True, scale=1):
+                 npy_root=None, area_weighted=True, scale=1, epoch_crop=None):
         if scale < 1 or crop % scale:
             raise ValueError(f"crop {crop} is not divisible by scale {scale}")
         self.crop = crop                       # model input size
@@ -131,11 +135,13 @@ class ISAID(Dataset):
             self.npy_dir = self._check_npy(Path(npy_root), split, sizes)
 
         if train and area_weighted:
-            # one random crop per crop-sized area of each image (at least one).
-            # Counted with the model crop size, not self.src, so an epoch has
-            # the same number of steps at every scale (see module docstring).
+            # one random crop per epoch_crop-sized area of each image (at least
+            # one).  Counted with the model crop size (or epoch_crop), not
+            # self.src, so an epoch has the same number of steps at every scale
+            # (see module docstring).
+            n = epoch_crop or crop
             self.index = [(i, None) for i, (H, W) in enumerate(sizes)
-                          for _ in range(max(1, int(np.ceil(H * W / crop ** 2))))]
+                          for _ in range(max(1, int(np.ceil(H * W / n ** 2))))]
         elif train:
             # one random crop per image per epoch (legacy rule)
             self.index = [(i, None) for i in range(len(self.items))]
