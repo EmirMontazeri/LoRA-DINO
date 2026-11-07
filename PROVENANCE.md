@@ -138,3 +138,19 @@ Design changes beyond the protocol, each needed for the result to be valid:
 - p2_isaid_r1_s0: first attempt interrupted at epoch 5 (editor restart, no results.json);
   rerun from scratch by the resumed queue on 2026-11-03. Log and checkpoints are the rerun's.
 - isaid_conv_e{2,4,8,16}, isaid_conv_e2_stock (27f7d66): training-length study only, not in result tables.
+
+## iSAID input scale and context control (protocol 2)
+
+| commit | runs |
+|---|---|
+| 6e82f73 (clean) | p2_isaid_x2_{r8,probe}_s{0,1,2} -- 259 px native regions upscaled 2x to 518 (--input-scale 2) |
+| bedc1ed (clean) | p2_isaid_c266_{r8,probe}_s{0,1,2} -- native resolution, 266 px crops (--crop 266 --epoch-crop 518) |
+
+- Args identical to the matching native baselines (e4f978c) except --out and the
+  options above. 35,797 training crops per epoch in every setting, so steps, batch and LR
+  schedule match the baselines. Val scored at native resolution, every labelled pixel once
+  (3,221,995,162; checked by check_input_scale.py and check_epoch_crop.py).
+- 2x ceiling: runs/p2_resolution_ceiling_isaid_c259.json (grid-37 bilinear row).
+- The c266 runs use DINOv2 position embeddings resized 37x37 -> 19x19 (bicubic, by
+  transformers); the native and 2x runs use them unchanged.
+- Analyses: scripts/compare_isaid_scale.py, scripts/compare_isaid_context.py.
