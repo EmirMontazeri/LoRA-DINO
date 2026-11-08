@@ -1,7 +1,17 @@
-"""Frozen DINOv2 + linear segmentation head.
+"""Frozen DINOv2 + segmentation head.
 
 Week 1: backbone frozen, head trained (linear probe).
 Week 2: LoRA adapters attach inside the backbone -- see attach_lora().
+
+Heads (head_type), all reading the same tokens and followed by the same
+bilinear upsampling of the logits:
+  linear   Linear(D -> C)                                  (default, unchanged)
+  mlp      Linear(D -> hidden) -> GELU -> Linear(hidden -> C), per token
+  mlp_ctx  mlp with two residual 3x3 depthwise-conv blocks on the token grid
+           between its layers: z = z + GELU(dwconv(z)).  Adds local spatial
+           context (5x5 tokens) at ~2% more parameters than mlp, and can
+           represent mlp exactly (conv weights 0), so mlp_ctx vs mlp isolates
+           spatial mixing, not capacity.
 """
 import torch
 import torch.nn as nn
@@ -61,8 +71,37 @@ def _set_module(root, dotted, new):
     else:
         setattr(parent, last, new)
 
+class MLPHead(nn.Module):
+    """Per-token MLP head, optionally with residual depthwise convs on the grid."""
+
+    def __init__(self, d_in, num_classes, hidden=256, ctx_layers=0):
+        super().__init__()
+        self.fc1 = nn.Linear(d_in, hidden)
+        self.act = nn.GELU()
+        self.ctx = nn.ModuleList(
+            nn.Conv2d(hidden, hidden, 3, padding=1, groups=hidden)
+            for _ in range(ctx_layers))
+        self.fc2 = nn.Linear(hidden, num_classes)
+
+    def forward(self, tokens, h, w):
+        z = self.act(self.fc1(tokens))                  # (B, h*w, hidden)
+        if len(self.ctx):
+            B = z.shape[0]
+            # tokens are row-major over the patch grid, the same order
+            # DINOv2Seg.forward uses to reshape the logits
+            z = z.transpose(1, 2).reshape(B, -1, h, w)  # (B, hidden, h, w)
+            for conv in self.ctx:
+                z = z + self.act(conv(z))
+            z = z.flatten(2).transpose(1, 2)            # back to (B, h*w, hidden)
+        return self.fc2(z)                              # (B, h*w, C)
+
+
+HEAD_TYPES = ("linear", "mlp", "mlp_ctx")
+
+
 class DINOv2Seg(nn.Module):
-    def __init__(self, backbone=BACKBONE, num_classes=NUM_CLASSES, layers=None):
+    def __init__(self, backbone=BACKBONE, num_classes=NUM_CLASSES, layers=None,
+                 head_type="linear", head_hidden=256):
         super().__init__()
         self.backbone = AutoModel.from_pretrained(backbone)
         for p in self.backbone.parameters():
@@ -75,7 +114,15 @@ class DINOv2Seg(nn.Module):
         bad = [l for l in self.layers if not 1 <= l <= cfg.num_hidden_layers]
         if bad:
             raise ValueError(f"layer index out of range: {bad}")
-        self.head = nn.Linear(cfg.hidden_size * len(self.layers), num_classes)
+        d_in = cfg.hidden_size * len(self.layers)
+        if head_type == "linear":            # unchanged: same module, same parameter names
+            self.head = nn.Linear(d_in, num_classes)
+        elif head_type in ("mlp", "mlp_ctx"):
+            self.head = MLPHead(d_in, num_classes, hidden=head_hidden,
+                                ctx_layers=2 if head_type == "mlp_ctx" else 0)
+        else:
+            raise ValueError(f"head_type must be one of {HEAD_TYPES}, got {head_type!r}")
+        self.head_type = head_type
         self.lora_attached = False
 
     def train(self, mode=True):
@@ -96,7 +143,10 @@ class DINOv2Seg(nn.Module):
 
         tokens = torch.cat([self.backbone.layernorm(hs[l])[:, self.n_skip:, :]
                             for l in self.layers], dim=-1)   # (B, h*w, D*len)
-        logits = self.head(tokens)                   # (B, h*w, C)
+        if self.head_type == "linear":
+            logits = self.head(tokens)               # (B, h*w, C)
+        else:
+            logits = self.head(tokens, h, w)         # (B, h*w, C)
         logits = logits.transpose(1, 2).reshape(B, -1, h, w)
         return F.interpolate(logits, size=(H, W),
                              mode="bilinear", align_corners=False)

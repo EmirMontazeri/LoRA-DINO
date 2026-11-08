@@ -119,8 +119,16 @@ def build_model(args, n_cls):
     Shared with scripts/rescore.py so a checkpoint is always reloaded into an
     identically-constructed model, never a reconstruction of it.
     """
+    # getattr: runs recorded before --head-type existed used the linear head
+    head_type = getattr(args, "head_type", "linear")
     model = DINOv2Seg(backbone=args.backbone, num_classes=n_cls,
-                      layers=tuple(args.head_layers) if args.head_layers else None)
+                      layers=tuple(args.head_layers) if args.head_layers else None,
+                      head_type=head_type,
+                      head_hidden=getattr(args, "head_hidden", 256))
+    if head_type != "linear":
+        n_head = sum(p.numel() for p in model.head.parameters())
+        print(f"head: {head_type}, hidden {model.head.fc1.out_features}, "
+              f"{n_head:,} parameters")
     if args.lora_rank > 0:
         n_layers = model.backbone.config.num_hidden_layers
         layers = parse_layers(args.lora_layers, n_layers)
@@ -177,6 +185,10 @@ def main():
     ap.add_argument("--backbone-lr", type=float, default=1e-5)
     ap.add_argument("--head-layers", nargs="+", type=int, default=None,
                     help="backbone layers to concatenate; default = last layer only")
+    ap.add_argument("--head-type", choices=["linear", "mlp", "mlp_ctx"], default="linear",
+                    help="segmentation head on the tokens; see model.py")
+    ap.add_argument("--head-hidden", type=int, default=256,
+                    help="hidden width of the mlp / mlp_ctx heads")
     ap.add_argument("--dataset", choices = ["loveda", "isaid"], default = "loveda")
     ap.add_argument("--npy-root", default=None,
                     help="iSAID only: memory-mapped copy made by scripts/isaid_to_npy.py")
