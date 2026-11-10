@@ -154,3 +154,16 @@ Design changes beyond the protocol, each needed for the result to be valid:
 - The c266 runs use DINOv2 position embeddings resized 37x37 -> 19x19 (bicubic, by
   transformers); the native and 2x runs use them unchanged.
 - Analyses: scripts/compare_isaid_scale.py, scripts/compare_isaid_context.py.
+
+## Decoder heads (protocol 2)
+
+| commit | runs |
+|---|---|
+| 1a5c1ae (clean) | p2_repro_lora_r8_s0; p2_{mlp,mlpctx}_{lora_r8,probe}_s{0,1,2} (LoveDA); p2_isaid_{mlp,mlpctx}_{r8,probe}_s{0,1,2} |
+
+- Args identical to the matching linear-head baseline except --out, --head-type, --head-hidden 256.
+  Head LR 2e-3 for every head (not tuned per head).
+- p2_repro_lora_r8_s0: p2_lora_r8_s0 (17f49cc) rerun on 1a5c1ae, 53.03 vs 53.04 -- the code
+  changes since 17f49cc leave the LoveDA path unchanged.
+- LoveDA linear baselines come from 17f49cc (p2_lora_r8_s0) and 09df13c (the rest), see above.
+- Analysis: scripts/compare_heads.py.
