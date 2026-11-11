@@ -167,3 +167,15 @@ Design changes beyond the protocol, each needed for the result to be valid:
   changes since 17f49cc leave the LoveDA path unchanged.
 - LoveDA linear baselines come from 17f49cc (p2_lora_r8_s0) and 09df13c (the rest), see above.
 - Analysis: scripts/compare_heads.py.
+
+## iSAID full fine-tuning (protocol 2)
+
+| commit | runs |
+|---|---|
+| d81c91b (clean) | p2_isaid_fullft_s{0,1,2} |
+
+- Args identical to p2_isaid_probe_s{k} except --full-ft and --out: whole backbone at
+  --backbone-lr 1e-05 (weight decay 0.05), head at --lr 0.002. The LR is the LoveDA
+  full-fine-tuning setting, not re-tuned for iSAID. Peak VRAM 21.54 GB.
+- The LoveDA full-FT runs record --head-layers [12]; the iSAID ones leave it unset. Both mean the
+  last layer only (DINOv2Seg's default), so the head is the same.
