@@ -179,3 +179,21 @@ Design changes beyond the protocol, each needed for the result to be valid:
   full-fine-tuning setting, not re-tuned for iSAID. Peak VRAM 21.54 GB.
 - The LoveDA full-FT runs record --head-layers [12]; the iSAID ones leave it unset. Both mean the
   last layer only (DINOv2Seg's default), so the head is the same.
+
+  ## Confusion and logit-adjustment diagnostics, iSAID and LoveDA frozen seeds (protocol 2)
+
+| commit | outputs |
+|---|---|
+| 0edeee7 (clean) | runs/p2_isaid_{r8,probe}_s{0,1,2}/confusion_last.{npy,json}, logit_adjust_last.json; runs/p2_train_priors_isaid.json; runs/p2_probe_s{1,2}/confusion_last.{npy,json}, logit_adjust_last.json |
+
+- Scripts read the dataset from the run's args. Every output reproduces its run's final mIoU
+  (confusion matrix and tau = 0). Seed-level tables: scripts/summarize_diagnostics.py --dataset loveda|isaid.
+- iSAID train priors count each labelled training pixel once (tiled, overlap deduplicated) and equal
+  the npy manifest's whole-image class counts pixel for pixel (9,421,987,710).
+- Tau grid per dataset (logit_adjust.DEFAULT_TAUS): iSAID's log-prior spread is ~9.4 nats vs ~1.9 on
+  LoveDA, so its grid is finer near 0. The iSAID logit outputs come from the second pass on that grid;
+  at the four shared taus they equal the first pass exactly.
+- LoveDA frozen-probe confusion and logit adjustment were previously seed 0 only; seeds 1-2 added here.
+- Regression check: p2_lora_r8_s0's LoveDA outputs regenerated with the generalised scripts are
+  identical to the earlier ones (confusion matrix identical, logit mIoU difference 0.0000). The earlier
+  files are kept in runs/p2_lora_r8_s0/prev_diag/.
