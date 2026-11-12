@@ -10,9 +10,11 @@ scores.  A coverage count checks that every pixel is written exactly once.
                 shows the stitched maps are exactly what was evaluated.  Nothing
                 is written except a small JSON.
   --split Test  writes one uint8 PNG per test image (class index 0..6, same
-                file name, 1024x1024) and zips them flat into <out>/Result.zip,
-                the format the LoveDA Semantic Segmentation server requires
-                (1796 files, 4191.png ... 5986.png).
+                file name, 1024x1024) and zips them flat into
+                <out>/<run>_Result.zip, the format the LoveDA Semantic
+                Segmentation server requires (1796 files, 4191.png ... 5986.png).
+                The zip is named after the run so the server's submission list
+                shows which run each score belongs to (it accepts any zip name).
 
     uv run python scripts/predict_loveda.py --run runs/p2_lora_r8_s0 --root <loveda> --split Val
     uv run python scripts/predict_loveda.py --run runs/p2_lora_r8_s0 --root <loveda> --split Test --out submissions/p2_lora_r8_s0
@@ -142,7 +144,7 @@ def main():
         cv2.imwrite(str(out / "png" / p.name), pred)
         if k % 200 == 0:
             print(f"  {k}/{len(imgs)}")
-    zp = out / "Result.zip"
+    zp = out / f"{run.name}_Result.zip"
     with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted((out / "png").glob("*.png")):
             z.write(p, arcname=p.name)                     # flat, as the server requires
