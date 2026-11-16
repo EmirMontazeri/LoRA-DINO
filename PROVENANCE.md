@@ -197,3 +197,17 @@ Design changes beyond the protocol, each needed for the result to be valid:
 - Regression check: p2_lora_r8_s0's LoveDA outputs regenerated with the generalised scripts are
   identical to the earlier ones (confusion matrix identical, logit mIoU difference 0.0000). The earlier
   files are kept in runs/p2_lora_r8_s0/prev_diag/.
+
+  ## LoveDA test set (Codabench server, competition 13030/13037 "LoveDA Semantic Segmentation")
+
+| commit | submissions |
+|---|---|
+| 0c858c6 | p2_probe_s0-2, p2_lora_r8_s0-2, p2_lora_r32_s0-2, p2_fullft_lr1e5{,_s1,_s2}, p2_mlp_lora_r8_s0-2 (IDs 1048884-1048946) |
+| 6741abb | p2_lora_r1/r2/r4/r16_s0-2 (IDs 1049317, 1049319, 1054479-1054492) |
+
+- Predictions: scripts/predict_loveda.py, last.pt, full images stitched from the validation tile grid,
+  each pixel from its owning tile. Every run first reproduces its stored Val mIoU from the stitched
+  maps (all within 0.02). Zips: runs/submissions/<run>/.
+- Scores are read from the server's submission list (saved page), matched by zip name; the first
+  batch's per-class scores are in runs/submissions/<run>/scoring_result.zip (one distinct file per run).
+- Every configuration and seed submitted was reported; nothing was selected on test scores.
