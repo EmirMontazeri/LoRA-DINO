@@ -124,7 +124,7 @@ Design changes beyond the protocol, each needed for the result to be valid:
 
 | commit | runs |
 |---|---|
-| e4f978c (clean) | p2_isaid_{probe,r1,r8,r32}_s{0,1,2} — 12 runs, queue scripts/isaid_queue.ps1 |
+| e4f978c (clean) | p2_isaid_{probe,r1,r8,r32}_s{0,1,2} - 12 runs, queue scripts/isaid_queue.ps1 |
 
 - 16 epochs, batch 32, crop 518, area-weighted training crops (35,797 per epoch), memory-mapped
   loader (--npy-root), eval protocol once, final epoch (last.pt). Args identical to
@@ -211,3 +211,20 @@ Design changes beyond the protocol, each needed for the result to be valid:
 - Scores are read from the server's submission list (saved page), matched by zip name; the first
   batch's per-class scores are in runs/submissions/<run>/scoring_result.zip (one distinct file per run).
 - Every configuration and seed submitted was reported; nothing was selected on test scores.
+
+## LoveDA test set (Codabench "LoveDA Semantic Segmentation", 103 submissions)
+
+| commit | submissions |
+|---|---|
+| 0c858c6 | probe, r8, r32, full FT lr1e-5, r8+mlp head, 3 seeds each (IDs 1048884-1048946) |
+| 6741abb | rank sweep r1/r2/r4/r16 x 3 (1049317, 1049319, 1054479-1054492) |
+| b4a81be | backbone scale, batch 8: ViT-S/B/L probe and r8 (s0), r32 (s0-2) (1055048-1055067) |
+| 191bb9c | nested data fractions p2n_data{05,10,25,50}_r{1,32}_s0-2 (1056097-1056129) |
+| f23341c | remaining heads, placement, multi-layer head, Lovasz, lr/alpha sensitivity, full FT lr5e-5 (1056515-1056567) |
+
+- Predictions: scripts/predict_loveda.py, last.pt, full images stitched from the validation tile grid,
+  each pixel from its owning tile; every run first reproduces its stored Val mIoU from the stitched
+  maps (all within 0.02). Zips and score files: runs/submissions/<run>/.
+- Scores read from the server's submission list (saved pages), matched by zip name; every run
+  appears exactly once. Every configuration and seed submitted was reported; nothing was chosen on test.
+- Not testable on the server: Urban->Rural cross-domain runs (the server scores Urban and Rural together).
