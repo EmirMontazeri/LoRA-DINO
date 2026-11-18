@@ -1,5 +1,7 @@
 runs/
-*.pt
+docs/
 __pycache__/
 .venv/
+
+*.pt
 *.npy
