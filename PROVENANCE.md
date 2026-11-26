@@ -210,10 +210,14 @@ Design changes beyond the protocol, each needed for the result to be valid:
 
 - Predictions: scripts/predict_loveda.py, last.pt, full images stitched from the validation tile grid,
   each pixel from its owning tile; every run first reproduces its stored Val mIoU from the stitched
-  maps (all within 0.02). Zips and score files: runs/submissions/<run>/; for the first batch (0c858c6) the server's per-class scores are in runs/submissions/<run>/scoring_result.zip, one distinct file per run.
+  maps (all within 0.02). Zips and score files: runs/submissions/<run>/; the server's per-class scores for all 103 runs are in runs/submissions/<run>/scoring_result.zip (the first batch's saved at submission time, the rest downloaded on 2026-11-26).
 - Scores read from the server's submission list (saved pages in runs/submissions/codabench/), matched by zip name; every run
   appears exactly once. Every configuration and seed submitted was reported; nothing was chosen on test.
 - Not testable on the server: Urban->Rural cross-domain runs (the server scores Urban and Rural together).
+- Test scores used in the tables: `scripts/read_test_scores.py` (6f66340) -> `runs/p2_test_scores.json`. It checks that
+  every saved page agrees on repeated submissions, the submissions are exactly the 103 run folders, each
+  submission.json matches its run, each scoring_result.zip matches its page score (6 decimals) with class IoUs
+  averaging to its mIoU and no duplicate files, and every ID falls in one batch above.
 
 ## Efficiency benchmark for Table 5 (protocol 2)
 
