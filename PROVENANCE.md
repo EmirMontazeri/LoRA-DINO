@@ -120,7 +120,7 @@ Design changes beyond the protocol, each needed for the result to be valid:
 - `runs/train_priors.json` -- old counting (overlap strip counted twice);
   not read by any current script.
 
-  ## iSAID native-scale baselines (protocol 2)
+## iSAID native-scale baselines (protocol 2)
 
 | commit | runs |
 |---|---|
@@ -180,7 +180,7 @@ Design changes beyond the protocol, each needed for the result to be valid:
 - The LoveDA full-FT runs record --head-layers [12]; the iSAID ones leave it unset. Both mean the
   last layer only (DINOv2Seg's default), so the head is the same.
 
-  ## Confusion and logit-adjustment diagnostics, iSAID and LoveDA frozen seeds (protocol 2)
+## Confusion and logit-adjustment diagnostics, iSAID and LoveDA frozen seeds (protocol 2)
 
 | commit | outputs |
 |---|---|
@@ -198,21 +198,7 @@ Design changes beyond the protocol, each needed for the result to be valid:
   identical to the earlier ones (confusion matrix identical, logit mIoU difference 0.0000). The earlier
   files are kept in runs/p2_lora_r8_s0/prev_diag/.
 
-  ## LoveDA test set (Codabench server, competition 13030/13037 "LoveDA Semantic Segmentation")
-
-| commit | submissions |
-|---|---|
-| 0c858c6 | p2_probe_s0-2, p2_lora_r8_s0-2, p2_lora_r32_s0-2, p2_fullft_lr1e5{,_s1,_s2}, p2_mlp_lora_r8_s0-2 (IDs 1048884-1048946) |
-| 6741abb | p2_lora_r1/r2/r4/r16_s0-2 (IDs 1049317, 1049319, 1054479-1054492) |
-
-- Predictions: scripts/predict_loveda.py, last.pt, full images stitched from the validation tile grid,
-  each pixel from its owning tile. Every run first reproduces its stored Val mIoU from the stitched
-  maps (all within 0.02). Zips: runs/submissions/<run>/.
-- Scores are read from the server's submission list (saved page), matched by zip name; the first
-  batch's per-class scores are in runs/submissions/<run>/scoring_result.zip (one distinct file per run).
-- Every configuration and seed submitted was reported; nothing was selected on test scores.
-
-## LoveDA test set (Codabench "LoveDA Semantic Segmentation", 103 submissions)
+## LoveDA test set (Codabench competition 13030/13037 "LoveDA Semantic Segmentation", 103 submissions)
 
 | commit | submissions |
 |---|---|
@@ -224,8 +210,8 @@ Design changes beyond the protocol, each needed for the result to be valid:
 
 - Predictions: scripts/predict_loveda.py, last.pt, full images stitched from the validation tile grid,
   each pixel from its owning tile; every run first reproduces its stored Val mIoU from the stitched
-  maps (all within 0.02). Zips and score files: runs/submissions/<run>/.
-- Scores read from the server's submission list (saved pages), matched by zip name; every run
+  maps (all within 0.02). Zips and score files: runs/submissions/<run>/; for the first batch (0c858c6) the server's per-class scores are in runs/submissions/<run>/scoring_result.zip, one distinct file per run.
+- Scores read from the server's submission list (saved pages in runs/submissions/codabench/), matched by zip name; every run
   appears exactly once. Every configuration and seed submitted was reported; nothing was chosen on test.
 - Not testable on the server: Urban->Rural cross-domain runs (the server scores Urban and Rural together).
 
@@ -250,3 +236,21 @@ Design changes beyond the protocol, each needed for the result to be valid:
   within 1.6%).
 - The epoch times in `train.log` are not used: each includes a validation pass and the data loader, and one
   configuration differs by up to ~10% between sessions.
+
+## Qualitative figure, Fig. 4 (protocol 2)
+
+| script | commit | runs | outputs | reproduction check |
+|---|---|---|---|---|
+| `qualitative.py` | 11d753e | LoveDA: `p2_probe_s0`, `p2_lora_r32_s0`, `p2_fullft_lr1e5`; iSAID: `p2_isaid_probe_s0`, `p2_isaid_r32_s0`, `p2_isaid_fullft_s0` | `runs/qualitative/{loveda,isaid}/`: `stats_<run>.npz`, `selection.json`, `panels/`, `panels.json`, `preview.png`, `legend.png` | per-image confusion matrices sum to each run's stored mIoU (within 0.05); every rendered panel matches the scored predictions (LoveDA: at most 0.1% of an image's pixels; iSAID: tile accuracy within 0.1 points) |
+
+- Seed 0, `last.pt`, validation splits. LoveDA test labels are withheld, so the LoveDA panels are Val images.
+- Examples are chosen by rule, not by eye; the rule is written into each `selection.json` and quoted in the
+  caption. LoveDA: one Val image per domain at the median per-image mIoU gain of LoRA r32 over the probe,
+  among images in which at least 3 classes each cover at least 5% of the labelled pixels. iSAID: the val
+  tile (518 px evaluation grid) with the most Small_Vehicle pixels, and the tile with the most pixels of
+  the field-scale classes (baseball_diamond, Ground_Track_Field, Roundabout, Soccer_ball_field); ground
+  truth only.
+- Colours are a display palette chosen for the figure (listed in `panels.json`), not the datasets' own palettes.
+- Stage 1 reproduced every run's stored mIoU to two decimals: LoveDA 48.75 / 53.87 / 53.34 (6,676 tiles),
+  iSAID 53.41 / 64.11 / 66.30 (13,998 tiles). Selected: LoveDA Val 3624.png (Urban), 2919.png (Rural);
+  iSAID val P1478.png tile (489, 906), P1456.png tile (997, 2480).
