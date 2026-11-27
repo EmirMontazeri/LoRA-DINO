@@ -12,10 +12,16 @@ scored > raw means overlaps are still being double-counted.  The legacy
 `overlap` count is printed alongside, so the size of the double-counting
 is visible too.
 
-    uv run python scripts/check_dedup.py --dataset loveda --root <loveda>
-    uv run python scripts/check_dedup.py --dataset isaid  --root <isaid>
+    uv run python scripts/check_dedup.py --dataset loveda --root <loveda> --out runs/p2_dedup_loveda.json
+    uv run python scripts/check_dedup.py --dataset isaid  --root <isaid>  --out runs/p2_dedup_isaid.json
+
+With --out the counts are also written to a JSON record (read by freeze.py tables for
+Table 4), stamped with the commit like the training runs.
 """
 import argparse
+import json
+import subprocess
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -61,6 +67,7 @@ def main():
     ap.add_argument("--dataset", choices=["loveda", "isaid"], required=True)
     ap.add_argument("--root", required=True)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--out", help="also write the counts to this JSON file")
     args = ap.parse_args()
     ignore = 255
 
@@ -84,6 +91,22 @@ def main():
               f"(check the .copy() in isaid.py __getitem__)")
     else:
         print(f"\nFAIL: {s_once - raw:,} pixels still scored more than once")
+
+    if args.out:
+        here = Path(__file__).parent
+        try:
+            sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True, cwd=here).strip()
+            dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"],
+                                            text=True, cwd=here).strip()
+            sha += "-dirty" if dirty else ""
+        except Exception:
+            sha = "unknown"
+        rec = {"dataset": args.dataset, "split": "val", "images": len(once.items), "tiles": len(once),
+               "raw_labelled_px": raw, "scored_once": s_once, "scored_overlap": s_over,
+               "once_excess_pct": 100 * (s_once / raw - 1), "overlap_excess_pct": 100 * (s_over / raw - 1),
+               "pass": s_once == raw, "commit": sha}
+        Path(args.out).write_text(json.dumps(rec, indent=2))
+        print(f"wrote {args.out}")
 
 
 if __name__ == "__main__":

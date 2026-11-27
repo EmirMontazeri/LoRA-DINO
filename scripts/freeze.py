@@ -6,7 +6,8 @@ the previous stages' outputs):
   registry   assign every protocol-2 run to its configuration family, check the
              families, and record each run's validation and test scores
   stats      every effect the paper cites, with intervals, from the registry
-  (next)     tables, figures
+  tables     Tables 1-6 as LaTeX and CSV, from stats.json and the efficiency benchmark
+  (next)     figures
 
 Stage 'registry' -- checks, all of which must pass before anything is written:
   1. Every runs/p2_* and runs/p2n_* folder with a results.json is in exactly one
@@ -49,11 +50,29 @@ drawn after the model is built, which consumes the random stream differently per
 method).  The one real pairing is the nested data-fraction chain of each seed,
 whose runs share training images.  The stats stage uses this structure.
 
+Stage 'tables' reads docs/freeze/stats.json and the run records listed in TABLE_INPUTS
+(the efficiency benchmark; for Table 4 the check_dedup and rescore records and the
+token-probe outputs) and writes docs/freeze/tables/:
+one .tex (a booktabs tabular, to \\input inside the paper's table environment; captions
+are written in the paper) and one .csv (full-precision values) per table, tables.md (all
+six for reading) and manifest.json (input hashes).  It computes nothing new: every number
+is read from stats.json or the benchmark.  Table 1's verdicts follow one rule from the two
+95% intervals: holds = same conclusion on both splits (same sign, or neither excludes
+zero); validation-only = the validation conclusion is not seen on test (vanishes,
+reverses, or a difference appears only on test); untestable = no test score.  The
+verdicts the outline states are compared and any difference is reported.  Checks (fatal):
+the stats notes check passed; every benchmarked run is present, at its own batch with its
+stored peak memory reproduced (the batch-8 full-FT row at batch 8); both dedup records
+pass at a clean commit; the rescored run reproduces its stored mIoU; the token-probe
+records are the protocol-2 ones (Val or Train split as named, last.pt).
+
     uv run python scripts/freeze.py registry
     uv run python scripts/freeze.py stats
+    uv run python scripts/freeze.py tables
 """
 import argparse
 import csv
+from decimal import ROUND_HALF_UP, Decimal
 import hashlib
 import json
 import math
@@ -445,6 +464,8 @@ COMPARISONS = [
     _cmp("mlp_vs_linear_r8", "p2_mlp_lora_r8", "p2_lora_r8"),
     _cmp("mlpctx_vs_linear_r8", "p2_mlpctx_lora_r8", "p2_lora_r8"),
     _cmp("mlpctx_vs_mlp_r8", "p2_mlpctx_lora_r8", "p2_mlp_lora_r8"),
+    _cmp("r8_vs_probe_mlp_head", "p2_mlp_lora_r8", "p2_mlp_probe", "same head: MLP"),
+    _cmp("r8_vs_probe_mlpctx_head", "p2_mlpctx_lora_r8", "p2_mlpctx_probe", "same head: MLP + context"),
     _cmp("hlspread_vs_last_r8", "p2_hlspread_r8", "p2_lora_r8"),
     _cmp("hl4_vs_last_r8", "p2_hl4_r8", "p2_lora_r8", "screen, n = 1"),
     _cmp("lovasz_vs_ce_r8", "p2_lovasz05", "p2_lora_r8"),
@@ -468,6 +489,8 @@ COMPARISONS = [
     _cmp("isaid_mlp_vs_linear_r8", "p2_isaid_mlp_r8", "p2_isaid_r8"),
     _cmp("isaid_mlpctx_vs_linear_r8", "p2_isaid_mlpctx_r8", "p2_isaid_r8"),
     _cmp("isaid_mlpctx_vs_mlp_r8", "p2_isaid_mlpctx_r8", "p2_isaid_mlp_r8"),
+    _cmp("isaid_r8_vs_probe_mlp_head", "p2_isaid_mlp_r8", "p2_isaid_mlp_probe", "same head: MLP"),
+    _cmp("isaid_r8_vs_probe_mlpctx_head", "p2_isaid_mlpctx_r8", "p2_isaid_mlpctx_probe", "same head: MLP + context"),
     *[_cmp(f"isaid_x2_vs_native_{c}", f"p2_isaid_x2_{c}", f"p2_isaid_{c}", "2x input upscaling")
       for c in ("probe", "r8")],
     *[_cmp(f"isaid_c266_vs_native_{c}", f"p2_isaid_c266_{c}", f"p2_isaid_{c}", "context effect")
@@ -727,6 +750,553 @@ def stats(args):
     print(f"wrote {out / 'stats.json'}")
 
 
+_TEX = [("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("#", r"\#"), ("_", r"\_"),
+        ("±", r"$\pm$"), ("→", r"$\rightarrow$"), ("×", r"$\times$"), ("≈", r"$\approx$"),
+        ("≤", r"$\leq$"), ("≥", r"$\geq$"), ("Δ", r"$\Delta$"), ("†", r"$^\dagger$"),
+        ("‡", r"$^\ddagger$"), ("*", r"$^{*}$"), ("↑", r"$^{\uparrow}$"), ("↓", r"$^{\downarrow}$"),
+        ("–", "--"), ("−", r"$-$"), ("á", r"\'{a}"), ("<", r"$<$"), (">", r"$>$")]
+
+
+def tex(s):
+    s = str(s)
+    for a, b in _TEX:
+        s = s.replace(a, b)
+    return re.sub(r"(?<![\w.\-])-(?=\d)", r"$-$", s)
+
+
+def render(align, head, body):
+    """One table as LaTeX (booktabs tabular, to \\input inside the paper's table environment)
+    and as Markdown.  head: header rows, each a list of text or (text, span); body: rows of
+    text, "mid" for a rule, or ("group", text) for a block label."""
+    ncol = len(re.findall(r"p\{[^}]*\}|[lcr]", re.sub(r">\{[^}]*\}", "", align.replace("@{}", ""))))
+    lines = [f"\\begin{{tabular}}{{{align}}}", r"\toprule"]
+    for row in head:
+        cells, rules, col = [], [], 1
+        for c in row:
+            text, span = (c, 1) if isinstance(c, str) else c
+            cells.append(tex(text) if span == 1 else f"\\multicolumn{{{span}}}{{c}}{{{tex(text)}}}")
+            if span > 1:
+                rules.append(f"\\cmidrule(lr){{{col}-{col + span - 1}}}")
+            col += span
+        lines.append(" & ".join(cells) + r" \\")
+        if rules:
+            lines.append(" ".join(rules))
+    lines.append(r"\midrule")
+    for row in body:
+        if row == "mid":
+            lines.append(r"\midrule")
+        elif isinstance(row, tuple):
+            lines.append(f"\\multicolumn{{{ncol}}}{{@{{}}l}}{{\\textit{{{tex(row[1])}}}}} \\\\")
+        else:
+            lines.append(" & ".join(tex(c) for c in row) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+
+    labels = [""] * ncol
+    for row in head:
+        col = 0
+        for c in row:
+            text, span = (c, 1) if isinstance(c, str) else c
+            for k in range(col, col + span):
+                labels[k] = (labels[k] + " " + text).strip()
+            col += span
+    md = ["| " + " | ".join(labels) + " |", "|" + "---|" * ncol]
+    for row in body:
+        if row == "mid":
+            continue
+        cells = [f"*{row[1]}*"] + [""] * (ncol - 1) if isinstance(row, tuple) else list(row)
+        if not isinstance(row, tuple):
+            cells = [c.replace("|", "/").replace("*", "\\*") for c in cells]
+        md.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n", "\n".join(md) + "\n"
+
+
+def _ms(s, dp=2):
+    """mean ± SD of a family summary; a single run is marked with a dagger."""
+    if s is None:
+        return "–"
+    return f"{s['mean']:.{dp}f}†" if s["n"] == 1 else f"{s['mean']:.{dp}f} ± {s['sd']:.{dp}f}"
+
+
+_MARK = {"all a above all b": "↑", "all a below all b": "↓"}
+
+
+def _d(x, key="diff", dp=2):
+    """Difference (or slope) with its 95% interval; arrows mark run-level orderings."""
+    if x is None:
+        return "–"
+    m = _MARK.get(x.get("ordering"), "")
+    if "ci_lo" not in x:
+        return f"{x[key]:+.{dp}f}{m}"
+    return f"{x[key]:+.{dp}f} [{x['ci_lo']:+.{dp}f}, {x['ci_hi']:+.{dp}f}]{m}"
+
+
+def _sig(x):
+    return 1 if x["ci_lo"] > 0 else -1 if x["ci_hi"] < 0 else 0
+
+
+def _verdict(v, t):
+    """Validation conclusion checked on test, from the two intervals."""
+    if t is None:
+        return "untestable", "no test score (validation only)"
+    a, b = _sig(v), _sig(t)
+    if a == b:
+        return "holds", "same direction" if a else "no difference on either split"
+    if a and not b:
+        return "validation-only", "vanishes on test"
+    if b and not a:
+        return "validation-only", "difference on test only"
+    return "validation-only", "reverses on test"
+
+
+def _sig3(x):
+    return f"{x:.0f}" if x >= 100 else f"{x:.1f}" if x >= 10 else f"{x:.2f}"
+
+
+def _r1(x):
+    """One decimal, ties rounded up (98.25 -> 98.3, as written in PROVENANCE)."""
+    return str(Decimal(f"{x:.6f}").quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
+def _params(n):
+    return f"{n / 1e3:.1f}K" if n < 1e6 else f"{n / 1e6:.2f}M"
+
+
+LEDGER = [
+    ("adapt_r1", "Adaptation and capacity", "LoRA r1 − frozen probe", "cmp", "r1_vs_probe", "holds"),
+    ("adapt_r8", "Adaptation and capacity", "LoRA r8 − frozen probe", "cmp", "r8_vs_probe", "holds"),
+    ("rank_slope", "Adaptation and capacity", "Rank r1–r32, slope per doubling", "trend", "loveda_rank",
+     "validation-only"),
+    ("r32_vs_r1", "Adaptation and capacity", "LoRA r32 − r1", "cmp", "r32_vs_r1", "validation-only"),
+    ("fullft_vs_r32", "Adaptation and capacity", "Full FT − LoRA r32", "cmp", "fullft_vs_r32",
+     "validation-only"),
+    ("vitl_vs_vitb", "Adaptation and capacity", "ViT-L − ViT-B, LoRA r32 (batch 8)", "cmp",
+     "vitl_r32_vs_vitb_r32", "holds"),
+    ("interaction", "Adaptation and capacity", "LoRA gain grows S < B < L (r32, batch 8)", "monotone",
+     ["vits_r32_vs_probe", "vitb_r32_vs_probe", "vitl_r32_vs_probe"], "validation-only"),
+    ("labels", "Labels (nested chains)", "5% → 100% of labels, gain > 0", "chains", None, "holds"),
+    ("labels_rank", "Labels (nested chains)", "LoRA r32 > r1 at the same images", "pairs", None,
+     "validation-only"),
+    ("mlp_probe", "Heads, head layers, loss", "MLP − linear head, frozen", "cmp", "mlp_vs_linear_probe", None),
+    ("mlpctx_probe", "Heads, head layers, loss", "MLP + context − linear head, frozen", "cmp",
+     "mlpctx_vs_linear_probe", "holds"),
+    ("mlp_r8", "Heads, head layers, loss", "MLP − linear head, LoRA r8", "cmp", "mlp_vs_linear_r8", None),
+    ("mlpctx_r8", "Heads, head layers, loss", "MLP + context − linear head, LoRA r8", "cmp",
+     "mlpctx_vs_linear_r8", "holds"),
+    ("head_layers", "Heads, head layers, loss", "Layers 3/6/9/12 − last layer, LoRA r8", "cmp",
+     "hlspread_vs_last_r8", "holds"),
+    ("lovasz", "Heads, head layers, loss", "CE + 0.5 Lovász − CE, LoRA r8", "cmp", "lovasz_vs_ce_r8", "holds"),
+    ("qkvo", "Placement", "q/k/v/o r8 − q/v r16 (matched params)", "cmp", "place_attn_all_vs_r16", None),
+    ("u2r_rank", "Urban → Rural (server scores both domains together)", "Rank r1–r32, slope per doubling",
+     "trend", "u2r_rank", "untestable"),
+]
+
+
+def table1(S):
+    C, T, D = S["comparisons"], S["trends"], S["data_fraction"]
+    body, rows, group = [], [], None
+    for rid, grp, text, kind, src, expect in LEDGER:
+        rec = {"id": rid, "group": grp, "comparison": text, "kind": kind,
+               "source": src if isinstance(src, str) or src is None else " ".join(src)}
+        if kind in ("cmp", "trend"):
+            x = C[src] if kind == "cmp" else T[src]
+            key = "diff" if kind == "cmp" else "slope"
+            v, t = x.get("val"), x.get("test")
+            verdict, detail = _verdict(v, t)
+            cells = (_d(v, key), _d(t, key))
+            for split, y in (("val", v), ("test", t)):
+                rec.update({f"{split}_estimate": y and y[key], f"{split}_ci_lo": y and y.get("ci_lo"),
+                            f"{split}_ci_hi": y and y.get("ci_hi"),
+                            f"{split}_ordering": y and y.get("ordering")})
+        elif kind == "monotone":
+            d = {split: [C[c][split]["diff"] for c in src] for split in ("val", "test")}
+            mono = {split: all(b > a for a, b in zip(v, v[1:])) for split, v in d.items()}
+            verdict, detail = (("holds", "same order") if mono["val"] == mono["test"] else
+                               ("validation-only", "order not on test"))
+            cells = tuple(" / ".join(f"{x:+.2f}" for x in d[s]) for s in ("val", "test"))
+            for split in ("val", "test"):
+                rec.update({f"{split}_estimate": json.dumps([round(x, 4) for x in d[split]]),
+                            f"{split}_ordering": "S<B<L" if mono[split] else "not monotone"})
+        elif kind == "chains":
+            k = {s: sum(D[f"r{r}"][s]["chains"][c]["gain_5_to_100"] > 0 for r in (1, 32)
+                        for c in D[f"r{r}"][s]["chains"]) for s in ("val", "test")}
+            n = sum(len(D[f"r{r}"]["val"]["chains"]) for r in (1, 32))
+            verdict, detail = (("holds", "every chain, both ranks") if k["val"] == k["test"] == n else
+                               ("validation-only", "not every chain on test") if k["val"] == n else
+                               ("holds", "not every chain on either split"))
+            cells = tuple(f"{k[s]}/{n} chains" for s in ("val", "test"))
+            rec.update({"val_estimate": k["val"], "test_estimate": k["test"], "of": n})
+        elif kind == "pairs":
+            p = D["r32_vs_r1_same_images"]
+            k, n = {s: p[s]["r32_above_r1"] for s in ("val", "test")}, p["val"]["of"]
+            verdict, detail = (("holds", "every pair") if k["val"] == k["test"] == n else
+                               ("validation-only", "not every pair on test") if k["val"] == n else
+                               ("holds", "not every pair on either split"))
+            cells = tuple(f"{k[s]}/{n} pairs" for s in ("val", "test"))
+            rec.update({"val_estimate": k["val"], "test_estimate": k["test"], "of": n})
+        if grp != group:
+            body.append(("group", grp))
+            group = grp
+        body.append([text, *cells, verdict])
+        rec.update({"verdict": verdict, "detail": detail, "expected": expect,
+                    "matches_expected": None if expect is None else verdict == expect})
+        rows.append(rec)
+    head = [["Comparison (a − b)", "Validation Δ [95% CI]", "Test Δ [95% CI]", "On test"]]
+    return render("@{}llll@{}", head, body), rows
+
+
+def table2(S):
+    F, C, T = S["families"], S["comparisons"], S["trends"]
+    spec = [("Probe", "p2_isaid_probe", None), ("LoRA r1", "p2_isaid_r1", "isaid_r1_vs_probe"),
+            ("LoRA r8", "p2_isaid_r8", "isaid_r8_vs_probe"), ("LoRA r32", "p2_isaid_r32", "isaid_r32_vs_probe"),
+            ("Full FT", "p2_isaid_fullft", "isaid_fullft_vs_probe")]
+    body, rows = [], []
+    for label, f, cid in spec:
+        v, fg = F[f]["val"], F[f]["val_fg"]
+        c = C[cid]["val"] if cid else None
+        body.append([label, _ms(v), f"{fg['mean']:.2f}", _d(c) if c else "–"])
+        rows.append({"row": label, "family": f, "n": v["n"], "miou_mean": v["mean"], "miou_sd": v["sd"],
+                     "fg_miou_mean": fg["mean"], "fg_miou_sd": fg["sd"],
+                     "diff_vs_probe": c and c["diff"], "ci_lo": c and c["ci_lo"], "ci_hi": c and c["ci_hi"],
+                     "ordering": c and c["ordering"]})
+    body.append("mid")
+    tr, ff = T["isaid_rank"]["val"], C["isaid_fullft_vs_r32"]["val"]
+    body.append(["Per rank ×2", "", "", _d(tr, "slope")])
+    body.append(["Full FT − r32", "", "", _d(ff)])
+    rows.append({"row": "rank slope per doubling", "diff_vs_probe": tr["slope"], "ci_lo": tr["ci_lo"],
+                 "ci_hi": tr["ci_hi"]})
+    rows.append({"row": "full FT - LoRA r32", "diff_vs_probe": ff["diff"], "ci_lo": ff["ci_lo"],
+                 "ci_hi": ff["ci_hi"], "ordering": ff["ordering"]})
+    head = [["", "mIoU", "fg-mIoU", "Δ vs probe [95% CI]"]]
+    return render("@{}lllr@{}", head, body), rows
+
+
+HEADS = [("Linear", "", "_probe", "_r8"), ("MLP", "mlp", "_probe", "_r8"), ("MLP + context", "mlpctx", "_probe", "_r8")]
+
+
+def table3(S):
+    F, C = S["families"], S["comparisons"]
+    fam = {("loveda", "probe", ""): "p2_probe", ("loveda", "r8", ""): "p2_lora_r8",
+           ("isaid", "probe", ""): "p2_isaid_probe", ("isaid", "r8", ""): "p2_isaid_r8"}
+    for h in ("mlp", "mlpctx"):
+        fam.update({("loveda", "probe", h): f"p2_{h}_probe", ("loveda", "r8", h): f"p2_{h}_lora_r8",
+                    ("isaid", "probe", h): f"p2_isaid_{h}_probe", ("isaid", "r8", h): f"p2_isaid_{h}_r8"})
+
+    def cmp_id(ds, h, m):
+        base = "" if ds == "loveda" else "isaid_"
+        return f"{base}{h}_vs_linear_{m}" if h else None
+
+    def same_head(ds, h):
+        base = "" if ds == "loveda" else "isaid_"
+        return f"{base}r8_vs_probe" + (f"_{h}_head" if h else "")
+
+    body, rows = [], []
+    for m, title in (("probe", "Frozen backbone"), ("r8", "LoRA r8")):
+        body.append(("group", title))
+        for label, h, _, _ in HEADS:
+            cells, rec = [label], {"block": title, "head": label}
+            for ds, split in (("loveda", "test"), ("isaid", "val")):
+                s = F[fam[(ds, m, h)]][split]
+                c = C[cmp_id(ds, h, m)][split] if h else None
+                cells += [_ms(s), _d(c) if c else "–"]
+                rec.update({f"{ds}_family": fam[(ds, m, h)], f"{ds}_mean": s["mean"], f"{ds}_sd": s["sd"],
+                            f"{ds}_diff": c and c["diff"], f"{ds}_ci_lo": c and c["ci_lo"],
+                            f"{ds}_ci_hi": c and c["ci_hi"], f"{ds}_ordering": c and c["ordering"]})
+            body.append(cells)
+            rows.append(rec)
+    body.append(("group", "LoRA r8 − frozen, same head"))
+    for label, h, _, _ in HEADS:
+        cells, rec = [label], {"block": "LoRA r8 - frozen, same head", "head": label}
+        for ds, split in (("loveda", "test"), ("isaid", "val")):
+            c = C[same_head(ds, h)][split]
+            cells += ["", _d(c)]
+            rec.update({f"{ds}_comparison": same_head(ds, h), f"{ds}_diff": c["diff"],
+                        f"{ds}_ci_lo": c["ci_lo"], f"{ds}_ci_hi": c["ci_hi"], f"{ds}_ordering": c["ordering"]})
+        body.append(cells)
+        rows.append(rec)
+    head = [["", ("LoveDA (test)", 2), ("iSAID (val)", 2)], ["Head", "mIoU", "Δ [95% CI]", "mIoU", "Δ [95% CI]"]]
+    return render("@{}lllll@{}", head, body), rows
+
+
+def table4(S, X, fails):
+    F, C, T = S["families"], S["comparisons"], S["trends"]
+    be = S["best_epoch"]
+    lv, isd = be["by_dataset"]["loveda"], be["by_dataset"]["isaid"]
+    ft = be["by_study"]["loveda/full_ft"]
+    corr = S["correlation"]
+    sens = S["sensitivity"]["r1"]
+    val_best = max(sens, key=lambda n: sens[n]["val"])
+    n_all = sum(len(v) for v in S["sensitivity"].values())
+    sn = S["seed_noise"]
+    worst = max(sn["families"], key=lambda f: sn["families"][f]["val_sd"])
+
+    # tile overlap: pixel counts from check_dedup.py; mIoU effect from rescore.py on one run
+    dd = {ds: X[f"dedup_{ds}"] for ds in ("loveda", "isaid")}
+    for ds, d in dd.items():
+        if d.get("dataset") != ds or d.get("pass") is not True:
+            fails.append(f"Table 4: the {ds} check_dedup record does not show a pass")
+        if not d.get("commit") or str(d["commit"]).endswith("-dirty"):
+            fails.append(f"Table 4: the {ds} check_dedup record has no clean commit ({d.get('commit')})")
+    rs, r8 = X["rescore_r8_s0"], F["p2_lora_r8"]
+    stored = r8["val"]["values"][r8["runs"].index("p2_lora_r8_s0")]
+    if abs(rs["once"]["miou"] - stored) > 0.01:
+        fails.append(f"Table 4: rescore 'once' {rs['once']['miou']:.3f} does not reproduce p2_lora_r8_s0 ({stored:.3f})")
+    overlap_effect = rs["once"]["miou"] - rs["overlap"]["miou"]
+
+    # token probe: legacy design (random token split, few images) vs protocol 2 (split by image)
+    sep = {k[4:]: X[k] for k in X if k.startswith("sep_")}
+    for k in ("frozen_train", "frozen_val", "lora_r8_s0", "lora_r8_s1", "lora_r8_s2"):
+        want = "Train" if k == "frozen_train" else "Val"
+        if sep[k].get("split") != want or sep[k].get("ckpt") != "last":
+            fails.append(f"Table 4: separability record {k} is not split {want}, last.pt")
+    acc = {k: 100 * v["balanced_acc"] for k, v in sep.items()}
+    lora = [acc[f"lora_r8_s{k}"] for k in range(3)]
+
+    rows = [
+        ("Validation reported as the test result (LoveDA)",
+         f"Rank slope per doubling {T['loveda_rank']['val']['slope']:+.2f} (val) vs "
+         f"{T['loveda_rank']['test']['slope']:+.2f} (test); full FT − LoRA r32 "
+         f"{C['fullft_vs_r32']['val']['diff']:+.2f} vs {C['fullft_vs_r32']['test']['diff']:+.2f}; "
+         f"run-level val/test r = {corr['rank_sweep_lora']['pearson']:.2f} within the rank sweep "
+         f"({corr['rank_sweep_lora']['n']} runs; {corr['all_test_runs']['pearson']:.2f} over all "
+         f"{corr['all_test_runs']['n']})",
+         "Every run scored on the test server",
+         {"rank_slope_val": T["loveda_rank"]["val"]["slope"], "rank_slope_test": T["loveda_rank"]["test"]["slope"],
+          "fullft_vs_r32_val": C["fullft_vs_r32"]["val"]["diff"],
+          "fullft_vs_r32_test": C["fullft_vs_r32"]["test"]["diff"],
+          "r_rank_sweep": corr["rank_sweep_lora"]["pearson"], "n_rank_sweep": corr["rank_sweep_lora"]["n"],
+          "r_all": corr["all_test_runs"]["pearson"], "n_all": corr["all_test_runs"]["n"]}),
+        ("Checkpoint chosen on validation (best epoch)",
+         f"LoveDA median +{lv['median']:.2f} (max +{lv['max']:.2f}, {lv['n']} runs; full FT +{ft['median']:.2f}); "
+         f"iSAID median +{isd['median']:.2f} (max +{isd['max']:.2f}, {isd['n']} runs)",
+         "Final epoch", {"loveda": lv["median"], "loveda_max": lv["max"], "loveda_n": lv["n"],
+                         "loveda_full_ft": ft["median"], "isaid": isd["median"], "isaid_max": isd["max"],
+                         "isaid_n": isd["n"]}),
+        ("Hyperparameters chosen on validation",
+         f"Best of {len(sens)} r1 settings on val ({sens[val_best]['val']:.2f}) ranks "
+         f"{sens[val_best]['test_rank_all']} of {n_all} on test ({sens[val_best]['test']:.2f})",
+         "Fixed defaults; sensitivity runs reported as screens",
+         {"run": val_best, "val": sens[val_best]["val"], "test": sens[val_best]["test"],
+          "test_rank_all": sens[val_best]["test_rank_all"], "of": n_all}),
+        ("One run per configuration",
+         f"Within-configuration SD, pooled over {sn['of']} configurations: val {sn['pooled_val_sd']:.2f}, test "
+         f"{sn['pooled_test_sd']:.2f}; up to {sn['families'][worst]['val_sd']:.2f} on val ({F[worst]['label']})",
+         "n = 3 per configuration; Welch intervals",
+         {"pooled_val_sd": sn["pooled_val_sd"], "pooled_test_sd": sn["pooled_test_sd"], "of": sn["of"],
+          "max_val_sd": sn["families"][worst]["val_sd"], "max_val_sd_family": worst}),
+        ("Overlapping tiles scored twice",
+         f"{dd['loveda']['overlap_excess_pct']:.2f}% of LoveDA and {dd['isaid']['overlap_excess_pct']:.2f}% of "
+         f"iSAID val pixels counted twice; LoveDA mIoU effect {overlap_effect:+.2f} (one run)",
+         "Every labelled pixel scored once (checked pixel-exact)",
+         {"loveda_pct": dd["loveda"]["overlap_excess_pct"], "isaid_pct": dd["isaid"]["overlap_excess_pct"],
+          "loveda_miou_once_minus_overlap": overlap_effect, "rescored_run": "p2_lora_r8_s0"}),
+        ("Token probe split by token, from few images",
+         f"Frozen backbone, balanced accuracy: {_r1(acc['legacy_frozen'])}% vs {_r1(acc['frozen_train'])}% split "
+         f"by image ({_r1(acc['frozen_val'])}% on Val tokens); LoRA r8 {_r1(acc['legacy_lora_r8_s0'])}% "
+         f"(superseded checkpoint) vs {_r1(st.mean(lora))} ± {_r1(st.stdev(lora))}%",
+         f"Val tokens, split by image, at most {sep['frozen_val']['per_tile']} tokens per class per tile",
+         {"legacy_frozen": acc["legacy_frozen"], "frozen_train_by_image": acc["frozen_train"],
+          "frozen_val_by_image": acc["frozen_val"], "legacy_lora_r8_s0": acc["legacy_lora_r8_s0"],
+          "lora_r8_val_by_image": lora}),
+    ]
+    body = [[a, b, c] for a, b, c, _ in rows]
+    csv_rows = [{"pitfall": a, "measured": b, "protocol_here": c, "values": json.dumps(v)} for a, b, c, v in rows]
+    head = [["Pitfall", "Measured size here", "Protocol in this paper"]]
+    rr = ">{\\raggedright\\arraybackslash}"
+    return render(f"@{{}}{rr}p{{0.22\\linewidth}}{rr}p{{0.48\\linewidth}}{rr}p{{0.22\\linewidth}}@{{}}", head, body), csv_rows
+
+
+EFFICIENCY = [
+    ("ViT-B, batch 32", [("Frozen probe", "trained", "p2_probe_s0", "p2_probe", "*"),
+                         ("LoRA r1", "trained", "p2_lora_r1_s0", "p2_lora_r1", ""),
+                         ("LoRA r8", "trained", "p2_lora_r8_s0", "p2_lora_r8", ""),
+                         ("LoRA r32", "trained", "p2_lora_r32_s0", "p2_lora_r32", ""),
+                         ("Full FT", "trained", "p2_fullft_lr1e5", "p2_fullft_lr1e5", "")]),
+    ("Batch 8", [("ViT-S probe", "trained", "p2_b8_vits_probe_s0", "p2_b8_vits_probe", "*"),
+                 ("ViT-S LoRA r32", "trained", "p2_b8_vits_r32_s0", "p2_b8_vits_r32", ""),
+                 ("ViT-B probe", "trained", "p2_b8_vitb_probe_s0", "p2_b8_vitb_probe", "*"),
+                 ("ViT-B LoRA r32", "trained", "p2_b8_vitb_r32_s0", "p2_b8_vitb_r32", ""),
+                 ("ViT-B full FT‡", "b8", "p2_fullft_lr1e5", "p2_fullft_lr1e5", ""),
+                 ("ViT-L probe", "trained", "p2_b8_vitl_probe_s0", "p2_b8_vitl_probe", "*"),
+                 ("ViT-L LoRA r32", "trained", "p2_b8_vitl_r32_s0", "p2_b8_vitl_r32", "")]),
+]
+
+
+def table5(S, X, fails):
+    F = S["families"]
+    bench = {k: {r["run"]: r for r in X[f"bench_{k}"]["rows"]} for k in ("trained", "b8")}
+    body, rows = [], []
+    for title, spec in EFFICIENCY:
+        body.append(("group", title))
+        for label, src, run, f, mark in spec:
+            b = bench[src].get(run)
+            if b is None:
+                fails.append(f"Table 5: {run} missing from the {src} benchmark")
+                continue
+            if src == "trained":
+                if b["batch_bench"] != b["batch_trained"] or b["reproduces_stored_peak"] is not True:
+                    fails.append(f"Table 5: {run} was not benchmarked at its own batch with its stored peak reproduced")
+                peak = b["peak_gb_stored"]
+            else:
+                if b["batch_bench"] != 8:
+                    fails.append(f"Table 5: {run} in the batch-8 benchmark ran at batch {b['batch_bench']}")
+                peak = b["peak_gb_bench"]
+            t = F[f]["test"]
+            body.append([label, _params(b["params_trainable"]), _sig3(b["checkpoint_mb"]), f"{peak:.2f}{mark}",
+                         _sig3(b["train_img_per_s"]), f"{b['infer_ms_per_1024_image']:.1f}", _ms(t)])
+            rows.append({"block": title, "row": label, "run": run, "bench": src, "batch_bench": b["batch_bench"],
+                         "batch_trained": b["batch_trained"], "params_trainable": b["params_trainable"],
+                         "checkpoint_mb": b["checkpoint_mb"], "peak_gb": peak,
+                         "peak_from": "stored run value (reproduced)" if src == "trained" else "benchmark",
+                         "train_img_per_s": b["train_img_per_s"], "infer_ms_per_1024_image": b["infer_ms_per_1024_image"],
+                         "test_family": f, "test_n": t["n"], "test_mean": t["mean"], "test_sd": t["sd"]})
+    head = [["Method", "Trainable", "Checkpoint", "Peak memory", "Training", "Inference", "Test"],
+            ["", "params", "(MB)", "(GB)", "(img/s)", "(ms/img)", "mIoU"]]
+    return render("@{}lrrrrrr@{}", head, body), rows
+
+
+PUBLISHED = [
+    ("Train", "HRNet-W32", "wang2021loveda", "HRNet-W32", "49.79", "none", "official baseline",
+     "https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/file/4e732ced3463d06de0ca9a15b6153677-Paper-round2.pdf"),
+    ("Train", "UNetFormer", "wang2022unetformer", "ResNet18", "52.4", "MS + flip", "",
+     "https://doi.org/10.1016/j.isprsjprs.2022.06.008"),
+    ("Train", "DecoupleNet-D2", "lu2024decouplenet", "DecoupleNet-D2", "53.1", "n.s.", "split by ref.",
+     "https://doi.org/10.1109/TGRS.2024.3465496"),
+    ("Train", "SFA-Net", "sfanet2024", "EfficientNet-B3", "54.9", "n.s.", "", "https://doi.org/10.3390/rs16173278"),
+    ("Train", "D2LS", "d2ls2025", "ConvNeXt-B", "55.27", "n.s.", "split by ref.; one run",
+     "https://arxiv.org/abs/2503.06683"),
+    ("Train", "U-Net", "unetens2024", "MaxViT-S", "56.16", "none", "val selection",
+     "https://doi.org/10.3390/rs16122077"),
+    ("Train", "U-Net ensemble", "unetens2024", "3 backbones", "57.36", "none", "ensemble; val selection",
+     "https://doi.org/10.3390/rs16122077"),
+    ("Train + Val", "AerialFormer-B", "aerialformer2024", "Swin-B", "54.1", "n.s.", "",
+     "https://doi.org/10.3390/rs16162930"),
+    ("Train + Val", "MTP", "wang2024mtp", "ViT-L+RVSA / InternImage-XL", "54.17", "n.s.", "",
+     "https://doi.org/10.1109/JSTARS.2024.3408154"),
+    ("Train + Val", "SelectiveMAE", "wang2025selectivemae", "ViT-L", "54.31", "n.s.", "their Table 1 variant",
+     "https://openaccess.thecvf.com/content/ICCV2025/html/Wang_Harnessing_Massive_Satellite_Imagery_with_Efficient_Masked_Image_Modeling_ICCV_2025_paper.html"),
+]
+OURS = [("LoRA r32", "DINOv2 ViT-B/14", "p2_lora_r32"), ("Full FT", "DINOv2 ViT-B/14", "p2_fullft_lr1e5"),
+        ("LoRA r32 (batch 8)", "DINOv2 ViT-L/14", "p2_b8_vitl_r32")]
+
+
+def table6(S):
+    F = S["families"]
+    body, rows = [], []
+    for split in ("Train", "Train + Val"):
+        body.append(("group", f"Published, trained on {split}"))
+        for sp, method, key, bb, miou, tta, sel, url in sorted((p for p in PUBLISHED if p[0] == split),
+                                                               key=lambda p: float(p[4])):
+            body.append([f"{method}⟦{key}⟧", bb, tta, sel or "–", miou])
+            rows.append({"group": f"published, {split}", "method": method, "cite": key, "backbone": bb,
+                         "train_split": split, "tta": tta, "notes": sel, "test_miou": miou, "sd": None,
+                         "n": None, "source": url})
+    body.append(("group", "Ours, trained on Train"))
+    for method, bb, f in OURS:
+        t = F[f]["test"]
+        body.append([method, bb, "none", f"final epoch; n = {t['n']}", _ms(t)])
+        rows.append({"group": "ours, Train", "method": method, "cite": "", "backbone": bb, "train_split": "Train",
+                     "tta": "none", "notes": f"final epoch; n = {t['n']}", "test_miou": t["mean"],
+                     "sd": t["sd"], "n": t["n"], "source": f"docs/freeze/stats.json families.{f}.test"})
+    (tex_s, md) = render("@{}llllr@{}", [["Method", "Backbone", "TTA", "Notes", "Test mIoU"]], body)
+    tex_s = re.sub(r"⟦([^⟧]+)⟧", r"~\\cite{\1}", tex_s)
+    md = re.sub(r"⟦[^⟧]+⟧", "", md)
+    return (tex_s, md), rows
+
+
+TABLE_INPUTS = {
+    "bench_trained": "p2_bench_trained.json",
+    "bench_b8": "p2_bench_b8.json",
+    "dedup_loveda": "p2_dedup_loveda.json",
+    "dedup_isaid": "p2_dedup_isaid.json",
+    "rescore_r8_s0": "p2_lora_r8_s0/rescore_last.json",
+    "sep_legacy_frozen": "separability_frozen.json",
+    "sep_legacy_lora_r8_s0": "separability_lora_r8_s0.json",
+    "sep_frozen_train": "p2_separability_frozen_Train.json",
+    "sep_frozen_val": "p2_separability_frozen_Val.json",
+    "sep_lora_r8_s0": "p2_lora_r8_s0/separability_Val_last.json",
+    "sep_lora_r8_s1": "p2_lora_r8_s1/separability_Val_last.json",
+    "sep_lora_r8_s2": "p2_lora_r8_s2/separability_Val_last.json",
+}
+
+TABLES = [("table1_loveda_ledger", "Table 1. LoveDA: validation conclusions checked on the test set", table1),
+          ("table2_isaid", "Table 2. iSAID (validation): adaptation capacity", table2),
+          ("table3_heads", "Table 3. Decoder heads, frozen vs LoRA", table3),
+          ("table4_pitfalls", "Table 4. Evaluation pitfalls, measured on our runs", table4),
+          ("table5_efficiency", "Table 5. Efficiency (RTX 3090 Ti)", table5),
+          ("table6_published", "Table 6. Published LoveDA test results for context", table6)]
+
+
+def tables(args):
+    stats_path, out = Path(args.stats), Path(args.out)
+    S = json.loads(stats_path.read_text())
+    if S.get("stage") != "stats":
+        sys.exit(f"{stats_path} is not a stats file")
+    fails = []
+    bad_notes = [x for x in S["notes_check"] if not x["match"]]
+    if bad_notes:
+        fails.append(f"stats.json notes check has {len(bad_notes)} mismatch(es); fix the stats stage first")
+    paths = {k: Path(args.runs_dir) / v for k, v in TABLE_INPUTS.items()}
+    missing = [str(p) for p in paths.values() if not p.exists()]
+    if missing:
+        print(f"{len(missing)} input(s) missing -- nothing written:")
+        for m in missing:
+            print("  - " + m)
+        if any("p2_dedup_" in m for m in missing):
+            print("  make the dedup records with: uv run python scripts/check_dedup.py --dataset <loveda|isaid> "
+                  "--root <data root> --out runs/p2_dedup_<loveda|isaid>.json")
+        sys.exit(1)
+    X = {k: json.loads(p.read_text()) for k, p in paths.items()}
+
+    built = {}
+    for name, title, fn in TABLES:
+        built[name] = (title, fn(S, X, fails) if fn in (table4, table5) else fn(S))
+    if fails:
+        print(f"{len(fails)} check(s) failed -- nothing written:")
+        for f in fails:
+            print("  - " + f)
+        sys.exit(1)
+
+    out.mkdir(parents=True, exist_ok=True)
+    gs = git_state()
+    stamp = (f"% generated by scripts/freeze.py tables (commit {gs.get('commit')}"
+             f"{', uncommitted changes' if gs.get('dirty') else ''}) from {stats_path}; do not edit\n"
+             "% needs \\usepackage{booktabs} (and {array} for Table 4)\n")
+    md = ["# Paper tables (generated by scripts/freeze.py tables; do not edit)\n",
+          "Arrows: all three runs of a above all three of b (↑) or below (↓). † single run. "
+          "Intervals: Welch 95% (differences), t 95% (slopes). Table 5: * peak memory set by the "
+          "validation pass; ‡ trained at batch 32, benchmarked at batch 8.\n"]
+    for name, (title, ((tex_s, md_s), rows)) in built.items():
+        (out / f"{name}.tex").write_text(stamp + tex_s)
+        keys = list(dict.fromkeys(k for r in rows for k in r))
+        with open(out / f"{name}.csv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=keys)
+            w.writeheader()
+            w.writerows(rows)
+        md += [f"## {title}\n", md_s]
+    (out / "tables.md").write_text("\n".join(md))
+
+    ledger = built["table1_loveda_ledger"][1][1]
+    mism = [r for r in ledger if r["matches_expected"] is False]
+    manifest = {"stage": "tables", "generated_at": gs,
+                "inputs": {"stats": {"path": str(stats_path), "sha256": hashlib.sha256(stats_path.read_bytes()).hexdigest(),
+                                     "generated_at": S.get("generated_at")},
+                           **{k: {"path": str(p), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+                              for k, p in paths.items()}},
+                "ledger_vs_outline": [{"id": r["id"], "verdict": r["verdict"], "expected": r["expected"]}
+                                      for r in ledger if r["expected"] is not None],
+                "files": sorted(p.name for p in out.iterdir() if p.suffix in (".tex", ".csv", ".md"))}
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
+
+    print("Table 1 verdicts:")
+    for r in ledger:
+        flag = "" if r["matches_expected"] is not False else f"   <-- outline says {r['expected']}"
+        print(f"  {r['comparison']:<52} {r['verdict']:<16} ({r['detail']}){flag}")
+    print(f"ledger vs outline: {sum(r['matches_expected'] is True for r in ledger)}/"
+          f"{sum(r['expected'] is not None for r in ledger)} as stated" + (f", {len(mism)} differ" if mism else ""))
+    print(f"generated at commit {gs.get('commit')}{' (uncommitted changes present)' if gs.get('dirty') else ''}")
+    print(f"wrote {len(built)} tables (.tex, .csv) and tables.md, manifest.json to {out}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="stage", required=True)
@@ -737,11 +1307,17 @@ def main():
     s = sub.add_parser("stats")
     s.add_argument("--registry", default="docs/freeze/registry.json")
     s.add_argument("--out", default="docs/freeze")
+    t = sub.add_parser("tables")
+    t.add_argument("--stats", default="docs/freeze/stats.json")
+    t.add_argument("--runs-dir", default="runs")
+    t.add_argument("--out", default="docs/freeze/tables")
     args = ap.parse_args()
     if args.stage == "registry":
         registry(args)
     elif args.stage == "stats":
         stats(args)
+    elif args.stage == "tables":
+        tables(args)
 
 
 if __name__ == "__main__":
