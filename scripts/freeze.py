@@ -7,7 +7,7 @@ the previous stages' outputs):
              families, and record each run's validation and test scores
   stats      every effect the paper cites, with intervals, from the registry
   tables     Tables 1-6 as LaTeX and CSV, from stats.json and the efficiency benchmark
-  (next)     figures
+  figures    Figs. 1-3 as PDF and PNG, with the plotted values as CSV
 
 Stage 'registry' -- checks, all of which must pass before anything is written:
   1. Every runs/p2_* and runs/p2n_* folder with a results.json is in exactly one
@@ -66,9 +66,26 @@ stored peak memory reproduced (the batch-8 full-FT row at batch 8); both dedup r
 pass at a clean commit; the rescored run reproduces its stored mIoU; the token-probe
 records are the protocol-2 ones (Val or Train split as named, last.pt).
 
+Stage 'figures' reads docs/freeze/stats.json and docs/freeze/registry.json and writes
+docs/freeze/figures/: per figure a PDF (vector, fonts embedded, no creation date, for the
+paper), a PNG preview and a CSV of exactly the values drawn; manifest.json records the
+input hashes and the matplotlib version.  Like the tables it computes nothing new except
+Fig. 3's per-class intervals (Welch, from the per-run class IoUs in the registry).  Checks
+(fatal): the stats notes check passed; stats.json was computed from this registry (hash);
+Fig. 1's refitted slopes equal stats.json; Fig. 3's per-class differences equal the
+stats comparisons.  Needs matplotlib (only this stage).
+  Fig. 1  LoveDA rank, validation vs test: every run, the mean per rank, the OLS line
+          and its slope with 95% CI; frozen probe and full FT as reference bands (min-max).
+  Fig. 2  LoveDA test: (a) backbone size at batch 8, probe (1 run) and LoRA r32 (3 runs);
+          (b) labelled fraction, one thin line per nested chain, chain means thick, r1 and r32.
+  Fig. 3  iSAID val, per foreground class, frozen probe and LoRA r8: the effect of 2x input
+          split into resolution (x2 - c266) and context (c266 - native), 95% Welch CIs;
+          classes ordered by LoRA r8's resolution effect.
+
     uv run python scripts/freeze.py registry
     uv run python scripts/freeze.py stats
     uv run python scripts/freeze.py tables
+    uv run python scripts/freeze.py figures
 """
 import argparse
 import csv
@@ -1297,6 +1314,278 @@ def tables(args):
     print(f"wrote {len(built)} tables (.tex, .csv) and tables.md, manifest.json to {out}")
 
 
+FIG_COLOURS = {
+    "lora": "#257de0", "r1": "#84b9f3", "r32": "#1b64be",
+    "probe": "#8c8c8c", "fullft": "#4d4d4d",
+    "resolution": "#257de0", "context": "#f47230",
+    "text": "#191919", "text2": "#666666", "grid": "#e6e6e6", "axis": "#b3b3b3",
+}
+ONE_COLUMN, TWO_COLUMNS = 3.5, 7.16  # IEEE journal widths, inches
+
+ISAID_LABELS = {
+    "ship": "Ship", "store_tank": "Storage tank", "baseball_diamond": "Baseball diamond",
+    "tennis_court": "Tennis court", "basketball_court": "Basketball court",
+    "Ground_Track_Field": "Ground track field", "Bridge": "Bridge", "Large_Vehicle": "Large vehicle",
+    "Small_Vehicle": "Small vehicle", "Helicopter": "Helicopter", "Swimming_pool": "Swimming pool",
+    "Roundabout": "Roundabout", "Soccer_ball_field": "Soccer field", "plane": "Plane", "Harbor": "Harbor",
+}
+
+
+def _pyplot():
+    try:
+        import matplotlib
+    except ImportError:
+        sys.exit("the figures stage needs matplotlib: uv add matplotlib")
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    c = FIG_COLOURS
+    plt.rcParams.update({
+        "font.family": "serif", "font.serif": ["STIXGeneral", "Times New Roman", "DejaVu Serif"],
+        "mathtext.fontset": "stix", "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8,
+        "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 7.5,
+        "axes.edgecolor": c["axis"], "axes.linewidth": 0.6, "axes.labelcolor": c["text"],
+        "text.color": c["text"], "xtick.color": c["text2"], "ytick.color": c["text2"],
+        "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
+        "axes.spines.top": False, "axes.spines.right": False,
+        "axes.grid": True, "grid.color": c["grid"], "grid.linewidth": 0.5, "grid.linestyle": "-",
+        "axes.axisbelow": True, "legend.frameon": False,
+        "pdf.fonttype": 42, "ps.fonttype": 42, "savefig.dpi": 300,
+    })
+    return plt
+
+
+def _num(x, fmt="+.2f"):
+    """A number for figure text, with a true minus sign."""
+    return format(x, fmt).replace("-", "\u2212")
+
+
+def _jitter(k, n=3, step=0.09):
+    """Fixed horizontal offsets for the runs of one configuration (no randomness)."""
+    return (k - (n - 1) / 2) * step
+
+
+def _ref_band(ax, fam_split, colour, label, x_label, above=True):
+    lo, hi, m = fam_split["min"], fam_split["max"], fam_split["mean"]
+    ax.axhspan(lo, hi, color=colour, alpha=0.14, lw=0, zorder=1)
+    ax.axhline(m, color=colour, lw=0.9, zorder=2)
+    ax.text(x_label, hi + 0.12 if above else lo - 0.12, label, color=FIG_COLOURS["text2"], fontsize=7,
+            va="bottom" if above else "top", ha="left", zorder=5)
+
+
+def fig1_rank(S, R, plt, fails):
+    """LoveDA: LoRA rank on validation vs test, every run shown, OLS slope, probe and full FT."""
+    F, T = S["families"], S["trends"]["loveda_rank"]
+    ranks = sorted(int(r) for r in T["families"])
+    fig, axes = plt.subplots(1, 2, figsize=(ONE_COLUMN, 2.35), sharey=True)
+    lo = min(min(F[f][s]["values"]) for f in ["p2_probe"] + list(T["families"].values()) for s in ("val", "test"))
+    hi = max(max(F[f][s]["values"]) for f in ["p2_fullft_lr1e5"] + list(T["families"].values()) for s in ("val", "test"))
+    ylim = (math.floor(lo - 0.3), math.ceil(hi + 0.4))
+    rows = []
+    for ax, split, title in zip(axes, ("val", "test"), ("Validation", "Test (server)")):
+        _ref_band(ax, F["p2_fullft_lr1e5"][split], FIG_COLOURS["fullft"], "Full FT", -0.25)
+        _ref_band(ax, F["p2_probe"][split], FIG_COLOURS["probe"], "Frozen probe", -0.25)
+        xs, ys = [], []
+        for r in ranks:
+            fam = F[T["families"][str(r)]][split]
+            x0 = math.log2(r)
+            for k, v in enumerate(fam["values"]):
+                ax.plot(x0 + _jitter(k), v, "o", ms=2.6, color=FIG_COLOURS["r1"], mec="none", zorder=3)
+                xs.append(x0); ys.append(v)
+                rows.append({"panel": split, "series": "LoRA", "rank": r,
+                             "run": F[T["families"][str(r)]]["runs"][k], "miou": v})
+            ax.plot(x0, fam["mean"], "o", ms=4.2, color=FIG_COLOURS["lora"], mec="white", mew=0.6, zorder=4)
+            rows.append({"panel": split, "series": "LoRA mean", "rank": r, "run": "", "miou": fam["mean"]})
+        fit = ols(xs, ys)
+        if abs(fit["slope"] - T[split]["slope"]) > 1e-9:
+            fails.append(f"Fig. 1: {split} slope {fit['slope']:.4f} differs from stats.json {T[split]['slope']:.4f}")
+        gx = [math.log2(ranks[0]) - 0.15, math.log2(ranks[-1]) + 0.15]
+        ax.plot(gx, [fit["intercept"] + fit["slope"] * g for g in gx], color=FIG_COLOURS["lora"], lw=1.0, zorder=3)
+        t = T[split]
+        ax.text(0.97, ylim[0] + 1.35, f"{_num(t['slope'])} [{_num(t['ci_lo'])}, {_num(t['ci_hi'])}]\nper rank doubling",
+                transform=ax.get_yaxis_transform(), ha="right", va="bottom", fontsize=7,
+                color=FIG_COLOURS["text"], linespacing=1.15)
+        for name, fam in (("probe", "p2_probe"), ("full FT", "p2_fullft_lr1e5")):
+            for k, v in enumerate(F[fam][split]["values"]):
+                rows.append({"panel": split, "series": name, "rank": "", "run": F[fam]["runs"][k], "miou": v})
+        rows.append({"panel": split, "series": "OLS fit", "rank": "", "run": "",
+                     "miou": "", "slope": t["slope"], "ci_lo": t["ci_lo"], "ci_hi": t["ci_hi"],
+                     "intercept": t["intercept"]})
+        ax.set_title(title, pad=3)
+        ax.set_xticks([math.log2(r) for r in ranks], [str(r) for r in ranks])
+        ax.set_xlim(-0.45, math.log2(ranks[-1]) + 0.45)
+        ax.grid(axis="x", visible=False)
+    axes[0].set_ylabel("mIoU (%)")
+    axes[0].set_ylim(*ylim)
+    fig.supxlabel("LoRA rank", fontsize=8, y=0.02)
+    fig.subplots_adjust(left=0.13, right=0.99, top=0.91, bottom=0.17, wspace=0.08)
+    return fig, rows
+
+
+def fig2_scale_data(S, R, plt, fails):
+    """LoveDA test: (a) backbone size, probe and LoRA r32 at batch 8; (b) labelled fraction per chain."""
+    F, D = S["families"], S["data_fraction"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(ONE_COLUMN, 2.35), sharey=True,
+                               gridspec_kw={"width_ratios": [1, 1.55]})
+    rows = []
+    # (a) backbone
+    sizes = [("vits", "ViT-S"), ("vitb", "ViT-B"), ("vitl", "ViT-L")]
+    for series, colour, mfc, lab in (("probe", FIG_COLOURS["probe"], "white", "Frozen probe (1 run)"),
+                                     ("r32", FIG_COLOURS["lora"], FIG_COLOURS["lora"], "LoRA r32 (3 runs)")):
+        means = []
+        for i, (key, name) in enumerate(sizes):
+            fam = F[f"p2_b8_{key}_{series}"]
+            vals = fam["test"]["values"]
+            if series == "r32":
+                for k, v in enumerate(vals):
+                    a.plot(i + _jitter(k), v, "o", ms=2.6, color=FIG_COLOURS["r1"], mec="none", zorder=3)
+            means.append(fam["test"]["mean"])
+            for k, v in enumerate(vals):
+                rows.append({"panel": "backbone", "series": series, "x": name, "run": fam["runs"][k], "miou": v})
+        a.plot(range(3), means, "-", color=colour, lw=0.9, zorder=2)
+        a.plot(range(3), means, "o", ms=4.2, color=colour, mfc=mfc, mec=colour if mfc == "white" else "white",
+               mew=0.8 if mfc == "white" else 0.6, zorder=4, label=lab)
+    a.set_xticks(range(3), [n for _, n in sizes])
+    a.set_xlim(-0.4, 2.4)
+    a.grid(axis="x", visible=False)
+    a.set_ylabel("Test mIoU (%)")
+    a.set_title("(a) Backbone (batch 8)", pad=3)
+    a.legend(loc="lower right", handlelength=1.0, borderaxespad=0.2, handletextpad=0.4)
+    # (b) labelled fraction, one line per nested chain
+    for rank, colour, lab, dx in (("r1", FIG_COLOURS["r1"], "LoRA r1", -0.08),
+                                  ("r32", FIG_COLOURS["r32"], "LoRA r32", 0.08)):
+        d = D[rank]["test"]
+        fr = [int(f) for f in d["fraction_means"]]
+        xs = [math.log2(f) for f in fr]
+        for c, ch in sorted(d["chains"].items()):
+            b.plot(xs, ch["values"], "-", color=colour, lw=0.6, alpha=0.9, zorder=2)
+            for f, run, v in zip(fr, ch["runs"], ch["values"]):
+                rows.append({"panel": "labels", "series": f"{rank} chain {c}", "x": f, "run": run, "miou": v})
+        means = [d["fraction_means"][str(f)] for f in fr]
+        b.plot([x + dx for x in xs], means, "-o", color=colour, lw=1.3, ms=4.2, mec="white", mew=0.6,
+               zorder=4, label=lab)
+        for f, v in zip(fr, means):
+            rows.append({"panel": "labels", "series": f"{rank} mean", "x": f, "run": "", "miou": v})
+    fr = [int(f) for f in D["r32"]["test"]["fraction_means"]]
+    b.set_xticks([math.log2(f) for f in fr], [str(f) for f in fr])
+    b.set_xlim(math.log2(fr[0]) - 0.3, math.log2(fr[-1]) + 0.3)
+    b.grid(axis="x", visible=False)
+    b.set_xlabel("Labelled training images (%)")
+    b.set_title("(b) Labels (nested chains)", pad=3)
+    b.legend(loc="lower right", handlelength=1.4, borderaxespad=0.2, handletextpad=0.4)
+    allv = [r["miou"] for r in rows]
+    a.set_ylim(math.floor(min(allv) - 0.4), math.ceil(max(allv) + 0.3))
+    fig.subplots_adjust(left=0.13, right=0.99, top=0.91, bottom=0.17, wspace=0.08)
+    return fig, rows
+
+
+def fig3_isaid_split(S, R, plt, fails):
+    """iSAID val, per class: what 2x input does, split into less context and more resolution."""
+    F, C, runs = S["families"], S["comparisons"], R["runs"]
+    models = [("probe", "Frozen probe"), ("r8", "LoRA r8")]
+    parts = [("resolution", "x2", "c266", "2× input, same context (x2 − c266)"),
+             ("context", "c266", "", "Less context, native resolution (c266 − native)")]
+
+    def fam(model, setting):
+        return f"p2_isaid_{setting + '_' if setting else ''}{model}"
+
+    eff, rows = {}, []
+    for model, _ in models:
+        for part, a_set, b_set, _ in parts:
+            fa, fb = fam(model, a_set), fam(model, b_set)
+            cid = f"isaid_{a_set}_vs_{b_set or 'native'}_{model}"
+            ref = C[cid]["val"]["per_class"]
+            for cls in ISAID_LABELS:
+                va = [runs[r]["val_per_class"][cls] for r in F[fa]["runs"]]
+                vb = [runs[r]["val_per_class"][cls] for r in F[fb]["runs"]]
+                w = welch(va, vb)
+                if abs(w["diff"] - ref[cls]) > 1e-6:
+                    fails.append(f"Fig. 3: {cid} {cls} {w['diff']:.4f} differs from stats.json {ref[cls]:.4f}")
+                eff[(model, part, cls)] = w
+                rows.append({"model": model, "effect": part, "class": cls, "a": fa, "b": fb, "diff": w["diff"],
+                             "ci_lo": w["ci_lo"], "ci_hi": w["ci_hi"], "ordering": w["ordering"],
+                             "n_a": w["n_a"], "n_b": w["n_b"]})
+    order = sorted(ISAID_LABELS, key=lambda c: -eff[("r8", "resolution", c)]["diff"])  # largest gain on top
+    lim = max(max(abs(w["ci_lo"]), abs(w["ci_hi"])) for w in eff.values())
+    lim = math.ceil(lim + 0.5)
+    fig, axes = plt.subplots(1, 2, figsize=(TWO_COLUMNS, 3.0), sharey=True, sharex=True)
+    h, off = 0.34, 0.19
+    for ax, (model, title) in zip(axes, models):
+        for j, (part, _, _, lab) in enumerate(parts):
+            colour = FIG_COLOURS[part]
+            ys = [i + (off if j == 0 else -off) for i in range(len(order))][::-1]
+            ws = [eff[(model, part, c)] for c in order]
+            ax.barh(ys, [w["diff"] for w in ws], height=h, color=colour, lw=0, zorder=2, label=lab)
+            ax.errorbar([w["diff"] for w in ws], ys,
+                        xerr=[[w["diff"] - w["ci_lo"] for w in ws], [w["ci_hi"] - w["diff"] for w in ws]],
+                        fmt="none", ecolor=FIG_COLOURS["text2"], elinewidth=0.6, capsize=0, zorder=3)
+        ax.axvline(0, color=FIG_COLOURS["axis"], lw=0.6, zorder=1)
+        ctx = C[f"isaid_c266_vs_native_{model}"]["val"]["diff"]
+        res = C[f"isaid_x2_vs_c266_{model}"]["val"]["diff"]
+        ax.set_title(f"{title}: mIoU {_num(res)} from resolution, {_num(ctx)} from context", pad=3)
+        ax.grid(axis="y", visible=False)
+        ax.set_xlim(-lim, lim)
+    axes[0].set_yticks(range(len(order))[::-1], [ISAID_LABELS[c] for c in order])
+    axes[0].tick_params(axis="y", length=0)
+    axes[1].tick_params(axis="y", length=0)
+    axes[0].set_ylim(-0.6, len(order) - 0.4)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=2, bbox_to_anchor=(0.55, 1.0), handlelength=1.2)
+    fig.supxlabel("Δ IoU (points): mean and Welch 95% CI, 3 runs per setting", fontsize=8, y=0.02)
+    fig.subplots_adjust(left=0.13, right=0.99, top=0.84, bottom=0.15, wspace=0.05)
+    return fig, rows
+
+
+FIGURES = [("fig1_loveda_rank", "Fig. 1. LoveDA: LoRA rank on validation vs test", fig1_rank),
+           ("fig2_loveda_scale_labels", "Fig. 2. LoveDA test: backbone size and labelled fraction", fig2_scale_data),
+           ("fig3_isaid_context_resolution", "Fig. 3. iSAID val: context vs resolution, per class", fig3_isaid_split)]
+
+
+def figures(args):
+    stats_path, reg_path, out = Path(args.stats), Path(args.registry), Path(args.out)
+    S = json.loads(stats_path.read_text(encoding="utf-8"))
+    R = json.loads(reg_path.read_text(encoding="utf-8"))
+    if S.get("stage") != "stats":
+        sys.exit(f"{stats_path} is not a stats file")
+    fails = []
+    if [x for x in S["notes_check"] if not x["match"]]:
+        fails.append("stats.json notes check has mismatches; fix the stats stage first")
+    reg_sha = hashlib.sha256(reg_path.read_bytes()).hexdigest()
+    if S.get("inputs", {}).get("registry", {}).get("sha256") != reg_sha:
+        fails.append(f"{stats_path} was not computed from this {reg_path} (sha256 differs); rerun stats")
+    plt = _pyplot()
+    import matplotlib
+    built = {}
+    for name, title, fn in FIGURES:
+        built[name] = (title,) + fn(S, R, plt, fails)
+    if fails:
+        print(f"{len(fails)} check(s) failed -- nothing written:")
+        for f in fails:
+            print("  - " + f)
+        sys.exit(1)
+
+    out.mkdir(parents=True, exist_ok=True)
+    gs = git_state()
+    tag = f"scripts/freeze.py figures (commit {gs.get('commit')}{', uncommitted changes' if gs.get('dirty') else ''})"
+    for name, (title, fig, rows) in built.items():
+        fig.savefig(out / f"{name}.pdf", metadata={"CreationDate": None, "Creator": tag, "Title": title})
+        fig.savefig(out / f"{name}.png", metadata={"Software": tag})
+        plt.close(fig)
+        keys = list(dict.fromkeys(k for r in rows for k in r))
+        with open(out / f"{name}.csv", "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=keys)
+            w.writeheader()
+            w.writerows(rows)
+    manifest = {"stage": "figures", "generated_at": gs, "matplotlib": matplotlib.__version__,
+                "inputs": {"stats": {"path": str(stats_path), "sha256": hashlib.sha256(stats_path.read_bytes()).hexdigest(),
+                                     "generated_at": S.get("generated_at")},
+                           "registry": {"path": str(reg_path), "sha256": reg_sha}},
+                "figures": {n: t for n, (t, _, _) in built.items()},
+                "files": sorted(p.name for p in out.iterdir() if p.suffix in (".pdf", ".png", ".csv"))}
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    print(f"generated at commit {gs.get('commit')}{' (uncommitted changes present)' if gs.get('dirty') else ''}")
+    print(f"wrote {len(built)} figures (.pdf, .png, .csv) and manifest.json to {out}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="stage", required=True)
@@ -1311,6 +1600,10 @@ def main():
     t.add_argument("--stats", default="docs/freeze/stats.json")
     t.add_argument("--runs-dir", default="runs")
     t.add_argument("--out", default="docs/freeze/tables")
+    f = sub.add_parser("figures")
+    f.add_argument("--stats", default="docs/freeze/stats.json")
+    f.add_argument("--registry", default="docs/freeze/registry.json")
+    f.add_argument("--out", default="docs/freeze/figures")
     args = ap.parse_args()
     if args.stage == "registry":
         registry(args)
@@ -1318,6 +1611,8 @@ def main():
         stats(args)
     elif args.stage == "tables":
         tables(args)
+    elif args.stage == "figures":
+        figures(args)
 
 
 if __name__ == "__main__":
