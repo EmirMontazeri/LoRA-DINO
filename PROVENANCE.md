@@ -26,6 +26,11 @@ later tile, so every labelled pixel is scored exactly once
 (`--eval-protocol once`, the default; pixel-exact on both datasets per
 `scripts/check_dedup.py`). Training is unaffected. Runs also save `last.pt`,
 the final-epoch weights, since final-epoch mIoU is the reported number.
+The pixel counts behind those percentages are saved by `check_dedup.py --out`
+(9a6ebef) in `runs/p2_dedup_loveda.json` and `runs/p2_dedup_isaid.json`;
+Table 4 reads them. The effect on one model's mIoU is in
+`runs/p2_lora_r8_s0/rescore_last.json` (`rescore.py`, the neutrality check
+below): 53.04 scored once vs 52.98 with the strip counted twice.
 
 | commit | runs |
 |---|---|
@@ -113,7 +118,7 @@ Design changes beyond the protocol, each needed for the result to be valid:
   sample of tiles (the file does not record it); never cite.
 - `runs/separability_frozen.json`, `runs/separability_lora_r8_s0.json` --
   leaky design (see above); their 96.0% / 98.3% are retracted. Measured
-  properly: about 75% frozen, 78% LoRA r8.
+  properly: about 75% frozen, 78% LoRA r8. Table 4 quotes them only as the size of this pitfall.
 - `runs/lora_r8_s0/{confusion.npy, error_by_purity.json, logit_adjust.json,
   probe_head_eval.json}` -- produced from a superseded pre-093a910 batch-16
   run, with `best.pt` and the old protocol.
@@ -258,3 +263,20 @@ Design changes beyond the protocol, each needed for the result to be valid:
 - Stage 1 reproduced every run's stored mIoU to two decimals: LoveDA 48.75 / 53.87 / 53.34 (6,676 tiles),
   iSAID 53.41 / 64.11 / 66.30 (13,998 tiles). Selected: LoveDA Val 3624.png (Urban), 2919.png (Rural);
   iSAID val P1478.png tile (489, 906), P1456.png tile (997, 2480).
+
+  ## Paper numbers: `scripts/freeze.py` (docs/freeze/)
+
+| stage | commit | reads | writes | checks |
+|---|---|---|---|---|
+| `registry` | 9a6ebef | `runs/p2_*/results.json`, `runs/p2n_*/results.json`, `runs/p2_test_scores.json` | `docs/freeze/registry.json`, `runs.csv`, `families.csv` | every run folder in one of 68 families or excluded with a reason (9 families); expected seeds; args identical within a family except seed, out and the nested-subset seed; no `-dirty` stamps; test scores for exactly the 103 test runs |
+| `stats` | 9a6ebef | `docs/freeze/registry.json` | `docs/freeze/stats.json` | t and F functions checked against scipy when installed; every number quoted in the project notes recomputed (58/58) |
+| `tables` | 9a6ebef | `docs/freeze/stats.json`; `runs/p2_bench_{trained,b8}.json`; `runs/p2_dedup_{loveda,isaid}.json`; `runs/p2_lora_r8_s0/rescore_last.json`; `runs/separability_{frozen,lora_r8_s0}.json` (legacy), `runs/p2_separability_frozen_{Train,Val}.json`, `runs/p2_lora_r8_s{0,1,2}/separability_Val_last.json` | `docs/freeze/tables/`: Tables 1-6 as `.tex` and `.csv`, `tables.md`, `manifest.json` (input hashes) | stats notes check passed; benchmark rows at their own batch with stored peaks reproduced; both dedup records pass at a clean commit; the rescored run reproduces its stored mIoU; token-probe records are the protocol-2 ones |
+
+- Each stage reads only the run records and the previous stage's output, and records the commit it ran at.
+- Statistics, fixed before the tables were built: Welch 95% intervals for differences between
+  configurations, every run's value kept; run-level orderings ("all three above all three") described,
+  not tested; OLS slope on log2(rank) with a t interval; data fraction per nested chain, with an F test
+  of a common slope; val->test shifts paired by run. Runs are independent across configurations; the
+  nested data-fraction chains are the only paired structure.
+- Table 1 verdicts follow one rule from the two 95% intervals (holds / validation-only / untestable).
+- The outputs are committed once, at the final freeze, regenerated from one clean commit.
