@@ -174,7 +174,7 @@ def mean_sd(xs):
 def registry(args):
     runs_dir, out = Path(args.runs_dir), Path(args.out)
     scores_path = Path(args.test_scores)
-    test = json.loads(scores_path.read_text())["runs"]
+    test = json.loads(scores_path.read_text(encoding="utf-8"))["runs"]
     fails, runs, families = [], {}, {}
 
     folders = sorted(d.name for d in runs_dir.iterdir()
@@ -190,7 +190,7 @@ def registry(args):
         by_family.setdefault(f, []).append(name)
 
     for f, spec in FAMILIES.items():
-        loaded = {n: json.loads((runs_dir / n / "results.json").read_text())
+        loaded = {n: json.loads((runs_dir / n / "results.json").read_text(encoding="utf-8"))
                   for n in by_family.get(f, [])}
         for n, res in loaded.items():
             k = suffix_seed(n)
@@ -254,16 +254,16 @@ def registry(args):
                            "share training images (chain = that seed)",
            "excluded": {f: EXCLUDED[f] for f in sorted(EXCLUDED)},
            "families": families, "runs": runs}
-    (out / "registry.json").write_text(json.dumps(doc, indent=2))
+    (out / "registry.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
-    with open(out / "runs.csv", "w", newline="") as fh:
+    with open(out / "runs.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["run", "family", "study", "dataset", "seed", "commit", "val_miou", "test_miou"])
         for n in sorted(runs, key=lambda n: (runs[n]["study"], runs[n]["family"], runs[n]["seed"])):
             r = runs[n]
             w.writerow([n, r["family"], r["study"], r["dataset"], r["seed"], r["commit"],
                         f"{r['val_miou']:.4f}", "" if r["test_miou"] is None else f"{r['test_miou']:.4f}"])
-    with open(out / "families.csv", "w", newline="") as fh:
+    with open(out / "families.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["family", "label", "study", "dataset", "n", "val_mean", "val_sd", "test_mean", "test_sd"])
         for f, spec in families.items():
@@ -555,7 +555,7 @@ def _get(doc, path):
 
 def stats(args):
     reg_path, out = Path(args.registry), Path(args.out)
-    reg = json.loads(reg_path.read_text())
+    reg = json.loads(reg_path.read_text(encoding="utf-8"))
     if reg.get("stage") != "registry":
         sys.exit(f"{reg_path} is not a registry file")
     F, RUNS = reg["families"], reg["runs"]
@@ -722,7 +722,7 @@ def stats(args):
     doc["notes_check"] = checks
 
     out.mkdir(parents=True, exist_ok=True)
-    (out / "stats.json").write_text(json.dumps(doc, indent=2))
+    (out / "stats.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
     def ci(x):
         return f"{x['diff']:+.2f} [{x['ci_lo']:+.2f}, {x['ci_hi']:+.2f}]" if "ci_lo" in x else f"{x['diff']:+.2f} (n=1)"
@@ -1228,7 +1228,7 @@ TABLES = [("table1_loveda_ledger", "Table 1. LoveDA: validation conclusions chec
 
 def tables(args):
     stats_path, out = Path(args.stats), Path(args.out)
-    S = json.loads(stats_path.read_text())
+    S = json.loads(stats_path.read_text(encoding="utf-8"))
     if S.get("stage") != "stats":
         sys.exit(f"{stats_path} is not a stats file")
     fails = []
@@ -1245,7 +1245,7 @@ def tables(args):
             print("  make the dedup records with: uv run python scripts/check_dedup.py --dataset <loveda|isaid> "
                   "--root <data root> --out runs/p2_dedup_<loveda|isaid>.json")
         sys.exit(1)
-    X = {k: json.loads(p.read_text()) for k, p in paths.items()}
+    X = {k: json.loads(p.read_text(encoding="utf-8")) for k, p in paths.items()}
 
     built = {}
     for name, title, fn in TABLES:
@@ -1266,14 +1266,14 @@ def tables(args):
           "Intervals: Welch 95% (differences), t 95% (slopes). Table 5: * peak memory set by the "
           "validation pass; ‡ trained at batch 32, benchmarked at batch 8.\n"]
     for name, (title, ((tex_s, md_s), rows)) in built.items():
-        (out / f"{name}.tex").write_text(stamp + tex_s)
+        (out / f"{name}.tex").write_text(stamp + tex_s, encoding="utf-8")
         keys = list(dict.fromkeys(k for r in rows for k in r))
-        with open(out / f"{name}.csv", "w", newline="") as fh:
+        with open(out / f"{name}.csv", "w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, fieldnames=keys)
             w.writeheader()
             w.writerows(rows)
         md += [f"## {title}\n", md_s]
-    (out / "tables.md").write_text("\n".join(md))
+    (out / "tables.md").write_text("\n".join(md), encoding="utf-8")
 
     ledger = built["table1_loveda_ledger"][1][1]
     mism = [r for r in ledger if r["matches_expected"] is False]
@@ -1285,7 +1285,7 @@ def tables(args):
                 "ledger_vs_outline": [{"id": r["id"], "verdict": r["verdict"], "expected": r["expected"]}
                                       for r in ledger if r["expected"] is not None],
                 "files": sorted(p.name for p in out.iterdir() if p.suffix in (".tex", ".csv", ".md"))}
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
     print("Table 1 verdicts:")
     for r in ledger:
