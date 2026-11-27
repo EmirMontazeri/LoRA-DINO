@@ -15,7 +15,7 @@ reruns and are not used in the paper.
 
 ## Protocol 2: every validation pixel scored once (October 2026)
 
-All LoveDA numbers in the paper come from the protocol-2 runs `runs/p2_*`.
+All LoveDA numbers in the paper come from the protocol-2 runs `runs/p2_*` (data-fraction numbers from the nested `runs/p2n_*`, below).
 They supersede the runs above for reporting; the runs above remain the
 provenance of the earlier findings.
 
@@ -34,12 +34,12 @@ below): 53.04 scored once vs 52.98 with the strip counted twice.
 
 | commit | runs |
 |---|---|
-| 17f49cc | `p2_lora_r8_s0` -- neutrality check: its `last.pt` rescored under the legacy protocol gives 52.976 vs the original 52.978 |
+| 17f49cc | `p2_lora_r8_s0` -- neutrality check: its `last.pt` rescored under the legacy protocol gives 52.976 vs 52.975 for the run it repeats (`v2_r8_s0`, 093a910) |
 | 8260c42 | 88 runs: backbone scale, full fine-tuning, cross-domain, data fraction, head layers, Lovasz, sensitivity, placement, and rank-sweep `p2_lora_r4/r16/r32_s1/s2` |
 | 09df13c | 14 rank-sweep runs: `p2_probe_s0-2`, `p2_lora_r1_s0-2`, `p2_lora_r2_s0-2`, `p2_lora_r4_s0`, `p2_lora_r8_s1/s2`, `p2_lora_r16_s0`, `p2_lora_r32_s0` |
 
 `git diff 17f49cc 09df13c -- src` is empty: the three commits differ only in
-`scripts/`, so all 103 runs use identical training code. None is stamped
+`scripts/`, so all 103 runs in this table use identical training code. None is stamped
 `-dirty`.
 
 Each p2 run copies the recorded args of an earlier run
@@ -88,6 +88,7 @@ reporting anything, and stops otherwise.
 | script | commit | runs | outputs | reproduction check |
 |---|---|---|---|---|
 | `resolution_ceiling.py` | 3046820 | model-free | `runs/p2_resolution_ceiling.json` | identity row (518, nearest) = 100.00 |
+| `resolution_ceiling.py` | 76f8aa7 | model-free; adds `--dataset loveda or isaid` and fg-mIoU for iSAID | `runs/p2_resolution_ceiling_{loveda,isaid}.json`; `runs/p2_resolution_ceiling_isaid_c259.json` (259 px tiles, for the 2x setting) | identity rows = 100.00; LoveDA rows equal the 3046820 output exactly |
 | `separability_probe.py` | 076f0b8 | frozen; `p2_lora_r8_s0/s1/s2` | `runs/p2_separability_frozen_{Val,Train}.json`; `<run>/separability_Val_last.json`; `p2_lora_r8_s0/separability_Train_last.json` | frozen Train vs Val within 1.4 points |
 | `probe_head_eval.py` | f945ba5 | `p2_lora_r8_s0/s1/s2`, `p2_probe_s0` | `<run>/probe_head_eval.json` | trained head = stored mIoU |
 | `error_by_purity.py` | 6d07403 | same four | `<run>/error_by_purity.json` | overall accuracy = run's final OA; 1,704,296,271 scored pixels |
@@ -166,7 +167,7 @@ Design changes beyond the protocol, each needed for the result to be valid:
 |---|---|
 | 1a5c1ae (clean) | p2_repro_lora_r8_s0; p2_{mlp,mlpctx}_{lora_r8,probe}_s{0,1,2} (LoveDA); p2_isaid_{mlp,mlpctx}_{r8,probe}_s{0,1,2} |
 
-- Args identical to the matching linear-head baseline except --out, --head-type, --head-hidden 256.
+- Args identical to the matching linear-head baseline except --out, --head-type, --head-hidden 256 (the newer code also records --input-scale 1, its default).
   Head LR 2e-3 for every head (not tuned per head).
 - p2_repro_lora_r8_s0: p2_lora_r8_s0 (17f49cc) rerun on 1a5c1ae, 53.03 vs 53.04 -- the code
   changes since 17f49cc leave the LoveDA path unchanged.
@@ -179,7 +180,7 @@ Design changes beyond the protocol, each needed for the result to be valid:
 |---|---|
 | d81c91b (clean) | p2_isaid_fullft_s{0,1,2} |
 
-- Args identical to p2_isaid_probe_s{k} except --full-ft and --out: whole backbone at
+- Args identical to p2_isaid_probe_s{k} except --full-ft and --out (the newer code also records the defaults --input-scale 1, --head-type linear, --head-hidden 256): whole backbone at
   --backbone-lr 1e-05 (weight decay 0.05), head at --lr 0.002. The LR is the LoveDA
   full-fine-tuning setting, not re-tuned for iSAID. Peak VRAM 21.54 GB.
 - The LoveDA full-FT runs record --head-layers [12]; the iSAID ones leave it unset. Both mean the
@@ -203,7 +204,7 @@ Design changes beyond the protocol, each needed for the result to be valid:
   identical to the earlier ones (confusion matrix identical, logit mIoU difference 0.0000). The earlier
   files are kept in runs/p2_lora_r8_s0/prev_diag/.
 
-## LoveDA test set (Codabench competition 13030/13037 "LoveDA Semantic Segmentation", 103 submissions)
+## LoveDA test set (Codabench competition 13030 "LoveDA Semantic Segmentation", 103 submissions)
 
 | commit | submissions |
 |---|---|
@@ -264,13 +265,13 @@ Design changes beyond the protocol, each needed for the result to be valid:
   iSAID 53.41 / 64.11 / 66.30 (13,998 tiles). Selected: LoveDA Val 3624.png (Urban), 2919.png (Rural);
   iSAID val P1478.png tile (489, 906), P1456.png tile (997, 2480).
 
-  ## Paper numbers: `scripts/freeze.py` (docs/freeze/)
+## Paper numbers: `scripts/freeze.py` (docs/freeze/)
 
 | stage | commit | reads | writes | checks |
 |---|---|---|---|---|
-| `registry` | 9a6ebef | `runs/p2_*/results.json`, `runs/p2n_*/results.json`, `runs/p2_test_scores.json` | `docs/freeze/registry.json`, `runs.csv`, `families.csv` | every run folder in one of 68 families or excluded with a reason (9 families); expected seeds; args identical within a family except seed, out and the nested-subset seed; no `-dirty` stamps; test scores for exactly the 103 test runs |
-| `stats` | 9a6ebef | `docs/freeze/registry.json` | `docs/freeze/stats.json` | t and F functions checked against scipy when installed; every number quoted in the project notes recomputed (58/58) |
-| `tables` | 9a6ebef | `docs/freeze/stats.json`; `runs/p2_bench_{trained,b8}.json`; `runs/p2_dedup_{loveda,isaid}.json`; `runs/p2_lora_r8_s0/rescore_last.json`; `runs/separability_{frozen,lora_r8_s0}.json` (legacy), `runs/p2_separability_frozen_{Train,Val}.json`, `runs/p2_lora_r8_s{0,1,2}/separability_Val_last.json` | `docs/freeze/tables/`: Tables 1-6 as `.tex` and `.csv`, `tables.md`, `manifest.json` (input hashes) | stats notes check passed; benchmark rows at their own batch with stored peaks reproduced; both dedup records pass at a clean commit; the rescored run reproduces its stored mIoU; token-probe records are the protocol-2 ones |
+| `registry` | f000683 | `runs/p2_*/results.json`, `runs/p2n_*/results.json`, `runs/p2_test_scores.json` | `docs/freeze/registry.json`, `runs.csv`, `families.csv` | every run folder in one of 68 families or excluded with a reason (9 families); expected seeds; args identical within a family except seed, out and the nested-subset seed; no `-dirty` stamps; test scores for exactly the 103 test runs |
+| `stats` | f000683 | `docs/freeze/registry.json` | `docs/freeze/stats.json` | t and F functions checked against scipy when installed; every number quoted in the project notes recomputed (58/58) |
+| `tables` | f000683 | `docs/freeze/stats.json`; `runs/p2_bench_{trained,b8}.json`; `runs/p2_dedup_{loveda,isaid}.json`; `runs/p2_lora_r8_s0/rescore_last.json`; `runs/separability_{frozen,lora_r8_s0}.json` (legacy), `runs/p2_separability_frozen_{Train,Val}.json`, `runs/p2_lora_r8_s{0,1,2}/separability_Val_last.json` | `docs/freeze/tables/`: Tables 1-6 as `.tex` and `.csv`, `tables.md`, `manifest.json` (input hashes) | stats notes check passed; benchmark rows at their own batch with stored peaks reproduced; both dedup records pass at a clean commit; the rescored run reproduces its stored mIoU; token-probe records are the protocol-2 ones |
 
 - Each stage reads only the run records and the previous stage's output, and records the commit it ran at.
 - Statistics, fixed before the tables were built: Welch 95% intervals for differences between
