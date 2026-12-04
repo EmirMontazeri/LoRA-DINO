@@ -8,7 +8,7 @@ the previous stages' outputs):
   stats      every effect the paper cites, with intervals, from the registry
   tables     Tables 1-6 as LaTeX and CSV, from stats.json and the efficiency benchmark
   figures    Figs. 1-3 as PDF and PNG, with the plotted values as CSV
-  supplement Tables S1-S17 as LaTeX and CSV, from stats.json, the registry and the
+  supplement Tables S1-S18 as LaTeX and CSV, from stats.json, the registry and the
              diagnostic records
 
 Stage 'registry' -- checks, all of which must pass before anything is written:
@@ -86,15 +86,20 @@ stats comparisons.  Needs matplotlib (only this stage).
 
 Stage 'supplement' reads docs/freeze/stats.json, docs/freeze/registry.json and the run
 records in SUPP_INPUTS (token-probe, readout, purity, confusion and logit-adjustment outputs,
-the resolution ceilings, the iSAID training-length runs, the LoveDA dedup record) and writes
-docs/freeze/supplement/: S01-S17 as .tex and .csv, supplement.md and manifest.json (input
-hashes).  New numbers are only means, SDs, min/max over a configuration's runs and the
-per-run differences in S10.  Checks (fatal): the stats notes check passed; stats.json was
-computed from this registry; every confusion matrix, logit-adjustment tau = 0 row and
-trained readout head reproduces its run's stored mIoU (within 0.05); token-probe records
-are the protocol-2 ones; the purity records count the same pixels as check_dedup; the
-training-length runs differ only in epochs; the class IoUs of every family average to its
-mIoU.
+the resolution ceilings, the iSAID training-length runs, the LoveDA dedup record, the
+efficiency benchmark and the two power-limit benchmarks) and writes
+docs/freeze/supplement/: S01-S18 as .tex and .csv, supplement.md and manifest.json (input
+hashes).  New numbers are only means, SDs, min/max over a configuration's runs, the
+per-run differences in S10 and the 65%-vs-100% changes in S18.  Checks (fatal): the stats
+notes check passed; stats.json was computed from this registry; every confusion matrix,
+logit-adjustment tau = 0 row and trained readout head reproduces its run's stored mIoU
+(within 0.05); token-probe records are the protocol-2 ones; the purity records count the
+same pixels as check_dedup; the training-length runs differ only in epochs; the class IoUs
+of every family average to its mIoU; the power-limit records (S18) were measured at the
+setting their name says, with the limit unchanged and no failed nvidia-smi query, with
+power_bench.py committed and no code file edited, on the registry's runs of those names,
+after the temperature levelled off (last-minute rise at most 1 C), and at 65% each run's
+sustained training speed is within 5% of its Table 5 benchmark.
 
     uv run python scripts/freeze.py registry
     uv run python scripts/freeze.py stats
@@ -786,7 +791,7 @@ _TEX = [("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("#", r"\#"), (
         ("±", r"$\pm$"), ("→", r"$\rightarrow$"), ("×", r"$\times$"), ("≈", r"$\approx$"),
         ("≤", r"$\leq$"), ("≥", r"$\geq$"), ("Δ", r"$\Delta$"), ("†", r"$^\dagger$"),
         ("‡", r"$^\ddagger$"), ("*", r"$^{*}$"), ("↑", r"$^{\uparrow}$"), ("↓", r"$^{\downarrow}$"),
-        ("–", "--"), ("−", r"$-$"), ("á", r"\'{a}"), ("<", r"$<$"), (">", r"$>$"), ("τ", r"$\tau$")]
+        ("–", "--"), ("−", r"$-$"), ("á", r"\'{a}"), ("<", r"$<$"), (">", r"$>$"), ("τ", r"$\tau$"), ("°", r"$^\circ$")]
 
 
 def tex(s):
@@ -1198,22 +1203,22 @@ def table5(S, X, fails):
 PUBLISHED = [
     ("Train", "HRNet-W32", "wang2021loveda", "HRNet-W32", "49.79", "none", "official baseline",
      "https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/file/4e732ced3463d06de0ca9a15b6153677-Paper-round2.pdf"),
-    ("Train", "UNetFormer", "wang2022unetformer", "ResNet18", "52.4", "MS + flip", "",
+    ("Train", "UNetFormer", "WANG2022Unetformer", "ResNet18", "52.4", "MS + flip", "",
      "https://doi.org/10.1016/j.isprsjprs.2022.06.008"),
     ("Train", "DecoupleNet-D2", "lu2024decouplenet", "DecoupleNet-D2", "53.1", "n.s.", "split by ref.",
      "https://doi.org/10.1109/TGRS.2024.3465496"),
-    ("Train", "SFA-Net", "sfanet2024", "EfficientNet-B3", "54.9", "n.s.", "", "https://doi.org/10.3390/rs16173278"),
-    ("Train", "D2LS", "d2ls2025", "ConvNeXt-B", "55.27", "n.s.", "split by ref.; one run",
+    ("Train", "SFA-Net", "hwang2024SFAnet", "EfficientNet-B3", "54.9", "n.s.", "", "https://doi.org/10.3390/rs16173278"),
+    ("Train", "D2LS", "zou2025dynamic", "ConvNeXt-B", "55.27", "n.s.", "split by ref.; one run",
      "https://arxiv.org/abs/2503.06683"),
-    ("Train", "U-Net", "unetens2024", "MaxViT-S", "56.16", "none", "val selection",
+    ("Train", "U-Net", "Dimitrovski2024Unet", "MaxViT-S", "56.16", "none", "val selection",
      "https://doi.org/10.3390/rs16122077"),
-    ("Train", "U-Net ensemble", "unetens2024", "3 backbones", "57.36", "none", "ensemble; val selection",
+    ("Train", "U-Net ensemble", "Dimitrovski2024Unet", "3 backbones", "57.36", "none", "ensemble; val selection",
      "https://doi.org/10.3390/rs16122077"),
-    ("Train + Val", "AerialFormer-B", "aerialformer2024", "Swin-B", "54.1", "n.s.", "",
+    ("Train + Val", "AerialFormer-B", "hanyu2024Aerialformer", "Swin-B", "54.1", "n.s.", "",
      "https://doi.org/10.3390/rs16162930"),
     ("Train + Val", "MTP", "wang2024mtp", "ViT-L+RVSA / InternImage-XL", "54.17", "n.s.", "",
      "https://doi.org/10.1109/JSTARS.2024.3408154"),
-    ("Train + Val", "SelectiveMAE", "wang2025selectivemae", "ViT-L", "54.31", "n.s.", "their Table 1 variant",
+    ("Train + Val", "SelectiveMAE", "Wang2025masked", "ViT-L", "54.31", "n.s.", "their Table 1 variant",
      "https://openaccess.thecvf.com/content/ICCV2025/html/Wang_Harnessing_Massive_Satellite_Imagery_with_Efficient_Masked_Image_Modeling_ICCV_2025_paper.html"),
 ]
 OURS = [("LoRA r32", "DINOv2 ViT-B/14", "p2_lora_r32"), ("Full FT", "DINOv2 ViT-B/14", "p2_fullft_lr1e5"),
@@ -1344,7 +1349,7 @@ FIG_COLOURS = {
     "resolution": "#257de0", "context": "#f47230",
     "text": "#191919", "text2": "#666666", "grid": "#e6e6e6", "axis": "#b3b3b3",
 }
-ONE_COLUMN, TWO_COLUMNS = 3.5, 7.16  # IEEE journal widths, inches
+ONE_COLUMN, TWO_COLUMNS = 252 / 72.27, 516 / 72.27  # IEEEtran \columnwidth 252pt and \textwidth 516pt, in inches
 
 ISAID_LABELS = {
     "ship": "Ship", "store_tank": "Storage tank", "baseball_diamond": "Baseball diamond",
@@ -1629,6 +1634,9 @@ SUPP_INPUTS = {
     "ceiling_isaid_c259": "p2_resolution_ceiling_isaid_c259.json",
     **{f"conv_e{e}": f"isaid_conv_e{e}/results.json" for e in (2, 4, 8, 16)},
     "conv_e2_stock": "isaid_conv_e2_stock/results.json",
+    "bench_trained": "p2_bench_trained.json",
+    "power_pl65": "p2_power_pl65.json",
+    "power_pl100": "p2_power_pl100.json",
 }
 
 ISAID_SHORT = {"background": "Background", **ISAID_LABELS}
@@ -2045,6 +2053,78 @@ def s17_provenance(S, R, X, fails):
     return render(f"@{{}}lrr{rr}p{{0.55\\linewidth}}@{{}}", head, body), rows
 
 
+POWER_SETTINGS = (("power_pl65", 65), ("power_pl100", 100))
+SETTLED_C = 1.0        # last-minute temperature rise allowed in a power benchmark (as power_bench.py)
+TABLE5_SPEED_TOL = 0.05
+
+
+def _config_name(row):
+    vit = next((v for k, v in (("small", "ViT-S"), ("base", "ViT-B"), ("large", "ViT-L"))
+                if k in row["backbone"]), row["backbone"])
+    method = "Full FT" if row["full_ft"] else "Probe" if not row["lora_rank"] else f"LoRA r{row['lora_rank']}"
+    return f"{method}, {vit}, batch {row['batch']}"
+
+
+def _pct(a, b):
+    return f"{100 * (a / b - 1):+.1f}%"
+
+
+def s18_power(S, R, X, fails):
+    """The same runs benchmarked by power_bench.py at 65% and 100% of the default power limit."""
+    recs = {pct: X[k] for k, pct in POWER_SETTINGS}
+    bench = {r["run"]: r for r in X["bench_trained"]["rows"]}
+    for pct, rec in recs.items():
+        i, tag = rec["info"], f"S18: p2_power_pl{pct}"
+        gpu = i["gpu_before"]
+        if i["label"] != f"pl{pct}" or abs(gpu["power.limit"] - pct / 100 * gpu["power.default_limit"]) > 0.5:
+            fails.append(f"{tag} was not measured at {pct}% of the default power limit")
+        if not i["power_limit_unchanged"] or i["failed_queries"]:
+            fails.append(f"{tag}: the power limit changed or nvidia-smi queries failed")
+        if not i["script_committed"] or any(f.endswith(".py") for f in i["edited_files"] or []):
+            fails.append(f"{tag}: code was not committed when it ran ({i['code_commit']}, {i['edited_files']})")
+        for r in rec["rows"]:
+            if r["commit"] != R["runs"].get(r["run"], {}).get("commit"):
+                fails.append(f"{tag}: {r['run']} is not the registry's run of that name")
+            rise = r["train"]["temp_rise_last_minute_c"]
+            if rise is None or rise > SETTLED_C:
+                fails.append(f"{tag}: {r['run']} was still heating in the last minute of training")
+    lo, hi = recs[65], recs[100]
+    if [r["run"] for r in lo["rows"]] != [r["run"] for r in hi["rows"]]:
+        fails.append("S18: the two power settings did not benchmark the same runs")
+    for r in lo["rows"]:
+        b = bench.get(r["run"])
+        if b is None or b["batch_bench"] != r["batch"] or \
+                abs(r["train"]["img_per_s"] / b["train_img_per_s"] - 1) > TABLE5_SPEED_TOL:
+            fails.append(f"S18: {r['run']} at 65% is not within {TABLE5_SPEED_TOL:.0%} of its Table 5 training speed")
+
+    head = [["", ("Training", 4), ("Inference, one 1024 px image", 3)],
+            ["Power limit", "img/s", "W", "J/img", "°C", "ms", "W", "J"]]
+    body, rows = [], []
+    for a, b in zip(lo["rows"], hi["rows"]):
+        body.append(("group", _config_name(a)))
+        for pct, rec, r in ((65, lo, a), (100, hi, b)):
+            t, f, gpu = r["train"], r["infer"], rec["info"]["gpu_before"]
+            body.append([f"{gpu['power.limit']:g} W ({pct}%)", f"{t['img_per_s']:.1f}", f"{t['power_mean_w']:.0f}",
+                         f"{t['j_per_img']:.2f}", f"{t['temp_last_minute_c']:.1f}", f"{f['ms_per_img']:.1f}",
+                         f"{f['power_mean_w']:.0f}", f"{f['j_per_img']:.2f}"])
+            rows.append({"run": r["run"], "config": _config_name(r), "power_limit_w": gpu["power.limit"],
+                         "power_limit_pct": pct, "train_img_per_s": t["img_per_s"], "train_power_w": t["power_mean_w"],
+                         "train_j_per_img": t["j_per_img"], "temp_last_minute_c": t["temp_last_minute_c"],
+                         "temp_rise_last_minute_c": t["temp_rise_last_minute_c"], "temp_peak_c": t["temp_peak_c"],
+                         "sm_clock_mean_mhz": t["sm_clock_mean_mhz"], "fan_mean_pct": t["fan_mean_pct"],
+                         "infer_ms_per_img": f["ms_per_img"], "infer_power_w": f["power_mean_w"],
+                         "infer_j_per_img": f["j_per_img"],
+                         "table5_train_img_per_s": bench.get(r["run"], {}).get("train_img_per_s"),
+                         "note": rec["info"]["note"], "code_commit": rec["info"]["code_commit"]})
+        ta, tb, fa, fb = a["train"], b["train"], a["infer"], b["infer"]
+        body.append(["65% vs 100%", _pct(ta["img_per_s"], tb["img_per_s"]), _pct(ta["power_mean_w"], tb["power_mean_w"]),
+                     _pct(ta["j_per_img"], tb["j_per_img"]),
+                     f"{ta['temp_last_minute_c'] - tb['temp_last_minute_c']:+.1f}",
+                     _pct(fa["ms_per_img"], fb["ms_per_img"]), _pct(fa["power_mean_w"], fb["power_mean_w"]),
+                     _pct(fa["j_per_img"], fb["j_per_img"])])
+    return render("@{}lrrrrrrr@{}", head, body), rows
+
+
 SUPPLEMENT = [
     ("S01_loveda_per_class", "Table S1. LoveDA per-class IoU (%), validation and test (mean over runs)", s01_loveda_per_class),
     ("S02_isaid_per_class", "Table S2. iSAID per-class IoU (%), validation (mean over runs)", s02_isaid_per_class),
@@ -2063,6 +2143,7 @@ SUPPLEMENT = [
     ("S15_isaid_convergence", "Table S15. iSAID training length", s15_convergence),
     ("S16_resolution_ceiling", "Table S16. Resolution ceilings: labels through the token grid and back", s16_ceilings),
     ("S17_provenance", "Table S17. Training runs per commit", s17_provenance),
+    ("S18_power_limit", "Table S18. GPU power limit: training and inference speed, energy and temperature", s18_power),
 ]
 
 
