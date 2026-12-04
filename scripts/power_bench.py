@@ -4,8 +4,11 @@ Measures what the GPU power limit costs and saves, for the hardware note in
 Section 3 and a small supplementary table.  One invocation measures every run
 in --runs at whatever power limit the GPU has at that moment.  Set the limit
 by hand between invocations (MSI Afterburner's power-limit slider, or
-`nvidia-smi -pl <watts>` in an administrator terminal), leave the clocks at
-stock, and give each invocation its own --label and --out.
+`nvidia-smi -pl <watts>` in an administrator terminal) and leave the clocks at
+stock.  The label is taken from the measured limit (pl65 = 65% of the default
+limit), and so is the output name (runs/p2_power_<label>.json unless --out is
+given); an existing output is never overwritten.  --note records what
+nvidia-smi cannot read, e.g. the Afterburner temperature target and fan setting.
 
 Each run is rebuilt exactly as bench_efficiency.py rebuilds it for Table 5
 (train_v2.build_model from the run's own results.json, synthetic inputs, the
@@ -25,24 +28,32 @@ A background thread queries nvidia-smi every --interval-ms for power draw,
 temperature, SM and memory clocks, fan speed and utilisation.  For each scored
 phase the output gives mean and peak power and temperature, the temperature at
 the start and end of the phase, mean clocks, and energy = mean power x wall
-time, so energy per image = energy / images.  An idle phase (--idle-seconds,
+time, so energy per image = energy / images.  For phases of two minutes or
+more it also gives the mean temperature of the last minute and its rise over
+the minute before, which shows whether the temperature has levelled off.  An
+idle phase (--idle-seconds,
 before the first run) gives the baseline draw.  All readings are the driver's
 (nvidia-smi power.draw, temperature.gpu).  Room temperature and case airflow
 are not measured, so temperatures compare only between invocations made the
 same day under the same conditions.  Close other GPU work first.
 
-Checks: the power limit must be the same at the start and the end (the output
-is still written, but the script exits with an error if it changed); every
-scored phase needs at least MIN_SAMPLES readings; with --reference, each
-run's sustained training speed is printed next to its short Table 5 benchmark.
+Checks: the output must not exist yet (checked before anything runs); the
+power limit must be the same at the start and the end (the output is still
+written, but the script exits with an error if it changed); every scored phase
+needs at least MIN_SAMPLES readings; with --reference, each run's sustained
+training speed is printed next to its short Table 5 benchmark.  The code stamp
+is the commit, with -dirty if any tracked file has uncommitted edits; the
+edited files are listed next to it, and script_committed says whether this
+script itself is committed unchanged.
 
 Writes --out (JSON summary) and <out stem>_samples.csv (every reading, tagged
 with its run and phase).
 
-    uv run python scripts/power_bench.py --label pl65 --out runs/p2_power_pl65.json
-        --reference runs/p2_bench_trained.json --runs runs/p2_probe_s0
-        runs/p2_lora_r32_s0 runs/p2_fullft_lr1e5 runs/p2_b8_vitl_r32_s0
-then set the power limit to 100% and repeat with --label pl100 --out runs/p2_power_pl100.json.
+    uv run python scripts/power_bench.py --train-seconds 300
+        --reference runs/p2_bench_trained.json
+        --note "Afterburner: power 65%, temperature target 65 C, fan fixed 65%"
+        --runs runs/p2_probe_s0 runs/p2_lora_r32_s0 runs/p2_fullft_lr1e5 runs/p2_b8_vitl_r32_s0
+then set the power limit to 100% and run the same command with its own --note.
 """
 import argparse
 import csv
@@ -65,7 +76,7 @@ SAMPLE_FIELDS = ["power.draw", "temperature.gpu", "clocks.sm", "clocks.mem",
 STATIC_FIELDS = ["name", "driver_version", "power.limit", "enforced.power.limit",
                  "power.default_limit", "power.max_limit", "clocks.max.sm", "clocks.max.mem"]
 MIN_SAMPLES = 5        # readings needed in a scored phase
-RISING_C = 2.0         # warn when a training phase ends this much warmer than it started
+SETTLED_C = 1.0        # last minute this much warmer than the minute before (readings are whole degrees): still heating
 
 
 def _num(text):
@@ -76,16 +87,21 @@ def _num(text):
         return None
 
 
-def git_commit():
-    """Short hash of the code, with -dirty if tracked files have uncommitted edits."""
+def git_state():
+    """Commit (with -dirty if tracked files have uncommitted edits), the edited files,
+    and whether this script itself is committed unchanged."""
+    def git(*a):
+        return subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout
     try:
-        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
-                             text=True, check=True).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
-                               capture_output=True, text=True, check=True).stdout.strip()
-        return sha + ("-dirty" if dirty else "")
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown"
+        sha = git("rev-parse", "--short", "HEAD").strip()
+        edited = [line[3:] for line in git("status", "--porcelain", "--untracked-files=no").splitlines()]
+        me = Path(__file__).resolve()
+        rel = me.relative_to(Path(git("rev-parse", "--show-toplevel").strip()).resolve()).as_posix()
+        tracked = bool(git("ls-files", rel).strip())
+        return {"code_commit": sha + ("-dirty" if edited else ""), "edited_files": edited,
+                "script_committed": tracked and rel not in edited}
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return {"code_commit": "unknown", "edited_files": None, "script_committed": None}
 
 
 def query_static(gpu):
@@ -139,8 +155,9 @@ class Sampler:
             self.stop_event.wait(max(0.0, tick - time.perf_counter()))
 
     def between(self, t0, t1):
+        """(time, reading) pairs inside [t0, t1]."""
         with self.lock:
-            return [v for t, v in self.samples if t0 <= t <= t1]
+            return [(t, v) for t, v in self.samples if t0 <= t <= t1]
 
     def all(self):
         with self.lock:
@@ -155,20 +172,34 @@ def _mean(xs):
     return sum(xs) / len(xs) if xs else None
 
 
-def phase_stats(samples, seconds, what):
-    """Power, temperature and clocks over one phase; energy = mean power x wall time."""
-    if len(samples) < MIN_SAMPLES:
-        raise SystemExit(f"{what}: only {len(samples)} nvidia-smi readings in {seconds:.0f} s "
+def phase_stats(timed, seconds, what):
+    """Power, temperature and clocks over one phase; energy = mean power x wall time.
+
+    timed: (time, reading) pairs.  For phases of at least two minutes, also the
+    mean temperature of the last minute and its rise over the minute before.
+    """
+    if len(timed) < MIN_SAMPLES:
+        raise SystemExit(f"{what}: only {len(timed)} nvidia-smi readings in {seconds:.0f} s "
                          f"(need {MIN_SAMPLES}); lower --interval-ms or lengthen the phase")
+    samples = [v for _, v in timed]
     col = {k: [s[k] for s in samples if s[k] is not None] for k in SAMPLE_FIELDS}
     power, temp = col["power.draw"], col["temperature.gpu"]
     if not power or not temp:
         raise SystemExit(f"{what}: nvidia-smi reports no power draw or temperature for this GPU")
+    last_min = prev_min = None
+    if seconds >= 120:
+        end = timed[-1][0]
+        last_min = _mean([v["temperature.gpu"] for t, v in timed
+                          if t > end - 60 and v["temperature.gpu"] is not None])
+        prev_min = _mean([v["temperature.gpu"] for t, v in timed
+                          if end - 120 < t <= end - 60 and v["temperature.gpu"] is not None])
     return {
         "seconds": seconds, "n_samples": len(samples),
         "power_mean_w": _mean(power), "power_peak_w": max(power),
         "temp_mean_c": _mean(temp), "temp_peak_c": max(temp),
         "temp_first_c": temp[0], "temp_last_c": temp[-1],
+        "temp_last_minute_c": last_min,
+        "temp_rise_last_minute_c": (last_min - prev_min) if None not in (last_min, prev_min) else None,
         "sm_clock_mean_mhz": _mean(col["clocks.sm"]), "mem_clock_mean_mhz": _mean(col["clocks.mem"]),
         "fan_mean_pct": _mean(col["fan.speed"]), "util_mean_pct": _mean(col["utilization.gpu"]),
         "energy_j": _mean(power) * seconds,
@@ -261,8 +292,8 @@ def write_samples(path, samples, phases):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--runs", nargs="+", required=True)
-    ap.add_argument("--label", required=True, help="name of this power setting, e.g. pl65")
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", help="default: runs/p2_power_<label>.json, label from the measured limit")
+    ap.add_argument("--note", default="", help="settings nvidia-smi cannot read (temperature target, fan)")
     ap.add_argument("--reference", help="bench_efficiency.py output to compare training speed with")
     ap.add_argument("--gpu", type=int, default=0, help="nvidia-smi index of the GPU torch uses")
     ap.add_argument("--interval-ms", type=int, default=500)
@@ -283,11 +314,19 @@ def main():
 
     before = query_static(args.gpu)
     pct = 100 * before["power.limit"] / before["power.default_limit"]
+    label = f"pl{pct:.0f}"
+    out = Path(args.out or f"runs/p2_power_{label}.json")
+    samples_path = out.with_name(out.stem + "_samples.csv")
+    for p in (out, samples_path):
+        if p.exists():
+            raise SystemExit(f"{p} exists; move or rename it first (results are never overwritten)")
     print(f"{before['name']}: power limit {before['power.limit']:.1f} W of "
-          f"{before['power.default_limit']:.1f} W default ({pct:.0f}%), label {args.label}")
-    info = {"label": args.label, "started": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "code_commit": git_commit(), "torch": torch.__version__, "gpu_before": before,
+          f"{before['power.default_limit']:.1f} W default ({pct:.0f}%) -> {out}")
+    info = {"label": label, "note": args.note, "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+            **git_state(), "torch": torch.__version__, "gpu_before": before,
             "power_limit_pct": pct, "settings": {k: v for k, v in vars(args).items() if k != "runs"}}
+    if info["edited_files"]:
+        print(f"uncommitted edits to {', '.join(info['edited_files'])}: the record will say {info['code_commit']}")
 
     sampler = Sampler(args.gpu, args.interval_ms / 1000)
     phases, rows = [], []
@@ -318,10 +357,10 @@ def main():
             if "reference_train_img_per_s" in row:
                 line += f"  |  sustained/Table 5 speed {tr['img_per_s'] / row['reference_train_img_per_s']:.3f}"
             print(line)
-            if tr["temp_last_c"] - tr["temp_first_c"] > RISING_C:
-                print(f"  temperature still rising at the end of the training phase "
-                      f"(+{tr['temp_last_c'] - tr['temp_first_c']:.0f} C); "
-                      f"consider a longer --train-seconds")
+            rise = tr["temp_rise_last_minute_c"]
+            if rise is not None and rise > SETTLED_C:
+                print(f"  temperature still rising in the last minute of training "
+                      f"(+{rise:.1f} C over the minute before); consider a longer --train-seconds")
     finally:
         sampler.stop()
 
@@ -329,9 +368,7 @@ def main():
     info["gpu_after"] = after
     info["power_limit_unchanged"] = before["power.limit"] == after["power.limit"]
     info["failed_queries"] = sampler.failed
-    out = Path(args.out)
     out.write_text(json.dumps({"info": info, "rows": rows}, indent=2), encoding="utf-8")
-    samples_path = out.with_name(out.stem + "_samples.csv")
     write_samples(samples_path, sampler.all(), phases)
     print(f"wrote {out} and {samples_path}")
     if not info["power_limit_unchanged"]:
