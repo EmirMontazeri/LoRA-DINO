@@ -90,10 +90,13 @@ the resolution ceilings, the iSAID training-length runs, the LoveDA dedup record
 efficiency benchmark and the two power-limit benchmarks) and writes
 docs/freeze/supplement/: S01-S18 as .tex and .csv, supplement.md and manifest.json (input
 hashes).  New numbers are only means, SDs, min/max over a configuration's runs, the
-per-run differences in S10 and the 65%-vs-100% changes in S18.  Checks (fatal): the stats
+per-run differences in S10, the 65%-vs-100% changes in S18 and, in S12 and S14, the share
+of each class's missed pixels that were predicted as background (from each run's confusion
+matrix, per class and pooled over the non-background classes).  Checks (fatal): the stats
 notes check passed; stats.json was computed from this registry; every confusion matrix,
 logit-adjustment tau = 0 row and trained readout head reproduces its run's stored mIoU
-(within 0.05); token-probe records are the protocol-2 ones; the purity records count the
+(within 0.05), and every confusion matrix reproduces its record's per-class recall row by
+row (rows are true classes); token-probe records are the protocol-2 ones; the purity records count the
 same pixels as check_dedup; the training-length runs differ only in epochs; the class IoUs
 of every family average to its mIoU; the power-limit records (S18) were measured at the
 setting their name says, with the limit unchanged and no failed nvidia-smi query, with
@@ -1924,9 +1927,24 @@ def s11_purity(S, R, X, fails):
     return render("@{}lrrrrr@{}", head, body), rows
 
 
+def _to_background(d):
+    """Where missed pixels went: for each true class, the share (%) of its missed pixels that
+    were predicted as background, and the same share pooled over all non-background classes.
+    Rows of the confusion matrix are true classes; background is class 0."""
+    m = d["matrix"]
+    miss = [sum(m[i]) - m[i][i] for i in range(len(m))]
+    per = [None] + [100.0 * m[i][0] / miss[i] if miss[i] else None for i in range(1, len(m))]
+    pooled = 100.0 * sum(m[i][0] for i in range(1, len(m))) / sum(miss[1:])
+    return per, pooled
+
+
 def _confusion_table(S, R, X, fails, models, classes, names, tag):
-    head = [["", "", ("Predicted / true share", 2), ("Recall (%)", 2), ("Precision (%)", 2)],
-            ["Class", "True share (%)", "LoRA r8", "Frozen", "LoRA r8", "Frozen", "LoRA r8", "Frozen"]]
+    head = [["", "", ("Predicted / true share", 2), ("Recall (%)", 2), ("Precision (%)", 2),
+             ("Misses to background (%)", 2)],
+            ["Class", "True share (%)", "LoRA r8", "Frozen", "LoRA r8", "Frozen", "LoRA r8", "Frozen",
+             "LoRA r8", "Frozen"]]
+    if classes[0] != "background":
+        fails.append(f"{tag}: class 0 is {classes[0]}, not background")
     agg = {}
     for m in models:
         recs = [X[f"confusion_{m}_s{k}"] for k in range(3)]
@@ -1936,19 +1954,35 @@ def _confusion_table(S, R, X, fails, models, classes, names, tag):
             if abs(d["miou"] - _run_miou(R, f"{m}_s{k}")) > 0.05:
                 fails.append(f"{tag}: {m}_s{k} confusion mIoU {d['miou']:.3f} does not reproduce its run")
         shares = [_shares(d) for d in recs]
+        tobg = [_to_background(d) for d in recs]
+        for k, (d, (per, _)) in enumerate(zip(recs, tobg)):
+            mx = d["matrix"]   # rows must be true classes: the row-wise recall must match the record
+            if any(abs(100.0 * mx[i][i] / sum(mx[i]) - d["recall"][i]) > 1e-6 for i in range(len(classes))):
+                fails.append(f"{tag}: {m}_s{k} matrix rows do not reproduce the record's recall")
+            if "miss_share" in d and any(per[i] is not None and abs(per[i] - d["miss_share"][i][0]) > 1e-6
+                                         for i in range(len(classes))):
+                fails.append(f"{tag}: {m}_s{k} misses to background differ from the record's miss_share")
         agg[m] = {"true": [st.mean(s[0][i] for s in shares) for i in range(len(classes))],
                   "ratio": [st.mean(s[1][i] / s[0][i] for s in shares) for i in range(len(classes))],
                   "recall": [st.mean(d["recall"][i] for d in recs) for i in range(len(classes))],
-                  "precision": [st.mean(d["precision"][i] for d in recs) for i in range(len(classes))]}
+                  "precision": [st.mean(d["precision"][i] for d in recs) for i in range(len(classes))],
+                  "to_bg": [None] + [st.mean(t[0][i] for t in tobg) for i in range(1, len(classes))],
+                  "pooled": st.mean(t[1] for t in tobg)}
     lo, fr = agg[models[0]], agg[models[1]]
     body, rows = [], []
     for i, c in enumerate(classes):
         body.append([names[c], _f(lo["true"][i], 2), _f(lo["ratio"][i], 2), _f(fr["ratio"][i], 2), _f(lo["recall"][i]),
-                     _f(fr["recall"][i]), _f(lo["precision"][i]), _f(fr["precision"][i])])
+                     _f(fr["recall"][i]), _f(lo["precision"][i]), _f(fr["precision"][i]),
+                     _f(lo["to_bg"][i]), _f(fr["to_bg"][i])])
         rows.append({"class": c, "true_share": lo["true"][i], "ratio_lora": lo["ratio"][i], "ratio_frozen": fr["ratio"][i],
                      "recall_lora": lo["recall"][i], "recall_frozen": fr["recall"][i],
-                     "precision_lora": lo["precision"][i], "precision_frozen": fr["precision"][i]})
-    return render("@{}lrrrrrrr@{}", head, body), rows
+                     "precision_lora": lo["precision"][i], "precision_frozen": fr["precision"][i],
+                     "to_background_lora": lo["to_bg"][i], "to_background_frozen": fr["to_bg"][i]})
+    body += ["mid", ["All other classes", _f(100 - lo["true"][0], 2), "–", "–", "–", "–", "–", "–",
+                     _f(lo["pooled"]), _f(fr["pooled"])]]
+    rows.append({"class": "all non-background (pooled)", "true_share": 100 - lo["true"][0],
+                 "to_background_lora": lo["pooled"], "to_background_frozen": fr["pooled"]})
+    return render("@{}lrrrrrrrrr@{}", head, body), rows
 
 
 def s12_confusion_loveda(S, R, X, fails):
