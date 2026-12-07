@@ -230,6 +230,7 @@ Design changes beyond the protocol, each needed for the result to be valid:
 | script | commit | runs | outputs | reproduction check |
 |---|---|---|---|---|
 | `bench_efficiency.py` | 7973ff5 | pass 1 at each run's own batch: `p2_probe_s0`, `p2_lora_r{1,8,32}_s0`, `p2_fullft_lr1e5`, `p2_b8_vit{s,b,l}_{probe,r32}_s0`; pass 2 at batch 8: the five batch-32 ViT-B runs | `runs/p2_bench_trained.json` (pass 1), `runs/p2_bench_b8.json` (pass 2) | peak memory = each run's stored `peak_vram_gb`, all 11 within 0.01 GB |
+| `power_bench.py` | 44bc0ce | `p2_probe_s0`, `p2_lora_r32_s0`, `p2_fullft_lr1e5`, `p2_b8_vitl_r32_s0`, each at 65% (292.5 W) and 100% (450 W) of the default power limit | `runs/p2_power_pl65.json`, `runs/p2_power_pl100.json` (each with `_samples.csv`) | at 65%, sustained training speed 0.998-1.024x pass 1 above; temperature levelled off (last-minute rise at most 0.6 C) |
 
 - Each model is rebuilt with `train_v2.build_model` from the run's recorded args. Inputs are synthetic: every
   cost measured depends only on tensor shapes. Training: median of 30 timed steps after 10 warm-up steps, with
@@ -239,13 +240,14 @@ Design changes beyond the protocol, each needed for the result to be valid:
   synthetic validation batches, with the last training batch still allocated, as in a run. For the probes the
   validation pass sets the peak (ViT-B, batch 32: 3.24 GB in training steps, 3.65 GB overall); for LoRA and
   full FT the training steps do.
-- GPU: RTX 3090 Ti at a 292.5 W power limit (65%, the setting of most training runs), driver 610.88,
+- GPU: RTX 3090 Ti at a 292.5 W power limit (65%; all with a 65 C temperature target, no clock offset and fixed fan speeds), driver 610.88,
   torch 2.13.0+cu126, recorded in each JSON. An earlier pass at 337.5 W (overwritten) gave the same memory
   and 4-10% shorter step times; ratios between methods moved by at most ~7%.
 - Pass 2 agrees with pass 1 where they overlap (ViT-B probe and r32 at batch 8: same memory, step time
   within 1.6%).
 - The epoch times in `train.log` are not used: each includes a validation pass and the data loader, and one
   configuration differs by up to ~10% between sessions.
+- Power-limit benchmark (2026-12-04): the same workload as `bench_efficiency.py`, run continuously (60 s warm-up, 300 s training, 60 s inference, 60 s cool-down between runs) while `nvidia-smi` is read every 0.5 s; energy = mean power x wall time. Settings in each JSON's `note`: Xtreme Tuner power target 65% and 100%, temperature target 65 C and 83 C (never reached: peaks 59 and 76 C), fixed fan speed. Both records say `44bc0ce-dirty`; the only edited file was `.gitignore` (listed in the JSON). Earlier runs the same day with the first version of the script overwrote one another and were discarded.
 
 ## Qualitative figure, Fig. 4 (protocol 2)
 
