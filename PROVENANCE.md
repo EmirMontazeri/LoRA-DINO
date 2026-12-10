@@ -216,8 +216,8 @@ Design changes beyond the protocol, each needed for the result to be valid:
 
 - Predictions: scripts/predict_loveda.py, last.pt, full images stitched from the validation tile grid,
   each pixel from its owning tile; every run first reproduces its stored Val mIoU from the stitched
-  maps (all within 0.02). Zips and score files: runs/submissions/<run>/; the server's per-class scores for all 103 runs are in runs/submissions/<run>/scoring_result.zip (the first batch's saved at submission time, the rest downloaded on 2026-11-26).
-- Scores read from the server's submission list (saved pages in runs/submissions/codabench/), matched by zip name; every run
+  maps (all within 0.02). Prediction zips (not in the repository) and score files: runs/submissions/<run>/; the server's per-class scores for all 103 runs are in runs/submissions/<run>/scoring_result.zip (the first batch's saved at submission time, the rest downloaded on 2026-11-26).
+- Scores read from the server's submission list (saved pages in runs/submissions/codabench/, not in the repository), matched by zip name; every run
   appears exactly once. Every configuration and seed submitted was reported; nothing was chosen on test.
 - Not testable on the server: Urban->Rural cross-domain runs (the server scores Urban and Rural together).
 - Test scores used in the tables: `scripts/read_test_scores.py` (6f66340) -> `runs/p2_test_scores.json`. It checks that
@@ -271,11 +271,11 @@ Design changes beyond the protocol, each needed for the result to be valid:
 
 | stage | commit | reads | writes | checks |
 |---|---|---|---|---|
-| `registry` | 719e829 | `runs/p2_*/results.json`, `runs/p2n_*/results.json`, `runs/p2_test_scores.json` | `docs/freeze/registry.json`, `runs.csv`, `families.csv` | every run folder in one of 68 families or excluded with a reason (9 families); expected seeds; args identical within a family except seed, out and the nested-subset seed; no `-dirty` stamps; test scores for exactly the 103 test runs |
-| `stats` | 719e829 | `docs/freeze/registry.json` | `docs/freeze/stats.json` | t and F functions checked against scipy when installed; every number quoted in the project notes recomputed (58/58) |
-| `tables` | 27cbb9e | `docs/freeze/stats.json`; `runs/p2_bench_trained.json`; `runs/p2_dedup_{loveda,isaid}.json`; `runs/p2_lora_r8_s0/rescore_last.json`; `runs/separability_{frozen,lora_r8_s0}.json` (legacy), `runs/p2_separability_frozen_{Train,Val}.json`, `runs/p2_lora_r8_s{0,1,2}/separability_Val_last.json` | `docs/freeze/tables/`: Tables 1-5 as `.tex` and `.csv`, `tables.md`, `manifest.json` (input hashes) | stats notes check passed; benchmark rows at their own batch with stored peaks reproduced; both dedup records pass at a clean commit; the rescored run reproduces its stored mIoU; token-probe records are the protocol-2 ones |
-| `figures` | 719e829 | `docs/freeze/stats.json`, `docs/freeze/registry.json` | `docs/freeze/figures/`: Figs. 1-3 as `.pdf` (fonts embedded, no creation date) and `.png`, the plotted values as `.csv`, `manifest.json` (input hashes, matplotlib version) | stats notes check passed; stats.json computed from this registry (hash); Fig. 1 refitted slopes equal stats.json; Fig. 3 per-class differences equal stats.json |
-| `supplement` | 27cbb9e | `docs/freeze/stats.json`, `docs/freeze/registry.json`; diagnostic records (token probe; `probe_head_eval.json`, `error_by_purity.json`, `confusion_last.json`, `logit_adjust_last.json` of `p2_lora_r8_s*`, `p2_probe_s*`, `p2_isaid_{r8,probe}_s*`); `runs/p2_resolution_ceiling_{loveda,isaid,isaid_c259}.json`; `runs/isaid_conv_e{2,4,8,16}`, `runs/isaid_conv_e2_stock`; `runs/p2_dedup_loveda.json`; `runs/p2_bench_{trained,b8}.json`; `runs/p2_power_pl{65,100}.json` | `docs/freeze/supplement/`: Tables S1-S20 as `.tex` and `.csv`, `supplement.md`, `manifest.json` (input hashes) | stats notes check passed; stats.json computed from this registry; every confusion matrix, tau = 0 row and trained readout head reproduces its run (within 0.05) and reproduces its per-class recall row by row; purity records count the check_dedup pixels; training-length runs differ only in epochs; class IoUs average to each family's mIoU; power records measured at their stated limit with it unchanged, the script committed and no code edited, on the registry's runs, after the temperature levelled off, and at 65% within 5% of the benchmark speed; S20 rows pass the same benchmark checks as Table 5 |
+| `registry` | 538f0bf | `runs/p2_*/results.json`, `runs/p2n_*/results.json`, `runs/p2_test_scores.json` | `docs/freeze/registry.json`, `runs.csv`, `families.csv` | every run folder in one of 68 families or excluded with a reason (9 families); expected seeds; args identical within a family except seed, out and the nested-subset seed; no `-dirty` stamps; test scores for exactly the 103 test runs |
+| `stats` | 538f0bf | `docs/freeze/registry.json` | `docs/freeze/stats.json` | t and F functions checked against scipy when installed; every number quoted in the project notes (the list is in freeze.py) recomputed (58/58) |
+| `tables` | 538f0bf | `docs/freeze/stats.json`; `runs/p2_bench_trained.json`; `runs/p2_dedup_{loveda,isaid}.json`; `runs/p2_lora_r8_s0/rescore_last.json`; `runs/separability_{frozen,lora_r8_s0}.json` (legacy), `runs/p2_separability_frozen_{Train,Val}.json`, `runs/p2_lora_r8_s{0,1,2}/separability_Val_last.json` | `docs/freeze/tables/`: Tables 1-5 as `.tex` and `.csv`, `tables.md`, `manifest.json` (input hashes) | stats notes check passed; benchmark rows at their own batch with stored peaks reproduced; both dedup records pass at a clean commit; the rescored run reproduces its stored mIoU; token-probe records are the protocol-2 ones |
+| `figures` | 538f0bf | `docs/freeze/stats.json`, `docs/freeze/registry.json` | `docs/freeze/figures/`: Figs. 1-3 as `.pdf` (fonts embedded, no creation date) and `.png`, the plotted values as `.csv`, `manifest.json` (input hashes, matplotlib version) | stats notes check passed; stats.json computed from this registry (hash); Fig. 1 refitted slopes equal stats.json; Fig. 3 per-class differences equal stats.json |
+| `supplement` | 538f0bf | `docs/freeze/stats.json`, `docs/freeze/registry.json`; diagnostic records (token probe; `probe_head_eval.json`, `error_by_purity.json`, `confusion_last.json`, `logit_adjust_last.json` of `p2_lora_r8_s*`, `p2_probe_s*`, `p2_isaid_{r8,probe}_s*`); `runs/p2_resolution_ceiling_{loveda,isaid,isaid_c259}.json`; `runs/isaid_conv_e{2,4,8,16}`, `runs/isaid_conv_e2_stock`; `runs/p2_dedup_loveda.json`; `runs/p2_bench_{trained,b8}.json`; `runs/p2_power_pl{65,100}.json` | `docs/freeze/supplement/`: Tables S1-S20 as `.tex` and `.csv`, `supplement.md`, `manifest.json` (input hashes) | stats notes check passed; stats.json computed from this registry; every confusion matrix, tau = 0 row and trained readout head reproduces its run (within 0.05) and reproduces its per-class recall row by row; purity records count the check_dedup pixels; training-length runs differ only in epochs; class IoUs average to each family's mIoU; power records measured at their stated limit with it unchanged, the script committed and no code edited, on the registry's runs, after the temperature levelled off, and at 65% within 5% of the benchmark speed; S20 rows pass the same benchmark checks as Table 5 |
 
 - Each stage reads only the run records and the previous stage's output, and records the commit it ran at.
 - Statistics, fixed before the tables were built: Welch 95% intervals for differences between
@@ -284,6 +284,17 @@ Design changes beyond the protocol, each needed for the result to be valid:
   of a common slope; val->test shifts paired by run. Runs are independent across configurations; the
   nested data-fraction chains are the only paired structure.
 - Table 1 verdicts follow one rule from the two 95% intervals (holds / validation-only / untestable).
-- The outputs are committed once, at the final freeze, regenerated from one clean commit.
+- Final freeze: all five stages ran at 538f0bf with no uncommitted changes, and their outputs were committed
+  in the next commit. The `.json`, `.csv` and `.md` outputs are in the repository; the `.tex`, `.pdf` and
+  `.png` files are not (`.gitignore`) and are rebuilt by running the stages.
 - 27cbb9e: the published LoveDA results (formerly Table 6) and the batch-8 block of Table 5 moved to the
   supplement as Tables S19 and S20; Table 4 writes the val/test correlation without the symbol r.
+- 538f0bf: study labels in Tables S8 and S17 renamed (full fine-tuning, urban-to-rural, label fractions,
+  resolution and context) and S17 reads "1 family"; the tables manifest records the Table 1 check as
+  `ledger_vs_paper`; no number changed.
+- Released run records (`runs/`, selected by `.gitignore`): `results.json` of every `p2_*`, `p2n_*` and
+  `isaid_conv_*` run; the diagnostic, benchmark, dedup, resolution-ceiling and power records the stages
+  read, with the raw power logs; each submission's `submission.json` and `scoring_result.zip`; and the
+  Fig. 4 `selection.json` and `panels.json`. Checkpoints, predictions, logs, the Codabench pages and the
+  older runs listed above are not included. The `registry`, `stats`, `tables` and `supplement` stages,
+  rerun from these files alone, reproduce the committed outputs.
