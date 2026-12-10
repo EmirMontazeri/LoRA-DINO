@@ -6,10 +6,11 @@ the previous stages' outputs):
   registry   assign every protocol-2 run to its configuration family, check the
              families, and record each run's validation and test scores
   stats      every effect the paper cites, with intervals, from the registry
-  tables     Tables 1-6 as LaTeX and CSV, from stats.json and the efficiency benchmark
+  tables     Tables 1-5 as LaTeX and CSV, from stats.json and the efficiency benchmark
   figures    Figs. 1-3 as PDF and PNG, with the plotted values as CSV
-  supplement Tables S1-S18 as LaTeX and CSV, from stats.json, the registry and the
-             diagnostic records
+  supplement Tables S1-S20 as LaTeX and CSV, from stats.json, the registry and the
+             diagnostic records (S19 and S20 were the paper's Table 6 and the batch-8
+             block of its Table 5 until 2026-12-08)
 
 Stage 'registry' -- checks, all of which must pass before anything is written:
   1. Every runs/p2_* and runs/p2n_* folder with a results.json is in exactly one
@@ -57,14 +58,14 @@ Stage 'tables' reads docs/freeze/stats.json and the run records listed in TABLE_
 token-probe outputs) and writes docs/freeze/tables/:
 one .tex (a booktabs tabular, to \\input inside the paper's table environment; captions
 are written in the paper) and one .csv (full-precision values) per table, tables.md (all
-six for reading) and manifest.json (input hashes).  It computes nothing new: every number
+five for reading) and manifest.json (input hashes).  It computes nothing new: every number
 is read from stats.json or the benchmark.  Table 1's verdicts follow one rule from the two
 95% intervals: holds = same conclusion on both splits (same sign, or neither excludes
 zero); validation-only = the validation conclusion is not seen on test (vanishes,
 reverses, or a difference appears only on test); untestable = no test score.  The
 verdicts the outline states are compared and any difference is reported.  Checks (fatal):
 the stats notes check passed; every benchmarked run is present, at its own batch with its
-stored peak memory reproduced (the batch-8 full-FT row at batch 8); both dedup records
+stored peak memory reproduced; both dedup records
 pass at a clean commit; the rescored run reproduces its stored mIoU; the token-probe
 records are the protocol-2 ones (Val or Train split as named, last.pt).
 
@@ -87,8 +88,8 @@ stats comparisons.  Needs matplotlib (only this stage).
 Stage 'supplement' reads docs/freeze/stats.json, docs/freeze/registry.json and the run
 records in SUPP_INPUTS (token-probe, readout, purity, confusion and logit-adjustment outputs,
 the resolution ceilings, the iSAID training-length runs, the LoveDA dedup record, the
-efficiency benchmark and the two power-limit benchmarks) and writes
-docs/freeze/supplement/: S01-S18 as .tex and .csv, supplement.md and manifest.json (input
+two efficiency benchmarks and the two power-limit benchmarks) and writes
+docs/freeze/supplement/: S01-S20 as .tex and .csv, supplement.md and manifest.json (input
 hashes).  New numbers are only means, SDs, min/max over a configuration's runs, the
 per-run differences in S10, the 65%-vs-100% changes in S18 and, in S12 and S14, the share
 of each class's missed pixels that were predicted as background (from each run's confusion
@@ -102,7 +103,11 @@ of every family average to its mIoU; the power-limit records (S18) were measured
 setting their name says, with the limit unchanged and no failed nvidia-smi query, with
 power_bench.py committed and no code file edited, on the registry's runs of those names,
 after the temperature levelled off (last-minute rise at most 1 C), and at 65% each run's
-sustained training speed is within 5% of its Table 5 benchmark.
+sustained training speed is within 5% of its efficiency benchmark (Table 5 or S20); S19's
+published values are typed from the papers (PUBLISHED, with their sources) and its own rows
+read from stats.json; S20's rows pass the same benchmark checks as Table 5 (trained at
+batch 8: benchmarked at their own batch with the stored peak reproduced; ViT-B full FT:
+benchmarked at batch 8).
 
     uv run python scripts/freeze.py registry
     uv run python scripts/freeze.py stats
@@ -1096,7 +1101,7 @@ def table4(S, X, fails):
          f"Rank slope per doubling {T['loveda_rank']['val']['slope']:+.2f} (val) vs "
          f"{T['loveda_rank']['test']['slope']:+.2f} (test); full FT − LoRA r32 "
          f"{C['fullft_vs_r32']['val']['diff']:+.2f} vs {C['fullft_vs_r32']['test']['diff']:+.2f}; "
-         f"run-level val/test r = {corr['rank_sweep_lora']['pearson']:.2f} within the rank sweep "
+         f"run-level val/test correlation {corr['rank_sweep_lora']['pearson']:.2f} within the rank sweep "
          f"({corr['rank_sweep_lora']['n']} runs; {corr['all_test_runs']['pearson']:.2f} over all "
          f"{corr['all_test_runs']['n']})",
          "Every run scored on the test server",
@@ -1154,12 +1159,14 @@ def table4(S, X, fails):
     return ("\n".join(lines) + "\n", md_s), csv_rows
 
 
-EFFICIENCY = [
+EFFICIENCY = [   # Table 5: ViT-B at batch 32 (its batch-8 block is Table S20 since 2026-12-08)
     ("ViT-B, batch 32", [("Frozen probe", "trained", "p2_probe_s0", "p2_probe", "*"),
                          ("LoRA r1", "trained", "p2_lora_r1_s0", "p2_lora_r1", ""),
                          ("LoRA r8", "trained", "p2_lora_r8_s0", "p2_lora_r8", ""),
                          ("LoRA r32", "trained", "p2_lora_r32_s0", "p2_lora_r32", ""),
                          ("Full FT", "trained", "p2_fullft_lr1e5", "p2_fullft_lr1e5", "")]),
+]
+EFFICIENCY_B8 = [   # Table S20: every backbone at batch 8, ViT-B full FT benchmarked at batch 8
     ("Batch 8", [("ViT-S probe", "trained", "p2_b8_vits_probe_s0", "p2_b8_vits_probe", "*"),
                  ("ViT-S LoRA r32", "trained", "p2_b8_vits_r32_s0", "p2_b8_vits_r32", ""),
                  ("ViT-B probe", "trained", "p2_b8_vitb_probe_s0", "p2_b8_vitb_probe", "*"),
@@ -1170,24 +1177,30 @@ EFFICIENCY = [
 ]
 
 
-def table5(S, X, fails):
+def _efficiency(S, X, fails, blocks, where):
+    """Rows of the efficiency benchmark (Table 5, Table S20).  'trained' rows must have been
+    benchmarked at their own batch with their stored peak memory reproduced; 'b8' rows come
+    from the batch-8 benchmark of runs trained at another batch.  A single block is printed
+    without a block label."""
     F = S["families"]
-    bench = {k: {r["run"]: r for r in X[f"bench_{k}"]["rows"]} for k in ("trained", "b8")}
+    srcs = sorted({src for _, spec in blocks for _, src, _, _, _ in spec})
+    bench = {k: {r["run"]: r for r in X[f"bench_{k}"]["rows"]} for k in srcs}
     body, rows = [], []
-    for title, spec in EFFICIENCY:
-        body.append(("group", title))
+    for title, spec in blocks:
+        if len(blocks) > 1:
+            body.append(("group", title))
         for label, src, run, f, mark in spec:
             b = bench[src].get(run)
             if b is None:
-                fails.append(f"Table 5: {run} missing from the {src} benchmark")
+                fails.append(f"{where}: {run} missing from the {src} benchmark")
                 continue
             if src == "trained":
                 if b["batch_bench"] != b["batch_trained"] or b["reproduces_stored_peak"] is not True:
-                    fails.append(f"Table 5: {run} was not benchmarked at its own batch with its stored peak reproduced")
+                    fails.append(f"{where}: {run} was not benchmarked at its own batch with its stored peak reproduced")
                 peak = b["peak_gb_stored"]
             else:
                 if b["batch_bench"] != 8:
-                    fails.append(f"Table 5: {run} in the batch-8 benchmark ran at batch {b['batch_bench']}")
+                    fails.append(f"{where}: {run} in the batch-8 benchmark ran at batch {b['batch_bench']}")
                 peak = b["peak_gb_bench"]
             t = F[f]["test"]
             body.append([label, _params(b["params_trainable"]), _sig3(b["checkpoint_mb"]), f"{peak:.2f}{mark}",
@@ -1201,6 +1214,10 @@ def table5(S, X, fails):
     head = [["Method", "Trainable", "Checkpoint", "Peak memory", "Training", "Inference", "Test"],
             ["", "params", "(MB)", "(GB)", "(img/s)", "(ms/img)", "mIoU"]]
     return render("@{}lrrrrrr@{}", head, body), rows
+
+
+def table5(S, X, fails):
+    return _efficiency(S, X, fails, EFFICIENCY, "Table 5")
 
 
 PUBLISHED = [
@@ -1228,7 +1245,8 @@ OURS = [("LoRA r32", "DINOv2 ViT-B/14", "p2_lora_r32"), ("Full FT", "DINOv2 ViT-
         ("LoRA r32 (batch 8)", "DINOv2 ViT-L/14", "p2_b8_vitl_r32")]
 
 
-def table6(S):
+def published_table(S):
+    """Published LoveDA test results and ours: Table S19 (the paper's Table 6 until 2026-12-08)."""
     F = S["families"]
     body, rows = [], []
     for split in ("Train", "Train + Val"):
@@ -1254,7 +1272,6 @@ def table6(S):
 
 TABLE_INPUTS = {
     "bench_trained": "p2_bench_trained.json",
-    "bench_b8": "p2_bench_b8.json",
     "dedup_loveda": "p2_dedup_loveda.json",
     "dedup_isaid": "p2_dedup_isaid.json",
     "rescore_r8_s0": "p2_lora_r8_s0/rescore_last.json",
@@ -1271,8 +1288,7 @@ TABLES = [("table1_loveda_ledger", "Table 1. LoveDA: validation conclusions chec
           ("table2_isaid", "Table 2. iSAID (validation): adaptation capacity", table2),
           ("table3_heads", "Table 3. Decoder heads, frozen vs LoRA", table3),
           ("table4_pitfalls", "Table 4. Evaluation pitfalls, measured on our runs", table4),
-          ("table5_efficiency", "Table 5. Efficiency (RTX 3090 Ti)", table5),
-          ("table6_published", "Table 6. Published LoveDA test results for context", table6)]
+          ("table5_efficiency", "Table 5. Efficiency (RTX 3090 Ti), ViT-B at batch 32", table5)]
 
 
 def tables(args):
@@ -1313,7 +1329,8 @@ def tables(args):
     md = ["# Paper tables (generated by scripts/freeze.py tables; do not edit)\n",
           "Arrows: all three runs of a above all three of b (↑) or below (↓). † single run. "
           "Intervals: Welch 95% (differences), t 95% (slopes). Table 5: * peak memory set by the "
-          "validation pass; ‡ trained at batch 32, benchmarked at batch 8.\n"]
+          "validation pass. The published results and the batch-8 cost block are supplementary "
+          "Tables S19 and S20.\n"]
     for name, (title, ((tex_s, md_s), rows)) in built.items():
         (out / f"{name}.tex").write_text(stamp + tex_s, encoding="utf-8")
         keys = list(dict.fromkeys(k for r in rows for k in r))
@@ -1333,8 +1350,11 @@ def tables(args):
                               for k, p in paths.items()}},
                 "ledger_vs_outline": [{"id": r["id"], "verdict": r["verdict"], "expected": r["expected"]}
                                       for r in ledger if r["expected"] is not None],
-                "files": sorted(p.name for p in out.iterdir() if p.suffix in (".tex", ".csv", ".md"))}
+                "files": sorted([f"{n}{e}" for n in built for e in (".tex", ".csv")] + ["tables.md"])}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    stale = sorted(p.name for p in out.iterdir() if p.suffix in (".tex", ".csv") and p.stem not in built)
+    if stale:
+        print("no longer produced by this stage (delete them): " + ", ".join(stale))
 
     print("Table 1 verdicts:")
     for r in ledger:
@@ -1638,6 +1658,7 @@ SUPP_INPUTS = {
     **{f"conv_e{e}": f"isaid_conv_e{e}/results.json" for e in (2, 4, 8, 16)},
     "conv_e2_stock": "isaid_conv_e2_stock/results.json",
     "bench_trained": "p2_bench_trained.json",
+    "bench_b8": "p2_bench_b8.json",
     "power_pl65": "p2_power_pl65.json",
     "power_pl100": "p2_power_pl100.json",
 }
@@ -2129,7 +2150,7 @@ def s18_power(S, R, X, fails):
         b = bench.get(r["run"])
         if b is None or b["batch_bench"] != r["batch"] or \
                 abs(r["train"]["img_per_s"] / b["train_img_per_s"] - 1) > TABLE5_SPEED_TOL:
-            fails.append(f"S18: {r['run']} at 65% is not within {TABLE5_SPEED_TOL:.0%} of its Table 5 training speed")
+            fails.append(f"S18: {r['run']} at 65% is not within {TABLE5_SPEED_TOL:.0%} of its efficiency benchmark (Table 5 or S20)")
 
     head = [["", ("Training", 4), ("Inference, one 1024 px image", 3)],
             ["Power limit", "img/s", "W", "J/img", "°C", "ms", "W", "J"]]
@@ -2159,6 +2180,17 @@ def s18_power(S, R, X, fails):
     return render("@{}lrrrrrrr@{}", head, body), rows
 
 
+def s19_published(S, R, X, fails):
+    """Published LoveDA test results and ours (the paper's Table 6 until 2026-12-08)."""
+    return published_table(S)
+
+
+def s20_cost_b8(S, R, X, fails):
+    """Every backbone at batch 8, probe and LoRA r32, with ViT-B full FT benchmarked at batch 8
+    (the batch-8 block of the paper's Table 5 until 2026-12-08)."""
+    return _efficiency(S, X, fails, EFFICIENCY_B8, "S20")
+
+
 SUPPLEMENT = [
     ("S01_loveda_per_class", "Table S1. LoveDA per-class IoU (%), validation and test (mean over runs)", s01_loveda_per_class),
     ("S02_isaid_per_class", "Table S2. iSAID per-class IoU (%), validation (mean over runs)", s02_isaid_per_class),
@@ -2178,6 +2210,8 @@ SUPPLEMENT = [
     ("S16_resolution_ceiling", "Table S16. Resolution ceilings: labels through the token grid and back", s16_ceilings),
     ("S17_provenance", "Table S17. Training runs per commit", s17_provenance),
     ("S18_power_limit", "Table S18. GPU power limit: training and inference speed, energy and temperature", s18_power),
+    ("S19_published", "Table S19. Published LoveDA test results and ours, for context", s19_published),
+    ("S20_cost_batch8", "Table S20. Cost at batch size 8: every backbone, with ViT-B full FT (RTX 3090 Ti)", s20_cost_b8),
 ]
 
 
@@ -2213,7 +2247,8 @@ def supplement(args):
              "% needs \\usepackage{booktabs,array}; sized for the full text width at \\footnotesize\n")
     md = ["# Supplementary tables (generated by scripts/freeze.py supplement; do not edit)\n",
           "Means over runs unless marked. † single run. Arrows: all runs of a above (↑) or below (↓) all runs "
-          "of b. Intervals: Welch 95% (differences), t 95% (slopes and shifts).\n"]
+          "of b. Intervals: Welch 95% (differences), t 95% (slopes and shifts). S20: * peak memory set "
+          "by the validation pass; ‡ trained at batch 32, benchmarked at batch 8.\n"]
     for name, (title, ((tex_s, md_s), rows)) in built.items():
         (out / f"{name}.tex").write_text(stamp + tex_s, encoding="utf-8")
         keys = list(dict.fromkeys(k for r in rows for k in r))
