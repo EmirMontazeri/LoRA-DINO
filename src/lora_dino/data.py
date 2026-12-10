@@ -124,7 +124,9 @@ class LoveDA(Dataset):
         return img, msk
 
 if __name__ == "__main__":
-    ROOT = Path(r"D:\UserFiles\Documents\CVPR\datasets\LoveDA")
+    # quick check:  python -m lora_dino.data <path to LoveDA>
+    import sys
+    ROOT = Path(sys.argv[1])
 
     ds = LoveDA(ROOT, split="Train", domains=("Urban",), train=True)
     print("train samples:", len(ds))

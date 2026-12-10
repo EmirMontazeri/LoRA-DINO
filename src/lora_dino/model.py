@@ -1,7 +1,7 @@
-"""Frozen DINOv2 + segmentation head.
+"""DINOv2 backbone + segmentation head.
 
-Week 1: backbone frozen, head trained (linear probe).
-Week 2: LoRA adapters attach inside the backbone -- see attach_lora().
+The backbone stays frozen unless LoRA adapters are attached inside it (see
+attach_lora()) or it is fine-tuned in full; the head is always trained.
 
 Heads (head_type), all reading the same tokens and followed by the same
 bilinear upsampling of the logits:

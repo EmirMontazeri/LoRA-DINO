@@ -270,7 +270,9 @@ class ISAID(Dataset):
 
 
 if __name__ == "__main__":
-    ROOT = Path(r"D:\Userfiles\documents\cvpr\datasets\isaid")
+    # quick check:  python -m lora_dino.isaid <path to iSAID>
+    import sys
+    ROOT = Path(sys.argv[1])
 
     ds = ISAID(ROOT, split="train", train=True)
     print("train crops:", len(ds), "from", len(ds.items), "images")

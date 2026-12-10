@@ -7,7 +7,7 @@ Verifies, before the dataset class is trusted:
   4. class pixel frequencies (the imbalance numbers you will quote in the paper)
 
 Run from the project root:
-    uv run python scripts/check_labels.py --root "D:\\UserFiles\\Documents\\CVPR\\datasets\\LoveDA"
+    uv run python scripts/check_labels.py --root <path to LoveDA>
 
 Exit code 0 = pass, 1 = something is wrong. Takes a few minutes.
 """

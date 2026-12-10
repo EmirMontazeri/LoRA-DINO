@@ -17,7 +17,7 @@ results.json exists is skipped, so after a crash or reboot just start it
 again.  Every run logs to runs/p2_<name>/train.log; failures are appended
 to runs/p2_failed.txt and the queue moves on.
 
-    uv run python scripts/make_p2_queue.py --root "D:\\Userfiles\\documents\\cvpr\\datasets\\loveda"
+    uv run python scripts/make_p2_queue.py --root <path to LoveDA>
 """
 import argparse
 import json

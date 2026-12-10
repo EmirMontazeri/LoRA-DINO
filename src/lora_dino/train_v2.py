@@ -1,6 +1,23 @@
-"""Linear-probe training on LoveDA.
+"""Train and evaluate one configuration: DINOv2 backbone + segmentation head.
 
-Week 1 baseline: frozen DINOv2, trainable linear head.
+Every run in the paper was trained with this script; each run's results.json
+stores its arguments and code commit, and the PowerShell queues in scripts/ are
+the commands as they were run on our machine (dataset paths are ours).
+
+    frozen probe       --lora-rank 0 (default)
+    LoRA               --lora-rank r [--lora-alpha] [--lora-targets] [--lora-layers]
+    full fine-tuning   --full-ft [--backbone-lr]
+    heads              --head-type linear|mlp|mlp_ctx, --head-layers
+    loss               --lovasz w   (cross-entropy + w * Lovasz-Softmax)
+    label fractions    --train-frac f [--subset-seed]   (nested subsets)
+    datasets           --dataset loveda|isaid   (iSAID: --npy-root, --input-scale, --epoch-crop)
+
+Validation mIoU is computed every --eval-every epochs from one confusion matrix
+over the whole split (--eval-protocol once: every pixel scored once).  Writes to
+--out: last.pt (trainable weights after the final epoch, the reported ones),
+best.pt (the best validation epoch, used only for the best-epoch fields) and
+results.json (final and best-epoch scores, per-class IoU, peak memory,
+arguments, commit).
 """
 import argparse
 import json
@@ -174,7 +191,7 @@ def main():
     ap.add_argument("--train-domains", nargs="+", default=["Urban", "Rural"])
     ap.add_argument("--val-domains", nargs="+", default=["Urban", "Rural"])
     ap.add_argument("--lora-layers", default="all",
-                    help="'all', a rage like '6-11', or a list like '0,3,6'")
+                    help="'all', a range like '6-11', or a list like '0,3,6'")
     ap.add_argument("--train-frac", type=float, default=1.0,
                     help="fraction of training crops to use")
     ap.add_argument("--lovasz", type=float, default=0.0,
