@@ -28,7 +28,7 @@ Stage 'registry' -- checks, all of which must pass before anything is written:
      IoU for every class of its dataset.
 
 Stage 'stats' reads only docs/freeze/registry.json (its hash is recorded) and writes
-docs/freeze/stats.json.  Methods, fixed in advance (see the outline, 2026-11-26):
+docs/freeze/stats.json.  Methods (decided 2026-11-26; Section III-E of the paper):
   - family summaries: mean, SD, min, max and every run's value;
   - two configurations: Welch 95% interval for the difference of means, plus the
     run-level ordering ("all a above all b", "all a below all b" or "overlap"),
@@ -63,7 +63,7 @@ is read from stats.json or the benchmark.  Table 1's verdicts follow one rule fr
 95% intervals: holds = same conclusion on both splits (same sign, or neither excludes
 zero); validation-only = the validation conclusion is not seen on test (vanishes,
 reverses, or a difference appears only on test); untestable = no test score.  The
-verdicts the outline states are compared and any difference is reported.  Checks (fatal):
+verdicts stated in the paper are compared and any difference is reported.  Checks (fatal):
 the stats notes check passed; every benchmarked run is present, at its own batch with its
 stored peak memory reproduced; both dedup records
 pass at a clean commit; the rescored run reproduces its stored mIoU; the token-probe
@@ -1348,7 +1348,7 @@ def tables(args):
                                      "generated_at": S.get("generated_at")},
                            **{k: {"path": str(p), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
                               for k, p in paths.items()}},
-                "ledger_vs_outline": [{"id": r["id"], "verdict": r["verdict"], "expected": r["expected"]}
+                "ledger_vs_paper": [{"id": r["id"], "verdict": r["verdict"], "expected": r["expected"]}
                                       for r in ledger if r["expected"] is not None],
                 "files": sorted([f"{n}{e}" for n in built for e in (".tex", ".csv")] + ["tables.md"])}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -1358,9 +1358,9 @@ def tables(args):
 
     print("Table 1 verdicts:")
     for r in ledger:
-        flag = "" if r["matches_expected"] is not False else f"   <-- outline says {r['expected']}"
+        flag = "" if r["matches_expected"] is not False else f"   <-- paper states {r['expected']}"
         print(f"  {r['comparison']:<52} {r['verdict']:<16} ({r['detail']}){flag}")
-    print(f"ledger vs outline: {sum(r['matches_expected'] is True for r in ledger)}/"
+    print(f"ledger vs paper: {sum(r['matches_expected'] is True for r in ledger)}/"
           f"{sum(r['expected'] is not None for r in ledger)} as stated" + (f", {len(mism)} differ" if mism else ""))
     print(f"generated at commit {gs.get('commit')}{' (uncommitted changes present)' if gs.get('dirty') else ''}")
     print(f"wrote {len(built)} tables (.tex, .csv) and tables.md, manifest.json to {out}")
@@ -1690,8 +1690,13 @@ def _label(F, fam):
             .replace("mlpctx head", "MLP + context head").replace("mlp head", "MLP head"))
 
 
+STUDY_LABELS = {"full_ft": "full fine-tuning", "cross_domain": "urban-to-rural",
+                "data": "label fractions", "scale": "resolution and context"}
+
+
 def _study(dataset, study):
-    return f"{DATASET_NAMES[dataset]}: {study.replace('isaid_', '').replace('_', ' ')}"
+    s = study.replace("isaid_", "")
+    return f"{DATASET_NAMES[dataset]}: {STUDY_LABELS.get(s, s.replace('_', ' '))}"
 
 
 def _run_miou(R, run, split="val"):
@@ -2102,7 +2107,7 @@ def s17_provenance(S, R, X, fails):
     for fam, why in R["excluded"].items():
         reasons.setdefault(why.split(";")[0].split(" (")[0], []).append(fam)
     for why, fs in reasons.items():
-        body.append(["Not in the paper", "", "", f"{len(fs)} families: {why} ({', '.join(sorted(fs))})"])
+        body.append(["Not in the paper", "", "", f"{len(fs)} {'family' if len(fs) == 1 else 'families'}: {why} ({', '.join(sorted(fs))})"])
         rows.append({"commit": "excluded", "runs": None, "test_scored": None, "studies": f"{why}: {'; '.join(sorted(fs))}"})
     rr = ">{\\raggedright\\arraybackslash}"
     return render(f"@{{}}lrr{rr}p{{0.55\\linewidth}}@{{}}", head, body), rows
