@@ -1,0 +1,73 @@
+{
+  "commit": "1a25526",
+  "peak_vram_gb": 12.987863552,
+  "best_miou": 53.07286977767944,
+  "best_epoch": 180,
+  "oa": 70.67621946334839,
+  "per_class": {
+    "background": 52.4421501159668,
+    "building": 58.04069137573242,
+    "road": 56.294822692871094,
+    "water": 70.12870025634766,
+    "barren": 33.458553314208984,
+    "forest": 44.186710357666016,
+    "agriculture": 56.95841979980469
+  },
+  "final_miou": 51.36282444000244,
+  "final_oa": 69.86536383628845,
+  "final_per_class": {
+    "background": 51.829654693603516,
+    "building": 57.41044235229492,
+    "road": 55.61572265625,
+    "water": 69.18573760986328,
+    "barren": 26.085630416870117,
+    "forest": 43.576942443847656,
+    "agriculture": 55.835636138916016
+  },
+  "lora": {
+    "rank": 32,
+    "alpha": 8.0,
+    "targets": [
+      "query",
+      "value"
+    ],
+    "lr": 0.0002
+  },
+  "args": {
+    "root": "D:\\Userfiles\\documents\\cvpr\\datasets\\loveda",
+    "epochs": 600,
+    "batch": 32,
+    "crop": 518,
+    "lr": 0.002,
+    "workers": 4,
+    "out": "runs/p2n_data05_r32_s2",
+    "eval_every": 20,
+    "val_subset": 0,
+    "seed": 2,
+    "lora_rank": 32,
+    "lora_alpha": 8.0,
+    "lora_lr": null,
+    "lora_targets": [
+      "query",
+      "value"
+    ],
+    "train_domains": [
+      "Urban",
+      "Rural"
+    ],
+    "val_domains": [
+      "Urban",
+      "Rural"
+    ],
+    "lora_layers": "all",
+    "train_frac": 0.05,
+    "lovasz": 0.0,
+    "full_ft": false,
+    "backbone": "facebook/dinov2-with-registers-base",
+    "backbone_lr": 1e-05,
+    "head_layers": null,
+    "dataset": "loveda",
+    "eval_protocol": "once",
+    "subset_seed": 12347
+  }
+}

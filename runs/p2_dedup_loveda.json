@@ -1,0 +1,13 @@
+{
+  "dataset": "loveda",
+  "split": "val",
+  "images": 1669,
+  "tiles": 6676,
+  "raw_labelled_px": 1704296271,
+  "scored_once": 1704296271,
+  "scored_overlap": 1744901396,
+  "once_excess_pct": 0.0,
+  "overlap_excess_pct": 2.3825156277655246,
+  "pass": true,
+  "commit": "9a6ebef"
+}

@@ -1,0 +1,7 @@
+{
+  "run": "p2_fullft_lr1e5_s1",
+  "commit": "8260c42",
+  "ckpt": "last",
+  "val_final_miou": 53.40008735656738,
+  "files": 1796
+}

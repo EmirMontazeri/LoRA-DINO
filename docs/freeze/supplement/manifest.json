@@ -1,0 +1,294 @@
+{
+  "stage": "supplement",
+  "generated_at": {
+    "commit": "538f0bf",
+    "dirty": false
+  },
+  "inputs": {
+    "stats": {
+      "path": "docs\\freeze\\stats.json",
+      "sha256": "8b4616f7572e84feff68de1072ac8b8af9b1043c5646d6dcf769977f14bf81e5"
+    },
+    "registry": {
+      "path": "docs\\freeze\\registry.json",
+      "sha256": "b4ee1332c8a6cc9ba06ecfa739d9616d52d5c715246474b617d9509a83b37d8b"
+    },
+    "dedup_loveda": {
+      "path": "runs\\p2_dedup_loveda.json",
+      "sha256": "3e6ce2ead4e9045f89b5aa5a8d09db7302713d83ed6d80e3f74b1eb8de8707c0"
+    },
+    "sep_legacy_frozen": {
+      "path": "runs\\separability_frozen.json",
+      "sha256": "7f3c3316d1b0cd48daecc48693c1836574c41cb2e08371b94db8f5f358c83175"
+    },
+    "sep_legacy_lora_r8_s0": {
+      "path": "runs\\separability_lora_r8_s0.json",
+      "sha256": "88251c6e4fb40a2adf6646b4b7e526153dc9029f1412154ae5f2487cb046c09e"
+    },
+    "sep_frozen_train": {
+      "path": "runs\\p2_separability_frozen_Train.json",
+      "sha256": "63dfe51f12b9b5dba41ea468dc3ab68df87262fa4179f8eb35747d883feed148"
+    },
+    "sep_frozen_val": {
+      "path": "runs\\p2_separability_frozen_Val.json",
+      "sha256": "b542f0ef786fe1a1905a2ed3ecb98eb19c992b82507f3dfd36f6206fdcec8527"
+    },
+    "sep_lora_r8_s0_train": {
+      "path": "runs\\p2_lora_r8_s0\\separability_Train_last.json",
+      "sha256": "18d01d0ca40e56445cd128fd2cd4b5b86486754703965efa5861382424a3260f"
+    },
+    "sep_lora_r8_s0_val": {
+      "path": "runs\\p2_lora_r8_s0\\separability_Val_last.json",
+      "sha256": "fc9065b0c9d45c78d6372d7d33ba445962b9a5968726acb3ea2c977f4f67e457"
+    },
+    "sep_lora_r8_s1_val": {
+      "path": "runs\\p2_lora_r8_s1\\separability_Val_last.json",
+      "sha256": "a25e5a6f7f8e79e9e6a2cd9f8668f0465d3c41542efa3a38d4dbde81c58d6c9c"
+    },
+    "sep_lora_r8_s2_val": {
+      "path": "runs\\p2_lora_r8_s2\\separability_Val_last.json",
+      "sha256": "e06213ebea41516a5330191a7cbbf02b798512fd2befa1f6e0f24f92e93bfe44"
+    },
+    "readout_p2_lora_r8_s0": {
+      "path": "runs\\p2_lora_r8_s0\\probe_head_eval.json",
+      "sha256": "d5b52261da5ec763ef6f11b324001844a92f23e8802808b5c22e27982ae199b0"
+    },
+    "readout_p2_lora_r8_s1": {
+      "path": "runs\\p2_lora_r8_s1\\probe_head_eval.json",
+      "sha256": "435d14898fdfd956c57e61f437de40649ee7ab289d5574f1f7be392c49d434a5"
+    },
+    "readout_p2_lora_r8_s2": {
+      "path": "runs\\p2_lora_r8_s2\\probe_head_eval.json",
+      "sha256": "b51febd601ed77dde2f6f41cc454e5c59d8903a3ba96f1768155731d3215f363"
+    },
+    "readout_p2_probe_s0": {
+      "path": "runs\\p2_probe_s0\\probe_head_eval.json",
+      "sha256": "3efc0d6e9563ae1674718f86b81657eda42e85fc624b3f343d54c97988158a6d"
+    },
+    "purity_p2_lora_r8_s0": {
+      "path": "runs\\p2_lora_r8_s0\\error_by_purity.json",
+      "sha256": "036a29e96b20a0a1f7cad7440fddac5776f7839ab2bcbe8fc10b1124a9981e41"
+    },
+    "purity_p2_lora_r8_s1": {
+      "path": "runs\\p2_lora_r8_s1\\error_by_purity.json",
+      "sha256": "7b65f4ba4c59deb5f0dc2b5d225a8da86944a04b2cb9f0378a3a348a70d4d8e5"
+    },
+    "purity_p2_lora_r8_s2": {
+      "path": "runs\\p2_lora_r8_s2\\error_by_purity.json",
+      "sha256": "077241bc772572cccced7720dc48e872452e5b2684d6f542db4410d2aba78bae"
+    },
+    "purity_p2_probe_s0": {
+      "path": "runs\\p2_probe_s0\\error_by_purity.json",
+      "sha256": "7db62ca04a863ddeebb6738ed580eec51bab9f01009a07c97559038da25dd6b1"
+    },
+    "confusion_p2_lora_r8_s0": {
+      "path": "runs\\p2_lora_r8_s0\\confusion_last.json",
+      "sha256": "f5a6f7e8aed293090e85f8f2e3d6c8a38907007642cf2d489c8cbc6906670d81"
+    },
+    "confusion_p2_lora_r8_s1": {
+      "path": "runs\\p2_lora_r8_s1\\confusion_last.json",
+      "sha256": "d88fad2d15ae91eec0f71c608165174b1ab1eb9447ab4910b789c7ea45f2b473"
+    },
+    "confusion_p2_lora_r8_s2": {
+      "path": "runs\\p2_lora_r8_s2\\confusion_last.json",
+      "sha256": "c80479d5ce948c08de2480e273b16787d960cb70fd89ca263f60c4f606778b01"
+    },
+    "confusion_p2_probe_s0": {
+      "path": "runs\\p2_probe_s0\\confusion_last.json",
+      "sha256": "3eb3aa243773e6cac9e5769f83b5a4d054fa1cf1fbfe9acc1880dfd6f5b3e725"
+    },
+    "confusion_p2_probe_s1": {
+      "path": "runs\\p2_probe_s1\\confusion_last.json",
+      "sha256": "c47feef6709623f3263862ba19c74cefdb5965ca8e9c051c323ebca9ea1e611b"
+    },
+    "confusion_p2_probe_s2": {
+      "path": "runs\\p2_probe_s2\\confusion_last.json",
+      "sha256": "52b67e8dc4d49569502227b3c95403794f15a62ae3234caf6b1c495873aa21f1"
+    },
+    "confusion_p2_isaid_r8_s0": {
+      "path": "runs\\p2_isaid_r8_s0\\confusion_last.json",
+      "sha256": "3b9a8fea1b571419d6b172e068667874d8d7344066b630388d04033035899e1c"
+    },
+    "confusion_p2_isaid_r8_s1": {
+      "path": "runs\\p2_isaid_r8_s1\\confusion_last.json",
+      "sha256": "9e92cdbb9e4ec77ca4662f12fbf4ed60fb032b225642569918add523ba806430"
+    },
+    "confusion_p2_isaid_r8_s2": {
+      "path": "runs\\p2_isaid_r8_s2\\confusion_last.json",
+      "sha256": "20ce878acae34de0af517ad245af4c83820dfd83ac679be7ea0ee7da2e07fa46"
+    },
+    "confusion_p2_isaid_probe_s0": {
+      "path": "runs\\p2_isaid_probe_s0\\confusion_last.json",
+      "sha256": "4aea1639fbf1efe0fc4dce0eb289b5fab6ab6eb1b48532a0cf85d54849032670"
+    },
+    "confusion_p2_isaid_probe_s1": {
+      "path": "runs\\p2_isaid_probe_s1\\confusion_last.json",
+      "sha256": "130057c7afa971a5feb2b892d7626c908416f7f684922aea591b548a3fe712f6"
+    },
+    "confusion_p2_isaid_probe_s2": {
+      "path": "runs\\p2_isaid_probe_s2\\confusion_last.json",
+      "sha256": "742710c370f588e07ab7ea2bd8d38dd3ca72059bb5998006358db020259d8e30"
+    },
+    "logit_p2_lora_r8_s0": {
+      "path": "runs\\p2_lora_r8_s0\\logit_adjust_last.json",
+      "sha256": "51f29338135746ff29f037a3d11547a509f718f380d1a52f1ff97780e0651e8d"
+    },
+    "logit_p2_lora_r8_s1": {
+      "path": "runs\\p2_lora_r8_s1\\logit_adjust_last.json",
+      "sha256": "fce89a4fbf595e24d8842c3557980e1fc161b987e5a1cdaadd606fd9bdcc18df"
+    },
+    "logit_p2_lora_r8_s2": {
+      "path": "runs\\p2_lora_r8_s2\\logit_adjust_last.json",
+      "sha256": "e027c86cf7177694762618c24f267aa77f5075b6e3bf6d338a66a8627baa8b93"
+    },
+    "logit_p2_probe_s0": {
+      "path": "runs\\p2_probe_s0\\logit_adjust_last.json",
+      "sha256": "ed4c6c0e1426129d3c350a5ced6c5576cdabe1796fd1ea1820247c2452756f71"
+    },
+    "logit_p2_probe_s1": {
+      "path": "runs\\p2_probe_s1\\logit_adjust_last.json",
+      "sha256": "c6b560ea28aa11aa081973791f49684fc1d2b4fc8202b6e3a5159d8f8591c310"
+    },
+    "logit_p2_probe_s2": {
+      "path": "runs\\p2_probe_s2\\logit_adjust_last.json",
+      "sha256": "84f3cd10a7a90ec729fbb84370e4ea0fc0d49d81d6d87b956c28373cba6cb3ec"
+    },
+    "logit_p2_isaid_r8_s0": {
+      "path": "runs\\p2_isaid_r8_s0\\logit_adjust_last.json",
+      "sha256": "90a503897bc0fbd218d40f7f645a3eee4dd414abc1d7646a76266c4548396e81"
+    },
+    "logit_p2_isaid_r8_s1": {
+      "path": "runs\\p2_isaid_r8_s1\\logit_adjust_last.json",
+      "sha256": "c7708db30db5c589ba054f928f5be5170fa514e5cca9cb4c25cf63604fcffe57"
+    },
+    "logit_p2_isaid_r8_s2": {
+      "path": "runs\\p2_isaid_r8_s2\\logit_adjust_last.json",
+      "sha256": "37c1c28d9b186928fcc15371ad46828a9e06f9b7af16dfef332846532e3968fd"
+    },
+    "logit_p2_isaid_probe_s0": {
+      "path": "runs\\p2_isaid_probe_s0\\logit_adjust_last.json",
+      "sha256": "dc47dced70e61d3429643bb8dbc91331b5ed0ecff4785f6992d887d8f91f9a65"
+    },
+    "logit_p2_isaid_probe_s1": {
+      "path": "runs\\p2_isaid_probe_s1\\logit_adjust_last.json",
+      "sha256": "4f330ff1769912b2fc58bf7570e247766bbdfef6e4f77a7997a820efa2b7ef3e"
+    },
+    "logit_p2_isaid_probe_s2": {
+      "path": "runs\\p2_isaid_probe_s2\\logit_adjust_last.json",
+      "sha256": "3ae7fcc322403ab9ffa5e0aa13115d3dd967f407ad0dad66c1666f27fae3a08d"
+    },
+    "ceiling_loveda": {
+      "path": "runs\\p2_resolution_ceiling_loveda.json",
+      "sha256": "d2f8a8ae45e7b369912f29e93d734880a921f2818ea210a7f6c6dea1980356e8"
+    },
+    "ceiling_isaid": {
+      "path": "runs\\p2_resolution_ceiling_isaid.json",
+      "sha256": "b6cc5802740febd27b6927cf05253c5482eb5f3c73449bb8c228e29e374ce74f"
+    },
+    "ceiling_isaid_c259": {
+      "path": "runs\\p2_resolution_ceiling_isaid_c259.json",
+      "sha256": "fbd624e42b1bc1f0efcc6c186982555e90d032eee2064b7de0b913b0cc2c4b2a"
+    },
+    "conv_e2": {
+      "path": "runs\\isaid_conv_e2\\results.json",
+      "sha256": "0dd508e590e479ec5dcf27acf056aa0f80c384135c7fbbf1700e20033e987a7a"
+    },
+    "conv_e4": {
+      "path": "runs\\isaid_conv_e4\\results.json",
+      "sha256": "b4a6bd936284e27b0cf9080a3f2363ea15e63bdd20507ca91f7e8fab1ac123fe"
+    },
+    "conv_e8": {
+      "path": "runs\\isaid_conv_e8\\results.json",
+      "sha256": "0f87b194d543f7bb3047f1cc76e72d066cbaf0976b2e7c087d0cf45614638d87"
+    },
+    "conv_e16": {
+      "path": "runs\\isaid_conv_e16\\results.json",
+      "sha256": "e4aaec6979fc2bec4353a1043857aef6b6858fea6bac713b1193c51291d0b274"
+    },
+    "conv_e2_stock": {
+      "path": "runs\\isaid_conv_e2_stock\\results.json",
+      "sha256": "5f2a3aa9bc2a2df1b1a7875b6e1fe125b114f2d98a36ae61bdec24036c3eee81"
+    },
+    "bench_trained": {
+      "path": "runs\\p2_bench_trained.json",
+      "sha256": "152d95506a6f88c3af81e1713a34d12ca260a1cfd2a165b7162de14a712997b7"
+    },
+    "bench_b8": {
+      "path": "runs\\p2_bench_b8.json",
+      "sha256": "764b4e0796e397c1e84fa0b64843f629abd895da6cca504d1d3173fcc952469b"
+    },
+    "power_pl65": {
+      "path": "runs\\p2_power_pl65.json",
+      "sha256": "148ad8de8d5b18d07333697e2ee4c09208d329db3758ba048a63582fd3602e35"
+    },
+    "power_pl100": {
+      "path": "runs\\p2_power_pl100.json",
+      "sha256": "2950e8681e127b1d76f3e4ba3e07ed79d025eebd7e5f9521b03e7899193109af"
+    }
+  },
+  "tables": {
+    "S01_loveda_per_class": "Table S1. LoveDA per-class IoU (%), validation and test (mean over runs)",
+    "S02_isaid_per_class": "Table S2. iSAID per-class IoU (%), validation (mean over runs)",
+    "S03_screens": "Table S3. Head layers, loss, full-FT learning rate and adapter placement, LoveDA",
+    "S04_sensitivity": "Table S4. LoRA alpha and learning-rate sensitivity (single runs), LoveDA",
+    "S05_data_fraction": "Table S5. Labelled fraction per nested chain, LoveDA",
+    "S06_urban_rural": "Table S6. Urban \u2192 Rural (validation only), LoveDA",
+    "S07_noise_shift": "Table S7. Run-to-run spread and same-run val \u2192 test shift, LoveDA",
+    "S08_best_epoch": "Table S8. Best-epoch optimism: best-epoch minus final-epoch val mIoU",
+    "S09_separability": "Table S9. Token separability, LoveDA (7 classes)",
+    "S10_readout": "Table S10. Readout: the trained head vs heads fitted to the tokens, LoveDA val",
+    "S11_purity": "Table S11. Errors by token purity, LoveDA val",
+    "S12_confusion_loveda": "Table S12. Confusion summary, LoveDA val (mean over 3 runs)",
+    "S13_logit_adjustment": "Table S13. Post-hoc logit adjustment, change in val mIoU",
+    "S14_confusion_isaid": "Table S14. Confusion summary, iSAID val (mean over 3 runs)",
+    "S15_isaid_convergence": "Table S15. iSAID training length",
+    "S16_resolution_ceiling": "Table S16. Resolution ceilings: labels through the token grid and back",
+    "S17_provenance": "Table S17. Training runs per commit",
+    "S18_power_limit": "Table S18. GPU power limit: training and inference speed, energy and temperature",
+    "S19_published": "Table S19. Published LoveDA test results and ours, for context",
+    "S20_cost_batch8": "Table S20. Cost at batch size 8: every backbone, with ViT-B full FT (RTX 3090 Ti)"
+  },
+  "files": [
+    "S01_loveda_per_class.csv",
+    "S01_loveda_per_class.tex",
+    "S02_isaid_per_class.csv",
+    "S02_isaid_per_class.tex",
+    "S03_screens.csv",
+    "S03_screens.tex",
+    "S04_sensitivity.csv",
+    "S04_sensitivity.tex",
+    "S05_data_fraction.csv",
+    "S05_data_fraction.tex",
+    "S06_urban_rural.csv",
+    "S06_urban_rural.tex",
+    "S07_noise_shift.csv",
+    "S07_noise_shift.tex",
+    "S08_best_epoch.csv",
+    "S08_best_epoch.tex",
+    "S09_separability.csv",
+    "S09_separability.tex",
+    "S10_readout.csv",
+    "S10_readout.tex",
+    "S11_purity.csv",
+    "S11_purity.tex",
+    "S12_confusion_loveda.csv",
+    "S12_confusion_loveda.tex",
+    "S13_logit_adjustment.csv",
+    "S13_logit_adjustment.tex",
+    "S14_confusion_isaid.csv",
+    "S14_confusion_isaid.tex",
+    "S15_isaid_convergence.csv",
+    "S15_isaid_convergence.tex",
+    "S16_resolution_ceiling.csv",
+    "S16_resolution_ceiling.tex",
+    "S17_provenance.csv",
+    "S17_provenance.tex",
+    "S18_power_limit.csv",
+    "S18_power_limit.tex",
+    "S19_published.csv",
+    "S19_published.tex",
+    "S20_cost_batch8.csv",
+    "S20_cost_batch8.tex",
+    "supplement.md"
+  ]
+}

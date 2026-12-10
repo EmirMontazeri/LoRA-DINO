@@ -1,0 +1,7 @@
+{
+  "run": "p2_lovasz05_s0",
+  "commit": "8260c42",
+  "ckpt": "last",
+  "val_final_miou": 53.522634506225586,
+  "files": 1796
+}

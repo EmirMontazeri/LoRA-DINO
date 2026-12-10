@@ -1,0 +1,7 @@
+{
+  "run": "p2_place_attn_all",
+  "commit": "8260c42",
+  "ckpt": "last",
+  "val_final_miou": 54.385268688201904,
+  "files": 1796
+}

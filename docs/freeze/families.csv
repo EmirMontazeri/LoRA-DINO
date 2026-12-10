@@ -1,0 +1,69 @@
+family,label,study,dataset,n,val_mean,val_sd,test_mean,test_sd
+p2_probe,Frozen probe,rank,loveda,3,48.7544,0.0226,50.6000,0.0688
+p2_lora_r1,LoRA r1,rank,loveda,3,51.5491,0.3864,52.6031,0.4406
+p2_lora_r2,LoRA r2,rank,loveda,3,52.5191,0.5473,52.4014,0.1080
+p2_lora_r4,LoRA r4,rank,loveda,3,52.6093,0.0301,52.5743,0.4076
+p2_lora_r8,LoRA r8,rank,loveda,3,52.8122,0.8894,52.7061,0.6243
+p2_lora_r16,LoRA r16,rank,loveda,3,53.2907,0.7764,52.7847,0.1549
+p2_lora_r32,LoRA r32,rank,loveda,3,53.9308,0.1475,52.7832,0.3785
+p2_fullft_lr1e5,Full FT (backbone lr 1e-5),full_ft,loveda,3,53.0040,0.6377,53.7656,0.1781
+p2_fullft_lr5e5,Full FT (backbone lr 5e-5),full_ft,loveda,1,53.0171,,53.7037,
+p2_b8_vits_probe,ViT-S probe,backbone,loveda,1,47.6114,,48.3899,
+p2_b8_vits_r8,ViT-S LoRA r8,backbone,loveda,1,50.4328,,50.6424,
+p2_b8_vits_r32,ViT-S LoRA r32,backbone,loveda,3,50.3513,1.4386,51.2714,0.1235
+p2_b8_vitb_probe,ViT-B probe,backbone,loveda,1,48.6473,,50.7449,
+p2_b8_vitb_r8,ViT-B LoRA r8,backbone,loveda,1,52.2036,,52.4788,
+p2_b8_vitb_r32,ViT-B LoRA r32,backbone,loveda,3,52.8899,0.2132,52.3957,0.2114
+p2_b8_vitl_probe,ViT-L probe,backbone,loveda,1,49.2329,,51.4122,
+p2_b8_vitl_r8,ViT-L LoRA r8,backbone,loveda,1,53.9599,,54.0857,
+p2_b8_vitl_r32,ViT-L LoRA r32,backbone,loveda,3,54.2840,0.4158,54.3279,0.0456
+p2n_data05_r1,"LoRA r1, 5% of Train",data,loveda,3,46.7585,2.8772,48.9197,1.7802
+p2n_data05_r32,"LoRA r32, 5% of Train",data,loveda,3,49.5302,2.0514,48.9676,2.8726
+p2n_data10_r1,"LoRA r1, 10% of Train",data,loveda,3,48.9290,2.4000,50.9767,1.0095
+p2n_data10_r32,"LoRA r32, 10% of Train",data,loveda,3,51.1747,0.9160,51.0666,1.4549
+p2n_data25_r1,"LoRA r1, 25% of Train",data,loveda,3,50.4976,0.6204,51.0886,0.7685
+p2n_data25_r32,"LoRA r32, 25% of Train",data,loveda,3,52.2037,0.4678,51.3919,0.2368
+p2n_data50_r1,"LoRA r1, 50% of Train",data,loveda,3,51.9761,0.2211,52.2262,0.5308
+p2n_data50_r32,"LoRA r32, 50% of Train",data,loveda,3,52.7959,0.4896,52.1258,0.2300
+p2_mlp_probe,"mlp head, probe",heads,loveda,3,49.6684,0.1428,51.9343,0.2706
+p2_mlp_lora_r8,"mlp head, LoRA r8",heads,loveda,3,52.8992,0.1533,52.6218,0.3694
+p2_mlpctx_probe,"mlpctx head, probe",heads,loveda,3,50.0831,0.2885,52.3817,0.2617
+p2_mlpctx_lora_r8,"mlpctx head, LoRA r8",heads,loveda,3,52.7247,0.3620,52.7734,0.3942
+p2_hlspread_r8,"LoRA r8, head on layers 3/6/9/12",head_layers,loveda,3,52.9650,0.5569,52.8033,0.1227
+p2_hl4_r8,"LoRA r8, head on layers 9-12",head_layers,loveda,1,53.1756,,52.7383,
+p2_lovasz05,"LoRA r8, CE + 0.5 Lovasz",loss,loveda,3,53.1536,1.0661,52.6795,0.5981
+p2_place_attn_all,"r8 on q/k/v/o, all layers",placement,loveda,3,53.5606,0.7231,53.1733,0.1650
+p2_place_attn_late,"r8 on q/k/v/o, layers 6-11",placement,loveda,1,53.7513,,53.0283,
+p2_place_everything,"r8 on q/k/v/o + MLP, all layers",placement,loveda,1,53.6313,,53.6158,
+p2_place_mlp_all,"r8 on MLP, all layers",placement,loveda,1,51.4321,,52.8111,
+p2_place_mlp_late,"r8 on MLP, layers 6-11",placement,loveda,1,52.9199,,53.8982,
+p2_place_mlp_lr5e5,"r8 on MLP, LoRA lr 5e-5",placement,loveda,1,51.5987,,53.0313,
+p2_place_o_only,r8 on attention output only,placement,loveda,1,53.0289,,52.5184,
+p2_place_qv_early,"r8 on q/v, layers 0-5",placement,loveda,1,50.2329,,51.4003,
+p2_place_qv_late,"r8 on q/v, layers 6-11",placement,loveda,1,53.2385,,52.4347,
+p2_place_qv_mlp,r8 on q/v + MLP,placement,loveda,1,53.1883,,53.0064,
+p2_sens_r1_a4,"LoRA r1, alpha 4",sensitivity,loveda,1,52.1740,,52.2400,
+p2_sens_r1_a16,"LoRA r1, alpha 16",sensitivity,loveda,1,51.1666,,51.9214,
+p2_sens_r1_lr1e3,"LoRA r1, LoRA lr 1e-3",sensitivity,loveda,1,52.7710,,50.8008,
+p2_sens_r1_lr5e5,"LoRA r1, LoRA lr 5e-5",sensitivity,loveda,1,52.4616,,52.7221,
+p2_sens_r32_a4,"LoRA r32, alpha 4",sensitivity,loveda,1,53.3528,,52.9960,
+p2_sens_r32_a16,"LoRA r32, alpha 16",sensitivity,loveda,1,53.6648,,52.3614,
+p2_sens_r32_lr1e3,"LoRA r32, LoRA lr 1e-3",sensitivity,loveda,1,53.6885,,53.3943,
+p2_sens_r32_lr5e5,"LoRA r32, LoRA lr 5e-5",sensitivity,loveda,1,52.4351,,52.9399,
+p2_u2r_probe,"Urban->Rural, probe",cross_domain,loveda,3,37.7548,0.0920,,
+p2_u2r_r1,"Urban->Rural, LoRA r1",cross_domain,loveda,3,40.2275,1.9320,,
+p2_u2r_r8,"Urban->Rural, LoRA r8",cross_domain,loveda,3,41.2828,0.6593,,
+p2_u2r_r32,"Urban->Rural, LoRA r32",cross_domain,loveda,3,41.1939,0.7940,,
+p2_isaid_probe,probe,isaid_rank,isaid,3,53.4835,0.0786,,
+p2_isaid_r1,LoRA r1,isaid_rank,isaid,3,60.8950,0.1546,,
+p2_isaid_r8,LoRA r8,isaid_rank,isaid,3,63.2606,0.1661,,
+p2_isaid_r32,LoRA r32,isaid_rank,isaid,3,64.3177,0.2149,,
+p2_isaid_fullft,fullft,isaid_rank,isaid,3,66.4958,0.3191,,
+p2_isaid_x2_probe,"x2, probe",isaid_scale,isaid,3,53.0397,0.1113,,
+p2_isaid_x2_r8,"x2, r8",isaid_scale,isaid,3,64.3094,0.1226,,
+p2_isaid_c266_probe,"c266, probe",isaid_scale,isaid,3,49.3986,0.0450,,
+p2_isaid_c266_r8,"c266, r8",isaid_scale,isaid,3,60.4668,0.1782,,
+p2_isaid_mlp_probe,"mlp head, probe",isaid_heads,isaid,3,57.5471,0.0775,,
+p2_isaid_mlp_r8,"mlp head, r8",isaid_heads,isaid,3,64.6677,0.1025,,
+p2_isaid_mlpctx_probe,"mlpctx head, probe",isaid_heads,isaid,3,58.8586,0.1787,,
+p2_isaid_mlpctx_r8,"mlpctx head, r8",isaid_heads,isaid,3,63.9764,0.2910,,

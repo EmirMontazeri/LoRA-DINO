@@ -1,0 +1,7 @@
+{
+  "run": "p2_b8_vitl_r8_s0",
+  "commit": "8260c42",
+  "ckpt": "last",
+  "val_final_miou": 53.95992994308472,
+  "files": 1796
+}

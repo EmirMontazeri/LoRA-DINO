@@ -1,0 +1,146 @@
+{
+  "stage": "tables",
+  "generated_at": {
+    "commit": "538f0bf",
+    "dirty": false
+  },
+  "inputs": {
+    "stats": {
+      "path": "docs\\freeze\\stats.json",
+      "sha256": "8b4616f7572e84feff68de1072ac8b8af9b1043c5646d6dcf769977f14bf81e5",
+      "generated_at": {
+        "commit": "538f0bf",
+        "dirty": false
+      }
+    },
+    "bench_trained": {
+      "path": "runs\\p2_bench_trained.json",
+      "sha256": "152d95506a6f88c3af81e1713a34d12ca260a1cfd2a165b7162de14a712997b7"
+    },
+    "dedup_loveda": {
+      "path": "runs\\p2_dedup_loveda.json",
+      "sha256": "3e6ce2ead4e9045f89b5aa5a8d09db7302713d83ed6d80e3f74b1eb8de8707c0"
+    },
+    "dedup_isaid": {
+      "path": "runs\\p2_dedup_isaid.json",
+      "sha256": "8d42debd23d7fb5053555a031ad7d1cf8a90124a48702813a138eee77048cf66"
+    },
+    "rescore_r8_s0": {
+      "path": "runs\\p2_lora_r8_s0\\rescore_last.json",
+      "sha256": "0b7e877b91e7013f6c1c10b40a95fbff4c4cc82a94cefada8a82741fba8fcd6c"
+    },
+    "sep_legacy_frozen": {
+      "path": "runs\\separability_frozen.json",
+      "sha256": "7f3c3316d1b0cd48daecc48693c1836574c41cb2e08371b94db8f5f358c83175"
+    },
+    "sep_legacy_lora_r8_s0": {
+      "path": "runs\\separability_lora_r8_s0.json",
+      "sha256": "88251c6e4fb40a2adf6646b4b7e526153dc9029f1412154ae5f2487cb046c09e"
+    },
+    "sep_frozen_train": {
+      "path": "runs\\p2_separability_frozen_Train.json",
+      "sha256": "63dfe51f12b9b5dba41ea468dc3ab68df87262fa4179f8eb35747d883feed148"
+    },
+    "sep_frozen_val": {
+      "path": "runs\\p2_separability_frozen_Val.json",
+      "sha256": "b542f0ef786fe1a1905a2ed3ecb98eb19c992b82507f3dfd36f6206fdcec8527"
+    },
+    "sep_lora_r8_s0": {
+      "path": "runs\\p2_lora_r8_s0\\separability_Val_last.json",
+      "sha256": "fc9065b0c9d45c78d6372d7d33ba445962b9a5968726acb3ea2c977f4f67e457"
+    },
+    "sep_lora_r8_s1": {
+      "path": "runs\\p2_lora_r8_s1\\separability_Val_last.json",
+      "sha256": "a25e5a6f7f8e79e9e6a2cd9f8668f0465d3c41542efa3a38d4dbde81c58d6c9c"
+    },
+    "sep_lora_r8_s2": {
+      "path": "runs\\p2_lora_r8_s2\\separability_Val_last.json",
+      "sha256": "e06213ebea41516a5330191a7cbbf02b798512fd2befa1f6e0f24f92e93bfe44"
+    }
+  },
+  "ledger_vs_paper": [
+    {
+      "id": "adapt_r1",
+      "verdict": "holds",
+      "expected": "holds"
+    },
+    {
+      "id": "adapt_r8",
+      "verdict": "holds",
+      "expected": "holds"
+    },
+    {
+      "id": "rank_slope",
+      "verdict": "validation-only",
+      "expected": "validation-only"
+    },
+    {
+      "id": "r32_vs_r1",
+      "verdict": "validation-only",
+      "expected": "validation-only"
+    },
+    {
+      "id": "fullft_vs_r32",
+      "verdict": "validation-only",
+      "expected": "validation-only"
+    },
+    {
+      "id": "vitl_vs_vitb",
+      "verdict": "holds",
+      "expected": "holds"
+    },
+    {
+      "id": "interaction",
+      "verdict": "validation-only",
+      "expected": "validation-only"
+    },
+    {
+      "id": "labels",
+      "verdict": "holds",
+      "expected": "holds"
+    },
+    {
+      "id": "labels_rank",
+      "verdict": "validation-only",
+      "expected": "validation-only"
+    },
+    {
+      "id": "mlpctx_probe",
+      "verdict": "holds",
+      "expected": "holds"
+    },
+    {
+      "id": "mlpctx_r8",
+      "verdict": "holds",
+      "expected": "holds"
+    },
+    {
+      "id": "head_layers",
+      "verdict": "holds",
+      "expected": "holds"
+    },
+    {
+      "id": "lovasz",
+      "verdict": "holds",
+      "expected": "holds"
+    },
+    {
+      "id": "u2r_rank",
+      "verdict": "untestable",
+      "expected": "untestable"
+    }
+  ],
+  "files": [
+    "table1_loveda_ledger.csv",
+    "table1_loveda_ledger.tex",
+    "table2_isaid.csv",
+    "table2_isaid.tex",
+    "table3_heads.csv",
+    "table3_heads.tex",
+    "table4_pitfalls.csv",
+    "table4_pitfalls.tex",
+    "table5_efficiency.csv",
+    "table5_efficiency.tex",
+    "tables.md"
+  ]
+}

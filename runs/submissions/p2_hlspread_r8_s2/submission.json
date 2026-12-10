@@ -1,0 +1,7 @@
+{
+  "run": "p2_hlspread_r8_s2",
+  "commit": "8260c42",
+  "ckpt": "last",
+  "val_final_miou": 52.87079215049744,
+  "files": 1796
+}

@@ -43,3 +43,9 @@ docs/**/*.tex
 /runs/submissions/p2*/*
 !/runs/submissions/p2*/submission.json
 !/runs/submissions/p2*/scoring_result.zip
+!/runs/qualitative/
+/runs/qualitative/*
+!/runs/qualitative/*/
+/runs/qualitative/*/*
+!/runs/qualitative/*/selection.json
+!/runs/qualitative/*/panels.json

@@ -1,0 +1,119 @@
+{
+  "tag": "frozen backbone",
+  "split": "Val",
+  "ckpt": "last",
+  "n_per_class": 12000,
+  "purity": 0.9,
+  "per_tile": 8,
+  "max_tiles": 0,
+  "images_per_class": [
+    1622,
+    1048,
+    1138,
+    1383,
+    710,
+    1167,
+    1263
+  ],
+  "balanced_acc": 0.747325158596299,
+  "confusion": [
+    [
+      1572,
+      241,
+      261,
+      274,
+      352,
+      460,
+      383
+    ],
+    [
+      216,
+      3122,
+      42,
+      18,
+      31,
+      28,
+      35
+    ],
+    [
+      249,
+      52,
+      3141,
+      6,
+      112,
+      47,
+      22
+    ],
+    [
+      174,
+      15,
+      16,
+      2849,
+      114,
+      115,
+      160
+    ],
+    [
+      307,
+      43,
+      69,
+      122,
+      2758,
+      110,
+      266
+    ],
+    [
+      414,
+      18,
+      62,
+      81,
+      141,
+      2823,
+      131
+    ],
+    [
+      428,
+      43,
+      43,
+      149,
+      247,
+      230,
+      2432
+    ]
+  ],
+  "pairwise": {
+    "background|building": 91.66401151100906,
+    "background|road": 89.83712056428804,
+    "background|water": 88.5279675476157,
+    "background|barren": 85.10861889209536,
+    "background|forest": 83.49840919001355,
+    "background|agriculture": 80.88156417129623,
+    "building|road": 96.22050732343534,
+    "building|water": 97.66635176906577,
+    "building|barren": 95.44692241157632,
+    "building|forest": 97.06118461504849,
+    "building|agriculture": 95.87245651234176,
+    "road|water": 97.4756989933369,
+    "road|barren": 94.78200737445708,
+    "road|forest": 95.6141602275944,
+    "road|agriculture": 95.96138963315607,
+    "water|barren": 92.67624540376708,
+    "water|forest": 92.87616702055507,
+    "water|agriculture": 91.00011090877217,
+    "barren|forest": 92.47107453335556,
+    "barren|agriculture": 87.56206625987461,
+    "forest|agriculture": 90.27266264100741
+  },
+  "n_train_images": 1168,
+  "n_test_images": 501,
+  "n_train_tokens": 58976,
+  "test_tokens_per_class": [
+    3543,
+    3492,
+    3629,
+    3443,
+    3675,
+    3670,
+    3572
+  ]
+}

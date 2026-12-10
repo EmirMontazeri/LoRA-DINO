@@ -1,0 +1,14 @@
+group,method,cite,backbone,train_split,tta,notes,test_miou,sd,n,source
+"published, Train",HRNet-W32,wang2021loveda,HRNet-W32,Train,none,official baseline,49.79,,,https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/file/4e732ced3463d06de0ca9a15b6153677-Paper-round2.pdf
+"published, Train",UNetFormer,WANG2022Unetformer,ResNet18,Train,MS + flip,,52.4,,,https://doi.org/10.1016/j.isprsjprs.2022.06.008
+"published, Train",DecoupleNet-D2,lu2024decouplenet,DecoupleNet-D2,Train,n.s.,split by ref.,53.1,,,https://doi.org/10.1109/TGRS.2024.3465496
+"published, Train",SFA-Net,hwang2024SFAnet,EfficientNet-B3,Train,n.s.,,54.9,,,https://doi.org/10.3390/rs16173278
+"published, Train",D2LS,zou2025dynamic,ConvNeXt-B,Train,n.s.,split by ref.; one run,55.27,,,https://arxiv.org/abs/2503.06683
+"published, Train",U-Net,Dimitrovski2024Unet,MaxViT-S,Train,none,val selection,56.16,,,https://doi.org/10.3390/rs16122077
+"published, Train",U-Net ensemble,Dimitrovski2024Unet,3 backbones,Train,none,ensemble; val selection,57.36,,,https://doi.org/10.3390/rs16122077
+"published, Train + Val",AerialFormer-B,hanyu2024Aerialformer,Swin-B,Train + Val,n.s.,,54.1,,,https://doi.org/10.3390/rs16162930
+"published, Train + Val",MTP,wang2024mtp,ViT-L+RVSA / InternImage-XL,Train + Val,n.s.,,54.17,,,https://doi.org/10.1109/JSTARS.2024.3408154
+"published, Train + Val",SelectiveMAE,Wang2025masked,ViT-L,Train + Val,n.s.,their Table 1 variant,54.31,,,https://openaccess.thecvf.com/content/ICCV2025/html/Wang_Harnessing_Massive_Satellite_Imagery_with_Efficient_Masked_Image_Modeling_ICCV_2025_paper.html
+"ours, Train",LoRA r32,,DINOv2 ViT-B/14,Train,none,final epoch; n = 3,52.783228953679405,0.378527445107631,3,docs/freeze/stats.json families.p2_lora_r32.test
+"ours, Train",Full FT,,DINOv2 ViT-B/14,Train,none,final epoch; n = 3,53.7655770778656,0.1781013324519395,3,docs/freeze/stats.json families.p2_fullft_lr1e5.test
+"ours, Train",LoRA r32 (batch 8),,DINOv2 ViT-L/14,Train,none,final epoch; n = 3,54.327948888142906,0.04561309235420706,3,docs/freeze/stats.json families.p2_b8_vitl_r32.test

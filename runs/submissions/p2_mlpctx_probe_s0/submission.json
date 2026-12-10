@@ -1,0 +1,7 @@
+{
+  "run": "p2_mlpctx_probe_s0",
+  "commit": "1a5c1ae",
+  "ckpt": "last",
+  "val_final_miou": 49.78501796722412,
+  "files": 1796
+}

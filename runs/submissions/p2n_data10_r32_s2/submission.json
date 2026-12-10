@@ -1,0 +1,7 @@
+{
+  "run": "p2n_data10_r32_s2",
+  "commit": "1a25526",
+  "ckpt": "last",
+  "val_final_miou": 52.13537812232971,
+  "files": 1796
+}

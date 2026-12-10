@@ -1,0 +1,161 @@
+{
+  "info": {
+    "gpu": "NVIDIA GeForce RTX 3090 Ti, 292.50 W, 2130 MHz, 610.88",
+    "torch": "2.13.0+cu126",
+    "batch_override": 8,
+    "warmup": 10,
+    "iters": 30
+  },
+  "rows": [
+    {
+      "run": "p2_probe_s0",
+      "commit": "09df13c",
+      "backbone": "facebook/dinov2-with-registers-base",
+      "lora_rank": 0,
+      "full_ft": false,
+      "batch_trained": 32,
+      "batch_bench": 8,
+      "crop": 518,
+      "params_total": 86588935,
+      "params_trainable": 5383,
+      "checkpoint_mb": 0.023309,
+      "peak_gb_train_steps": 1.082543104,
+      "peak_gb_bench": 1.185580544,
+      "peak_gb_stored": 3.65370624,
+      "reproduces_stored_peak": null,
+      "train_ms_step": 61.17683219909668,
+      "train_ms_step_iqr": [
+        60.627206802368164,
+        61.89585494995117
+      ],
+      "train_img_per_s": 130.76845780383715,
+      "tiles_per_1024_image": 4,
+      "infer_ms_per_1024_image": 28.717920303344727,
+      "infer_ms_iqr": [
+        28.425663948059082,
+        29.39846420288086
+      ],
+      "infer_img_per_s": 34.82146302507608
+    },
+    {
+      "run": "p2_lora_r1_s0",
+      "commit": "09df13c",
+      "backbone": "facebook/dinov2-with-registers-base",
+      "lora_rank": 1,
+      "full_ft": false,
+      "batch_trained": 32,
+      "batch_bench": 8,
+      "crop": 518,
+      "params_total": 86625799,
+      "params_trainable": 42247,
+      "checkpoint_mb": 0.182885,
+      "peak_gb_train_steps": 3.645533184,
+      "peak_gb_bench": 3.645533184,
+      "peak_gb_stored": 12.905657856,
+      "reproduces_stored_peak": null,
+      "train_ms_step": 170.28700256347656,
+      "train_ms_step_iqr": [
+        169.41345977783203,
+        171.0515251159668
+      ],
+      "train_img_per_s": 46.97951035351569,
+      "tiles_per_1024_image": 4,
+      "infer_ms_per_1024_image": 31.36665630340576,
+      "infer_ms_iqr": [
+        31.20685577392578,
+        32.2648401260376
+      ],
+      "infer_img_per_s": 31.88098821650368
+    },
+    {
+      "run": "p2_lora_r8_s0",
+      "commit": "17f49cc",
+      "backbone": "facebook/dinov2-with-registers-base",
+      "lora_rank": 8,
+      "full_ft": false,
+      "batch_trained": 32,
+      "batch_bench": 8,
+      "crop": 518,
+      "params_total": 86883847,
+      "params_trainable": 300295,
+      "checkpoint_mb": 1.215077,
+      "peak_gb_train_steps": 3.653855232,
+      "peak_gb_bench": 3.653855232,
+      "peak_gb_stored": 12.92246272,
+      "reproduces_stored_peak": null,
+      "train_ms_step": 171.37699127197266,
+      "train_ms_step_iqr": [
+        170.2617645263672,
+        172.4183235168457
+      ],
+      "train_img_per_s": 46.68071215758551,
+      "tiles_per_1024_image": 4,
+      "infer_ms_per_1024_image": 31.320063591003418,
+      "infer_ms_iqr": [
+        31.194112300872803,
+        32.23775100708008
+      ],
+      "infer_img_per_s": 31.928415378034117
+    },
+    {
+      "run": "p2_lora_r32_s0",
+      "commit": "09df13c",
+      "backbone": "facebook/dinov2-with-registers-base",
+      "lora_rank": 32,
+      "full_ft": false,
+      "batch_trained": 32,
+      "batch_bench": 8,
+      "crop": 518,
+      "params_total": 87768583,
+      "params_trainable": 1185031,
+      "checkpoint_mb": 4.754021,
+      "peak_gb_train_steps": 3.682363392,
+      "peak_gb_bench": 3.682363392,
+      "peak_gb_stored": 12.987863552,
+      "reproduces_stored_peak": null,
+      "train_ms_step": 171.2439193725586,
+      "train_ms_step_iqr": [
+        169.61069869995117,
+        172.65703582763672
+      ],
+      "train_img_per_s": 46.716987261867004,
+      "tiles_per_1024_image": 4,
+      "infer_ms_per_1024_image": 31.829360008239746,
+      "infer_ms_iqr": [
+        31.50279998779297,
+        32.27238464355469
+      ],
+      "infer_img_per_s": 31.41753399192216
+    },
+    {
+      "run": "p2_fullft_lr1e5",
+      "commit": "8260c42",
+      "backbone": "facebook/dinov2-with-registers-base",
+      "lora_rank": 0,
+      "full_ft": true,
+      "batch_trained": 32,
+      "batch_bench": 8,
+      "crop": 518,
+      "params_total": 86588935,
+      "params_trainable": 86588935,
+      "checkpoint_mb": 346.413827,
+      "peak_gb_train_steps": 6.361327104,
+      "peak_gb_bench": 6.361327104,
+      "peak_gb_stored": 20.615696384,
+      "reproduces_stored_peak": null,
+      "train_ms_step": 205.13536071777344,
+      "train_ms_step_iqr": [
+        203.65594100952148,
+        206.80134963989258
+      ],
+      "train_img_per_s": 38.99863959098915,
+      "tiles_per_1024_image": 4,
+      "infer_ms_per_1024_image": 29.171711921691895,
+      "infer_ms_iqr": [
+        28.42948865890503,
+        29.37395191192627
+      ],
+      "infer_img_per_s": 34.27978456267445
+    }
+  ]
+}

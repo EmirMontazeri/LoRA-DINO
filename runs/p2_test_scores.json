@@ -1,0 +1,1949 @@
+{
+  "source": {
+    "pages": [
+      {
+        "page": "LoveDA Semantic Segmentation \u2013 Codabench_Results2.mhtml",
+        "sha256": "2e9e76755df62a7331d1d1954ca6fb6495409dd3038e2f0ccbf6caa1481b2159",
+        "submissions": 27,
+        "rows": 54
+      },
+      {
+        "page": "LoveDA Semantic Segmentation \u2013 Codabench_Results3.mhtml",
+        "sha256": "79f140c2a30d718ecfc9d8a6d137ea0e007e0db966ef1b2018f688e8570ca392",
+        "submissions": 42,
+        "rows": 84
+      },
+      {
+        "page": "LoveDA Semantic Segmentation \u2013 Codabench_Results4.mhtml",
+        "sha256": "48035a84f07f47b7a35f35152ac02f122c80e6e3d262956b65990eb80511eb1d",
+        "submissions": 66,
+        "rows": 116
+      },
+      {
+        "page": "LoveDA Semantic Segmentation \u2013 Codabench_Results5.mhtml",
+        "sha256": "b9816b3885e2b578c3ff450ceabd7385bb2be5afbe37f6149927fc55caf2a202",
+        "submissions": 103,
+        "rows": 153
+      },
+      {
+        "page": "LoveDA Semantic Segmentation\u2013Codabench-SubmissiomResults.mhtml",
+        "sha256": "6237ca504f48723eb3216b266b51a72b5c21333cf7499efb4f4083fb93cf83b9",
+        "submissions": 15,
+        "rows": 30
+      }
+    ],
+    "complete_page": "LoveDA Semantic Segmentation \u2013 Codabench_Results5.mhtml",
+    "provenance_batches": {
+      "0c858c6": [
+        [
+          1048884,
+          1048946
+        ]
+      ],
+      "6741abb": [
+        [
+          1054479,
+          1054492
+        ],
+        [
+          1049317,
+          1049317
+        ],
+        [
+          1049319,
+          1049319
+        ]
+      ],
+      "b4a81be": [
+        [
+          1055048,
+          1055067
+        ]
+      ],
+      "191bb9c": [
+        [
+          1056097,
+          1056129
+        ]
+      ],
+      "f23341c": [
+        [
+          1056515,
+          1056567
+        ]
+      ]
+    }
+  },
+  "checks": [
+    "pages agree on every repeated submission",
+    "submissions = run folders, all Finished",
+    "submission.json matches each run",
+    "scoring_result.zip matches the page, class IoUs average to mIoU, all files distinct, exitCode 0",
+    "every ID in exactly one PROVENANCE batch"
+  ],
+  "classes": [
+    "background",
+    "building",
+    "road",
+    "water",
+    "barren",
+    "forest",
+    "agriculture"
+  ],
+  "runs": {
+    "p2_b8_vitb_probe_s0": {
+      "submission_id": 1055054,
+      "date": "2026-11-16 17:21",
+      "test_miou": 50.74492692947388,
+      "test_miou_page": 50.7449,
+      "per_class": {
+        "background": 44.31482255458832,
+        "building": 56.278806924819946,
+        "road": 54.53387498855591,
+        "water": 78.42652201652527,
+        "barren": 13.432630896568298,
+        "forest": 46.94758057594299,
+        "agriculture": 61.28024458885193
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 48.647311329841614,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vitb_r32_s0": {
+      "submission_id": 1055057,
+      "date": "2026-11-16 17:22",
+      "test_miou": 52.58297324180603,
+      "test_miou_page": 52.583,
+      "per_class": {
+        "background": 45.40397524833679,
+        "building": 59.05183553695679,
+        "road": 57.34281539916992,
+        "water": 81.1765968799591,
+        "barren": 16.37995094060898,
+        "forest": 47.5242555141449,
+        "agriculture": 61.20139956474304
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.06403636932373,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vitb_r32_s1": {
+      "submission_id": 1055059,
+      "date": "2026-11-16 17:22",
+      "test_miou": 52.43746638298035,
+      "test_miou_page": 52.4375,
+      "per_class": {
+        "background": 45.69025635719299,
+        "building": 59.37793850898743,
+        "road": 57.42996335029602,
+        "water": 81.35719895362854,
+        "barren": 16.486933827400208,
+        "forest": 47.408267855644226,
+        "agriculture": 59.31170582771301
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.652156352996826,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vitb_r32_s2": {
+      "submission_id": 1055061,
+      "date": "2026-11-16 17:22",
+      "test_miou": 52.166515588760376,
+      "test_miou_page": 52.166500000000006,
+      "per_class": {
+        "background": 44.86302435398102,
+        "building": 59.43676829338074,
+        "road": 56.85528516769409,
+        "water": 81.0707688331604,
+        "barren": 16.080617904663086,
+        "forest": 47.68700897693634,
+        "agriculture": 59.172141551971436
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.95364260673523,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vitb_r8_s0": {
+      "submission_id": 1055055,
+      "date": "2026-11-16 17:21",
+      "test_miou": 52.47882604598999,
+      "test_miou_page": 52.47880000000001,
+      "per_class": {
+        "background": 45.464542508125305,
+        "building": 59.014809131622314,
+        "road": 56.5143883228302,
+        "water": 80.83995580673218,
+        "barren": 15.744838118553162,
+        "forest": 48.075369000434875,
+        "agriculture": 61.697882413864136
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.20358967781067,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vitl_probe_s0": {
+      "submission_id": 1055062,
+      "date": "2026-11-16 17:22",
+      "test_miou": 51.412153244018555,
+      "test_miou_page": 51.4122,
+      "per_class": {
+        "background": 45.15813589096069,
+        "building": 57.99495577812195,
+        "road": 54.829978942871094,
+        "water": 79.51688766479492,
+        "barren": 14.020383358001709,
+        "forest": 44.82634365558624,
+        "agriculture": 63.53839039802551
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 49.2328941822052,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vitl_r32_s0": {
+      "submission_id": 1055064,
+      "date": "2026-11-16 17:23",
+      "test_miou": 54.33490872383118,
+      "test_miou_page": 54.3349,
+      "per_class": {
+        "background": 46.98094725608826,
+        "building": 62.0324969291687,
+        "road": 57.97141790390015,
+        "water": 81.66455030441284,
+        "barren": 19.405829906463623,
+        "forest": 48.89253079891205,
+        "agriculture": 63.39659094810486
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 54.45108413696289,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vitl_r32_s1": {
+      "submission_id": 1055065,
+      "date": "2026-11-16 17:23",
+      "test_miou": 54.36968207359314,
+      "test_miou_page": 54.3697,
+      "per_class": {
+        "background": 46.779197454452515,
+        "building": 61.640697717666626,
+        "road": 56.8705677986145,
+        "water": 81.67102932929993,
+        "barren": 21.303023397922516,
+        "forest": 48.99267852306366,
+        "agriculture": 63.33054304122925
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.81067991256714,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vitl_r32_s2": {
+      "submission_id": 1055067,
+      "date": "2026-11-16 17:23",
+      "test_miou": 54.279255867004395,
+      "test_miou_page": 54.2793,
+      "per_class": {
+        "background": 47.11461365222931,
+        "building": 61.73643469810486,
+        "road": 57.633256912231445,
+        "water": 81.83204531669617,
+        "barren": 19.64755207300186,
+        "forest": 48.544877767562866,
+        "agriculture": 63.44599723815918
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 54.5903205871582,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vitl_r8_s0": {
+      "submission_id": 1055063,
+      "date": "2026-11-16 17:22",
+      "test_miou": 54.08568978309631,
+      "test_miou_page": 54.0857,
+      "per_class": {
+        "background": 46.58885598182678,
+        "building": 61.17787957191467,
+        "road": 57.71821141242981,
+        "water": 81.55044913291931,
+        "barren": 19.446758925914764,
+        "forest": 48.67781400680542,
+        "agriculture": 63.43985199928284
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.95992994308472,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vits_probe_s0": {
+      "submission_id": 1055048,
+      "date": "2026-11-16 17:19",
+      "test_miou": 48.38992655277252,
+      "test_miou_page": 48.389900000000004,
+      "per_class": {
+        "background": 42.223718762397766,
+        "building": 53.433674573898315,
+        "road": 48.35487604141235,
+        "water": 76.26815438270569,
+        "barren": 15.225917100906372,
+        "forest": 45.0824499130249,
+        "agriculture": 58.140671253204346
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 47.61136472225189,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vits_r32_s0": {
+      "submission_id": 1055050,
+      "date": "2026-11-16 17:20",
+      "test_miou": 51.31784677505493,
+      "test_miou_page": 51.317800000000005,
+      "per_class": {
+        "background": 44.274839758872986,
+        "building": 57.957303524017334,
+        "road": 56.12537860870361,
+        "water": 79.85243201255798,
+        "barren": 15.706641972064972,
+        "forest": 46.643826365470886,
+        "agriculture": 58.6645245552063
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 50.36596059799194,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vits_r32_s1": {
+      "submission_id": 1055051,
+      "date": "2026-11-16 17:20",
+      "test_miou": 51.36483311653137,
+      "test_miou_page": 51.3648,
+      "per_class": {
+        "background": 44.350022077560425,
+        "building": 58.32950472831726,
+        "road": 56.41699433326721,
+        "water": 79.52392101287842,
+        "barren": 15.193597972393036,
+        "forest": 46.77880108356476,
+        "agriculture": 58.96098017692566
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 48.905450105667114,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vits_r32_s2": {
+      "submission_id": 1055053,
+      "date": "2026-11-16 17:21",
+      "test_miou": 51.13139748573303,
+      "test_miou_page": 51.131400000000006,
+      "per_class": {
+        "background": 43.811506032943726,
+        "building": 57.62887001037598,
+        "road": 57.621967792510986,
+        "water": 79.99582290649414,
+        "barren": 14.558027684688568,
+        "forest": 47.08755314350128,
+        "agriculture": 57.216036319732666
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 51.78258419036865,
+      "batch_commit": "b4a81be"
+    },
+    "p2_b8_vits_r8_s0": {
+      "submission_id": 1055049,
+      "date": "2026-11-16 17:19",
+      "test_miou": 50.64244866371155,
+      "test_miou_page": 50.642399999999995,
+      "per_class": {
+        "background": 43.62470209598541,
+        "building": 57.67835974693298,
+        "road": 55.00236749649048,
+        "water": 78.82552146911621,
+        "barren": 16.4164736866951,
+        "forest": 46.37762904167175,
+        "agriculture": 56.57208561897278
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 50.43279528617859,
+      "batch_commit": "b4a81be"
+    },
+    "p2_fullft_lr1e5": {
+      "submission_id": 1048905,
+      "date": "2026-11-12 10:27",
+      "test_miou": 53.56001257896423,
+      "test_miou_page": 53.559999999999995,
+      "per_class": {
+        "background": 46.76320552825928,
+        "building": 60.95539927482605,
+        "road": 58.78567099571228,
+        "water": 82.01503157615662,
+        "barren": 16.354897618293762,
+        "forest": 47.570034861564636,
+        "agriculture": 62.475842237472534
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.34362983703613,
+      "batch_commit": "0c858c6"
+    },
+    "p2_fullft_lr1e5_s1": {
+      "submission_id": 1048906,
+      "date": "2026-11-12 10:27",
+      "test_miou": 53.86311411857605,
+      "test_miou_page": 53.863099999999996,
+      "per_class": {
+        "background": 46.770939230918884,
+        "building": 60.881274938583374,
+        "road": 58.633798360824585,
+        "water": 81.98050260543823,
+        "barren": 18.112042546272278,
+        "forest": 48.04552495479584,
+        "agriculture": 62.61774301528931
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.40008735656738,
+      "batch_commit": "0c858c6"
+    },
+    "p2_fullft_lr1e5_s2": {
+      "submission_id": 1048908,
+      "date": "2026-11-12 10:27",
+      "test_miou": 53.87360453605652,
+      "test_miou_page": 53.873599999999996,
+      "per_class": {
+        "background": 46.92862629890442,
+        "building": 60.85560917854309,
+        "road": 57.98712372779846,
+        "water": 81.60234093666077,
+        "barren": 18.56212615966797,
+        "forest": 48.09088706970215,
+        "agriculture": 63.08854818344116
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.268362045288086,
+      "batch_commit": "0c858c6"
+    },
+    "p2_fullft_lr5e5": {
+      "submission_id": 1056567,
+      "date": "2026-11-17 15:33",
+      "test_miou": 53.70373725891113,
+      "test_miou_page": 53.7037,
+      "per_class": {
+        "background": 46.89338207244873,
+        "building": 62.19779849052429,
+        "road": 58.63364338874817,
+        "water": 81.51354789733887,
+        "barren": 16.15249365568161,
+        "forest": 48.02725613117218,
+        "agriculture": 62.50803470611572
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.017085790634155,
+      "batch_commit": "f23341c"
+    },
+    "p2_hl4_r8_s0": {
+      "submission_id": 1056543,
+      "date": "2026-11-17 15:28",
+      "test_miou": 52.73825526237488,
+      "test_miou_page": 52.7383,
+      "per_class": {
+        "background": 45.424288511276245,
+        "building": 59.71398949623108,
+        "road": 57.259565591812134,
+        "water": 80.9901773929596,
+        "barren": 18.0121511220932,
+        "forest": 47.17364311218262,
+        "agriculture": 60.59401035308838
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.1755805015564,
+      "batch_commit": "f23341c"
+    },
+    "p2_hlspread_r8_s0": {
+      "submission_id": 1056545,
+      "date": "2026-11-17 15:28",
+      "test_miou": 52.93141007423401,
+      "test_miou_page": 52.9314,
+      "per_class": {
+        "background": 45.14442682266235,
+        "building": 59.87710356712341,
+        "road": 59.28435921669006,
+        "water": 81.49942755699158,
+        "barren": 16.677094995975494,
+        "forest": 46.985405683517456,
+        "agriculture": 61.0520601272583
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.56301665306091,
+      "batch_commit": "f23341c"
+    },
+    "p2_hlspread_r8_s1": {
+      "submission_id": 1056546,
+      "date": "2026-11-17 15:28",
+      "test_miou": 52.79163122177124,
+      "test_miou_page": 52.7916,
+      "per_class": {
+        "background": 44.68463063240051,
+        "building": 59.78846549987793,
+        "road": 59.62773561477661,
+        "water": 81.24553561210632,
+        "barren": 18.953996896743774,
+        "forest": 46.9401478767395,
+        "agriculture": 58.300936222076416
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.461302280426025,
+      "batch_commit": "f23341c"
+    },
+    "p2_hlspread_r8_s2": {
+      "submission_id": 1056547,
+      "date": "2026-11-17 15:29",
+      "test_miou": 52.686911821365356,
+      "test_miou_page": 52.6869,
+      "per_class": {
+        "background": 44.88175809383392,
+        "building": 59.73985195159912,
+        "road": 59.47607755661011,
+        "water": 81.01984858512878,
+        "barren": 16.2386953830719,
+        "forest": 47.02154099941254,
+        "agriculture": 60.430604219436646
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.87079215049744,
+      "batch_commit": "f23341c"
+    },
+    "p2_lora_r16_s0": {
+      "submission_id": 1054487,
+      "date": "2026-11-16 12:17",
+      "test_miou": 52.88463234901428,
+      "test_miou_page": 52.884600000000006,
+      "per_class": {
+        "background": 45.59364914894104,
+        "building": 60.10602116584778,
+        "road": 56.938087940216064,
+        "water": 81.11346960067749,
+        "barren": 18.04334670305252,
+        "forest": 47.69745171070099,
+        "agriculture": 60.70038676261902
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 54.16263937950134,
+      "batch_commit": "6741abb"
+    },
+    "p2_lora_r16_s1": {
+      "submission_id": 1054491,
+      "date": "2026-11-16 12:17",
+      "test_miou": 52.863240242004395,
+      "test_miou_page": 52.8632,
+      "per_class": {
+        "background": 45.54638862609863,
+        "building": 59.84845757484436,
+        "road": 57.64573812484741,
+        "water": 80.85178136825562,
+        "barren": 18.244145810604095,
+        "forest": 47.564929723739624,
+        "agriculture": 60.34124493598938
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.67400145530701,
+      "batch_commit": "6741abb"
+    },
+    "p2_lora_r16_s2": {
+      "submission_id": 1054492,
+      "date": "2026-11-16 12:17",
+      "test_miou": 52.606213092803955,
+      "test_miou_page": 52.6062,
+      "per_class": {
+        "background": 45.59742212295532,
+        "building": 60.148751735687256,
+        "road": 57.928019762039185,
+        "water": 80.80278038978577,
+        "barren": 16.02049618959427,
+        "forest": 47.390592098236084,
+        "agriculture": 60.355472564697266
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.035515546798706,
+      "batch_commit": "6741abb"
+    },
+    "p2_lora_r1_s0": {
+      "submission_id": 1049317,
+      "date": "2026-11-12 17:36",
+      "test_miou": 52.125757932662964,
+      "test_miou_page": 52.1258,
+      "per_class": {
+        "background": 44.722652435302734,
+        "building": 59.20947790145874,
+        "road": 57.0465087890625,
+        "water": 80.71274757385254,
+        "barren": 16.068102419376373,
+        "forest": 47.08147644996643,
+        "agriculture": 60.03934144973755
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 51.40104293823242,
+      "batch_commit": "6741abb"
+    },
+    "p2_lora_r1_s1": {
+      "submission_id": 1049319,
+      "date": "2026-11-12 17:36",
+      "test_miou": 52.994364500045776,
+      "test_miou_page": 52.9944,
+      "per_class": {
+        "background": 45.81545293331146,
+        "building": 59.261876344680786,
+        "road": 56.721651554107666,
+        "water": 80.92456459999084,
+        "barren": 17.8394615650177,
+        "forest": 47.97821342945099,
+        "agriculture": 62.41934299468994
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 51.25858783721924,
+      "batch_commit": "6741abb"
+    },
+    "p2_lora_r1_s2": {
+      "submission_id": 1054479,
+      "date": "2026-11-16 12:14",
+      "test_miou": 52.689129114151,
+      "test_miou_page": 52.689099999999996,
+      "per_class": {
+        "background": 45.23363709449768,
+        "building": 59.12570357322693,
+        "road": 56.64933919906616,
+        "water": 80.81884980201721,
+        "barren": 17.544405162334442,
+        "forest": 48.08781147003174,
+        "agriculture": 61.36413812637329
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 51.98761820793152,
+      "batch_commit": "6741abb"
+    },
+    "p2_lora_r2_s0": {
+      "submission_id": 1054480,
+      "date": "2026-11-16 12:15",
+      "test_miou": 52.28697061538696,
+      "test_miou_page": 52.28699999999999,
+      "per_class": {
+        "background": 45.03301680088043,
+        "building": 59.27537679672241,
+        "road": 57.29803442955017,
+        "water": 80.94292879104614,
+        "barren": 15.796828269958496,
+        "forest": 48.020678758621216,
+        "agriculture": 59.6419095993042
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 51.892584562301636,
+      "batch_commit": "6741abb"
+    },
+    "p2_lora_r2_s1": {
+      "submission_id": 1054481,
+      "date": "2026-11-16 12:15",
+      "test_miou": 52.50164270401001,
+      "test_miou_page": 52.5016,
+      "per_class": {
+        "background": 45.46413719654083,
+        "building": 59.26395058631897,
+        "road": 56.79606795310974,
+        "water": 80.9632956981659,
+        "barren": 16.9242262840271,
+        "forest": 47.18147814273834,
+        "agriculture": 60.9183669090271
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 52.760833501815796,
+      "batch_commit": "6741abb"
+    },
+    "p2_lora_r2_s2": {
+      "submission_id": 1054482,
+      "date": "2026-11-16 12:16",
+      "test_miou": 52.4156391620636,
+      "test_miou_page": 52.4156,
+      "per_class": {
+        "background": 44.85114514827728,
+        "building": 59.338968992233276,
+        "road": 56.84778690338135,
+        "water": 80.99273443222046,
+        "barren": 16.726648807525635,
+        "forest": 48.26102256774902,
+        "agriculture": 59.89118814468384
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 52.9038667678833,
+      "batch_commit": "6741abb"
+    },
+    "p2_lora_r32_s0": {
+      "submission_id": 1048898,
+      "date": "2026-11-12 10:17",
+      "test_miou": 53.190261125564575,
+      "test_miou_page": 53.1903,
+      "per_class": {
+        "background": 46.119424700737,
+        "building": 60.16959547996521,
+        "road": 57.50852823257446,
+        "water": 80.95515370368958,
+        "barren": 18.784205615520477,
+        "forest": 47.78427183628082,
+        "agriculture": 61.010611057281494
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 53.867459297180176,
+      "batch_commit": "0c858c6"
+    },
+    "p2_lora_r32_s1": {
+      "submission_id": 1048900,
+      "date": "2026-11-12 10:18",
+      "test_miou": 52.44177579879761,
+      "test_miou_page": 52.44180000000001,
+      "per_class": {
+        "background": 45.561522245407104,
+        "building": 59.876322746276855,
+        "road": 57.18933343887329,
+        "water": 81.00689649581909,
+        "barren": 16.804590821266174,
+        "forest": 47.195035219192505,
+        "agriculture": 59.45870876312256
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.82559895515442,
+      "batch_commit": "0c858c6"
+    },
+    "p2_lora_r32_s2": {
+      "submission_id": 1048904,
+      "date": "2026-11-12 10:23",
+      "test_miou": 52.717649936676025,
+      "test_miou_page": 52.7176,
+      "per_class": {
+        "background": 45.76643407344818,
+        "building": 60.02674698829651,
+        "road": 57.57172703742981,
+        "water": 80.51868081092834,
+        "barren": 16.14510864019394,
+        "forest": 47.44915962219238,
+        "agriculture": 61.545681953430176
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 54.09948229789734,
+      "batch_commit": "0c858c6"
+    },
+    "p2_lora_r4_s0": {
+      "submission_id": 1054483,
+      "date": "2026-11-16 12:16",
+      "test_miou": 52.84055471420288,
+      "test_miou_page": 52.8406,
+      "per_class": {
+        "background": 45.808348059654236,
+        "building": 59.40903425216675,
+        "road": 57.32024908065796,
+        "water": 80.67378401756287,
+        "barren": 17.53927618265152,
+        "forest": 47.793006896972656,
+        "agriculture": 61.340177059173584
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 52.58731245994568,
+      "batch_commit": "6741abb"
+    },
+    "p2_lora_r4_s1": {
+      "submission_id": 1054484,
+      "date": "2026-11-16 12:16",
+      "test_miou": 52.10503339767456,
+      "test_miou_page": 52.105000000000004,
+      "per_class": {
+        "background": 44.587644934654236,
+        "building": 59.38047766685486,
+        "road": 57.035768032073975,
+        "water": 80.80949783325195,
+        "barren": 17.29597896337509,
+        "forest": 47.486186027526855,
+        "agriculture": 58.139681816101074
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.64361500740051,
+      "batch_commit": "6741abb"
+    },
+    "p2_lora_r4_s2": {
+      "submission_id": 1054485,
+      "date": "2026-11-16 12:16",
+      "test_miou": 52.77721881866455,
+      "test_miou_page": 52.7772,
+      "per_class": {
+        "background": 45.26078402996063,
+        "building": 59.818071126937866,
+        "road": 57.59880542755127,
+        "water": 80.95413446426392,
+        "barren": 18.112459778785706,
+        "forest": 47.66931235790253,
+        "agriculture": 60.026949644088745
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.596962451934814,
+      "batch_commit": "6741abb"
+    },
+    "p2_lora_r8_s0": {
+      "submission_id": 1048893,
+      "date": "2026-11-12 10:16",
+      "test_miou": 52.92147994041443,
+      "test_miou_page": 52.9215,
+      "per_class": {
+        "background": 45.67822813987732,
+        "building": 59.77209806442261,
+        "road": 57.7467679977417,
+        "water": 81.05222582817078,
+        "barren": 17.039738595485687,
+        "forest": 48.10326397418976,
+        "agriculture": 61.05806827545166
+      },
+      "train_commit": "17f49cc",
+      "val_final_miou": 53.038424253463745,
+      "batch_commit": "0c858c6"
+    },
+    "p2_lora_r8_s1": {
+      "submission_id": 1048895,
+      "date": "2026-11-12 10:16",
+      "test_miou": 53.194183111190796,
+      "test_miou_page": 53.1942,
+      "per_class": {
+        "background": 46.31208777427673,
+        "building": 59.7939133644104,
+        "road": 58.12289118766785,
+        "water": 81.13093376159668,
+        "barren": 17.981575429439545,
+        "forest": 48.03204834461212,
+        "agriculture": 60.98582148551941
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 51.8315315246582,
+      "batch_commit": "0c858c6"
+    },
+    "p2_lora_r8_s2": {
+      "submission_id": 1048896,
+      "date": "2026-11-12 10:16",
+      "test_miou": 52.00268030166626,
+      "test_miou_page": 52.002700000000004,
+      "per_class": {
+        "background": 44.62267458438873,
+        "building": 59.58554148674011,
+        "road": 55.799299478530884,
+        "water": 81.03213310241699,
+        "barren": 15.61509370803833,
+        "forest": 47.748807072639465,
+        "agriculture": 59.61521863937378
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 53.5667359828949,
+      "batch_commit": "0c858c6"
+    },
+    "p2_lovasz05_s0": {
+      "submission_id": 1056548,
+      "date": "2026-11-17 15:29",
+      "test_miou": 52.88774371147156,
+      "test_miou_page": 52.8877,
+      "per_class": {
+        "background": 45.227426290512085,
+        "building": 60.096198320388794,
+        "road": 57.73797631263733,
+        "water": 81.34777545928955,
+        "barren": 16.988027095794678,
+        "forest": 47.903379797935486,
+        "agriculture": 60.91344356536865
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.522634506225586,
+      "batch_commit": "f23341c"
+    },
+    "p2_lovasz05_s1": {
+      "submission_id": 1056551,
+      "date": "2026-11-17 15:29",
+      "test_miou": 53.14562916755676,
+      "test_miou_page": 53.1456,
+      "per_class": {
+        "background": 45.7963228225708,
+        "building": 60.20185351371765,
+        "road": 58.09307098388672,
+        "water": 81.44673109054565,
+        "barren": 17.979754507541656,
+        "forest": 47.76650071144104,
+        "agriculture": 60.73513627052307
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 51.95207595825195,
+      "batch_commit": "f23341c"
+    },
+    "p2_lovasz05_s2": {
+      "submission_id": 1056552,
+      "date": "2026-11-17 15:30",
+      "test_miou": 52.00505256652832,
+      "test_miou_page": 52.005100000000006,
+      "per_class": {
+        "background": 44.24939751625061,
+        "building": 60.063618421554565,
+        "road": 56.088846921920776,
+        "water": 81.28070831298828,
+        "barren": 16.01278781890869,
+        "forest": 47.520801424980164,
+        "agriculture": 58.81919860839844
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.98612022399902,
+      "batch_commit": "f23341c"
+    },
+    "p2_mlp_lora_r8_s0": {
+      "submission_id": 1048940,
+      "date": "2026-11-12 10:54",
+      "test_miou": 52.90210247039795,
+      "test_miou_page": 52.9021,
+      "per_class": {
+        "background": 45.51246166229248,
+        "building": 60.07429361343384,
+        "road": 56.21718168258667,
+        "water": 81.1616063117981,
+        "barren": 18.06175857782364,
+        "forest": 47.604018449783325,
+        "agriculture": 61.68338656425476
+      },
+      "train_commit": "1a5c1ae",
+      "val_final_miou": 52.95232534408569,
+      "batch_commit": "0c858c6"
+    },
+    "p2_mlp_lora_r8_s1": {
+      "submission_id": 1048941,
+      "date": "2026-11-12 10:54",
+      "test_miou": 52.20319628715515,
+      "test_miou_page": 52.2032,
+      "per_class": {
+        "background": 44.30229961872101,
+        "building": 60.555094480514526,
+        "road": 55.74806332588196,
+        "water": 81.27429485321045,
+        "barren": 16.013203561306,
+        "forest": 47.752392292022705,
+        "agriculture": 59.77705121040344
+      },
+      "train_commit": "1a5c1ae",
+      "val_final_miou": 52.726346254348755,
+      "batch_commit": "0c858c6"
+    },
+    "p2_mlp_lora_r8_s2": {
+      "submission_id": 1048946,
+      "date": "2026-11-12 10:54",
+      "test_miou": 52.76004672050476,
+      "test_miou_page": 52.76,
+      "per_class": {
+        "background": 44.77342069149017,
+        "building": 60.04166007041931,
+        "road": 55.29161095619202,
+        "water": 81.39150142669678,
+        "barren": 18.101319670677185,
+        "forest": 47.731345891952515,
+        "agriculture": 61.98949217796326
+      },
+      "train_commit": "1a5c1ae",
+      "val_final_miou": 53.01887392997742,
+      "batch_commit": "0c858c6"
+    },
+    "p2_mlp_probe_s0": {
+      "submission_id": 1056515,
+      "date": "2026-11-17 15:21",
+      "test_miou": 51.625239849090576,
+      "test_miou_page": 51.62520000000001,
+      "per_class": {
+        "background": 44.83022093772888,
+        "building": 58.00578594207764,
+        "road": 54.18276786804199,
+        "water": 79.53684329986572,
+        "barren": 16.387085616588593,
+        "forest": 46.88476920127869,
+        "agriculture": 61.549174785614014
+      },
+      "train_commit": "1a5c1ae",
+      "val_final_miou": 49.62470829486847,
+      "batch_commit": "f23341c"
+    },
+    "p2_mlp_probe_s1": {
+      "submission_id": 1056517,
+      "date": "2026-11-17 15:21",
+      "test_miou": 52.12884545326233,
+      "test_miou_page": 52.1288,
+      "per_class": {
+        "background": 44.95192766189575,
+        "building": 58.23928713798523,
+        "road": 54.04404401779175,
+        "water": 79.43151593208313,
+        "barren": 18.621760606765747,
+        "forest": 47.29405641555786,
+        "agriculture": 62.31932044029236
+      },
+      "train_commit": "1a5c1ae",
+      "val_final_miou": 49.55266714096069,
+      "batch_commit": "f23341c"
+    },
+    "p2_mlp_probe_s2": {
+      "submission_id": 1056519,
+      "date": "2026-11-17 15:21",
+      "test_miou": 52.04880237579346,
+      "test_miou_page": 52.04879999999999,
+      "per_class": {
+        "background": 45.062050223350525,
+        "building": 58.47155451774597,
+        "road": 54.30644750595093,
+        "water": 79.48551177978516,
+        "barren": 17.472851276397705,
+        "forest": 46.97813391685486,
+        "agriculture": 62.56505846977234
+      },
+      "train_commit": "1a5c1ae",
+      "val_final_miou": 49.82794523239136,
+      "batch_commit": "f23341c"
+    },
+    "p2_mlpctx_lora_r8_s0": {
+      "submission_id": 1056521,
+      "date": "2026-11-17 15:22",
+      "test_miou": 53.13718914985657,
+      "test_miou_page": 53.13719999999999,
+      "per_class": {
+        "background": 45.37111520767212,
+        "building": 59.94904041290283,
+        "road": 56.85553550720215,
+        "water": 81.3531756401062,
+        "barren": 19.792139530181885,
+        "forest": 47.603386640548706,
+        "agriculture": 61.035919189453125
+      },
+      "train_commit": "1a5c1ae",
+      "val_final_miou": 52.326226234436035,
+      "batch_commit": "f23341c"
+    },
+    "p2_mlpctx_lora_r8_s1": {
+      "submission_id": 1056522,
+      "date": "2026-11-17 15:22",
+      "test_miou": 52.35462784767151,
+      "test_miou_page": 52.3546,
+      "per_class": {
+        "background": 44.444477558135986,
+        "building": 60.355186462402344,
+        "road": 55.23214936256409,
+        "water": 81.73657655715942,
+        "barren": 17.448972165584564,
+        "forest": 47.3114937543869,
+        "agriculture": 59.953516721725464
+      },
+      "train_commit": "1a5c1ae",
+      "val_final_miou": 52.81462073326111,
+      "batch_commit": "f23341c"
+    },
+    "p2_mlpctx_lora_r8_s2": {
+      "submission_id": 1056524,
+      "date": "2026-11-17 15:22",
+      "test_miou": 52.828413248062134,
+      "test_miou_page": 52.828399999999995,
+      "per_class": {
+        "background": 44.85886096954346,
+        "building": 60.518258810043335,
+        "road": 55.597805976867676,
+        "water": 80.9678852558136,
+        "barren": 20.080183446407318,
+        "forest": 47.614046931266785,
+        "agriculture": 60.1618230342865
+      },
+      "train_commit": "1a5c1ae",
+      "val_final_miou": 53.033268451690674,
+      "batch_commit": "f23341c"
+    },
+    "p2_mlpctx_probe_s0": {
+      "submission_id": 1056525,
+      "date": "2026-11-17 15:23",
+      "test_miou": 52.68305540084839,
+      "test_miou_page": 52.6831,
+      "per_class": {
+        "background": 45.54029405117035,
+        "building": 59.15760397911072,
+        "road": 55.481475591659546,
+        "water": 80.13861179351807,
+        "barren": 17.32121855020523,
+        "forest": 48.25919270515442,
+        "agriculture": 62.88296580314636
+      },
+      "train_commit": "1a5c1ae",
+      "val_final_miou": 49.78501796722412,
+      "batch_commit": "f23341c"
+    },
+    "p2_mlpctx_probe_s1": {
+      "submission_id": 1056526,
+      "date": "2026-11-17 15:23",
+      "test_miou": 52.250224351882935,
+      "test_miou_page": 52.2502,
+      "per_class": {
+        "background": 45.04949152469635,
+        "building": 59.127843379974365,
+        "road": 54.262906312942505,
+        "water": 80.27235269546509,
+        "barren": 17.691688239574432,
+        "forest": 47.11071252822876,
+        "agriculture": 62.23653554916382
+      },
+      "train_commit": "1a5c1ae",
+      "val_final_miou": 50.10337233543396,
+      "batch_commit": "f23341c"
+    },
+    "p2_mlpctx_probe_s2": {
+      "submission_id": 1056527,
+      "date": "2026-11-17 15:24",
+      "test_miou": 52.21182703971863,
+      "test_miou_page": 52.2118,
+      "per_class": {
+        "background": 45.054030418395996,
+        "building": 59.13532376289368,
+        "road": 54.00770902633667,
+        "water": 79.86003160476685,
+        "barren": 17.73950308561325,
+        "forest": 47.56415784358978,
+        "agriculture": 62.12204694747925
+      },
+      "train_commit": "1a5c1ae",
+      "val_final_miou": 50.36103129386902,
+      "batch_commit": "f23341c"
+    },
+    "p2_place_attn_all": {
+      "submission_id": 1056531,
+      "date": "2026-11-17 15:24",
+      "test_miou": 53.18293571472168,
+      "test_miou_page": 53.1829,
+      "per_class": {
+        "background": 46.229809522628784,
+        "building": 60.111868381500244,
+        "road": 58.343398571014404,
+        "water": 80.81839680671692,
+        "barren": 17.340752482414246,
+        "forest": 47.79423475265503,
+        "agriculture": 61.64208650588989
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 54.385268688201904,
+      "batch_commit": "f23341c"
+    },
+    "p2_place_attn_all_s1": {
+      "submission_id": 1056532,
+      "date": "2026-11-17 15:25",
+      "test_miou": 53.33324074745178,
+      "test_miou_page": 53.333200000000005,
+      "per_class": {
+        "background": 46.26046121120453,
+        "building": 60.116320848464966,
+        "road": 58.282774686813354,
+        "water": 80.9649646282196,
+        "barren": 18.484649062156677,
+        "forest": 47.46265709400177,
+        "agriculture": 61.760878562927246
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.26160788536072,
+      "batch_commit": "f23341c"
+    },
+    "p2_place_attn_all_s2": {
+      "submission_id": 1056533,
+      "date": "2026-11-17 15:25",
+      "test_miou": 53.00374627113342,
+      "test_miou_page": 53.003699999999995,
+      "per_class": {
+        "background": 46.05912268161774,
+        "building": 59.91415977478027,
+        "road": 57.87452459335327,
+        "water": 80.82737922668457,
+        "barren": 17.39189475774765,
+        "forest": 47.374919056892395,
+        "agriculture": 61.58420443534851
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.0348539352417,
+      "batch_commit": "f23341c"
+    },
+    "p2_place_attn_late": {
+      "submission_id": 1056534,
+      "date": "2026-11-17 15:25",
+      "test_miou": 53.028273582458496,
+      "test_miou_page": 53.028299999999994,
+      "per_class": {
+        "background": 45.87903320789337,
+        "building": 60.045427083969116,
+        "road": 56.73270225524902,
+        "water": 80.81883788108826,
+        "barren": 16.634447872638702,
+        "forest": 48.56303334236145,
+        "agriculture": 62.52443194389343
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.751254081726074,
+      "batch_commit": "f23341c"
+    },
+    "p2_place_everything": {
+      "submission_id": 1056542,
+      "date": "2026-11-17 15:27",
+      "test_miou": 53.615766763687134,
+      "test_miou_page": 53.6158,
+      "per_class": {
+        "background": 46.74729108810425,
+        "building": 60.27641296386719,
+        "road": 58.48050117492676,
+        "water": 81.52632117271423,
+        "barren": 17.6909938454628,
+        "forest": 48.11292290687561,
+        "agriculture": 62.4759316444397
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.63128185272217,
+      "batch_commit": "f23341c"
+    },
+    "p2_place_mlp_all": {
+      "submission_id": 1056538,
+      "date": "2026-11-17 15:26",
+      "test_miou": 52.81108021736145,
+      "test_miou_page": 52.811099999999996,
+      "per_class": {
+        "background": 46.06355130672455,
+        "building": 60.30074954032898,
+        "road": 56.13275766372681,
+        "water": 80.76950907707214,
+        "barren": 17.949795722961426,
+        "forest": 47.82191514968872,
+        "agriculture": 60.63928008079529
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 51.432108879089355,
+      "batch_commit": "f23341c"
+    },
+    "p2_place_mlp_late": {
+      "submission_id": 1056540,
+      "date": "2026-11-17 15:27",
+      "test_miou": 53.898245096206665,
+      "test_miou_page": 53.898199999999996,
+      "per_class": {
+        "background": 46.542587876319885,
+        "building": 61.279505491256714,
+        "road": 57.75536894798279,
+        "water": 81.46911263465881,
+        "barren": 18.594080209732056,
+        "forest": 48.962000012397766,
+        "agriculture": 62.685078382492065
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.91988253593445,
+      "batch_commit": "f23341c"
+    },
+    "p2_place_mlp_lr5e5": {
+      "submission_id": 1056541,
+      "date": "2026-11-17 15:27",
+      "test_miou": 53.03130745887756,
+      "test_miou_page": 53.0313,
+      "per_class": {
+        "background": 45.77949047088623,
+        "building": 59.79633927345276,
+        "road": 56.169307231903076,
+        "water": 81.01581931114197,
+        "barren": 18.63662302494049,
+        "forest": 48.14075827598572,
+        "agriculture": 61.680787801742554
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 51.59870386123657,
+      "batch_commit": "f23341c"
+    },
+    "p2_place_o_only": {
+      "submission_id": 1056535,
+      "date": "2026-11-17 15:25",
+      "test_miou": 52.51843333244324,
+      "test_miou_page": 52.5184,
+      "per_class": {
+        "background": 45.80870270729065,
+        "building": 58.49509835243225,
+        "road": 58.16393494606018,
+        "water": 80.32326698303223,
+        "barren": 16.728347539901733,
+        "forest": 47.08876013755798,
+        "agriculture": 61.02089285850525
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.02886366844177,
+      "batch_commit": "f23341c"
+    },
+    "p2_place_qv_early": {
+      "submission_id": 1056528,
+      "date": "2026-11-17 15:24",
+      "test_miou": 51.40032172203064,
+      "test_miou_page": 51.4003,
+      "per_class": {
+        "background": 44.093337655067444,
+        "building": 57.2265625,
+        "road": 55.82548975944519,
+        "water": 79.78278398513794,
+        "barren": 17.13276207447052,
+        "forest": 47.07235395908356,
+        "agriculture": 58.66897702217102
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 50.23289918899536,
+      "batch_commit": "f23341c"
+    },
+    "p2_place_qv_late": {
+      "submission_id": 1056530,
+      "date": "2026-11-17 15:24",
+      "test_miou": 52.434736490249634,
+      "test_miou_page": 52.4347,
+      "per_class": {
+        "background": 45.339563488960266,
+        "building": 58.8853120803833,
+        "road": 57.47251510620117,
+        "water": 80.39905428886414,
+        "barren": 17.712628841400146,
+        "forest": 46.66140377521515,
+        "agriculture": 60.57267785072327
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.238511085510254,
+      "batch_commit": "f23341c"
+    },
+    "p2_place_qv_mlp": {
+      "submission_id": 1056537,
+      "date": "2026-11-17 15:26",
+      "test_miou": 53.00635099411011,
+      "test_miou_page": 53.0064,
+      "per_class": {
+        "background": 45.820069313049316,
+        "building": 60.52641272544861,
+        "road": 57.84921050071716,
+        "water": 81.37716054916382,
+        "barren": 16.136129200458527,
+        "forest": 48.49203824996948,
+        "agriculture": 60.843443870544434
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.188323974609375,
+      "batch_commit": "f23341c"
+    },
+    "p2_probe_s0": {
+      "submission_id": 1048884,
+      "date": "2026-11-12 10:08",
+      "test_miou": 50.52639842033386,
+      "test_miou_page": 50.5264,
+      "per_class": {
+        "background": 44.036200642585754,
+        "building": 56.281524896621704,
+        "road": 53.94815802574158,
+        "water": 78.42603325843811,
+        "barren": 13.28679770231247,
+        "forest": 46.92423343658447,
+        "agriculture": 60.781872272491455
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 48.752984404563904,
+      "batch_commit": "0c858c6"
+    },
+    "p2_probe_s1": {
+      "submission_id": 1048890,
+      "date": "2026-11-12 10:14",
+      "test_miou": 50.66257119178772,
+      "test_miou_page": 50.662600000000005,
+      "per_class": {
+        "background": 44.10403668880463,
+        "building": 56.12378120422363,
+        "road": 54.28171157836914,
+        "water": 78.33039164543152,
+        "barren": 14.274393022060394,
+        "forest": 46.920979022979736,
+        "agriculture": 60.60270071029663
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 48.777759075164795,
+      "batch_commit": "0c858c6"
+    },
+    "p2_probe_s2": {
+      "submission_id": 1048891,
+      "date": "2026-11-12 10:14",
+      "test_miou": 50.61112642288208,
+      "test_miou_page": 50.6111,
+      "per_class": {
+        "background": 44.08499598503113,
+        "building": 56.44128918647766,
+        "road": 54.147303104400635,
+        "water": 78.39173674583435,
+        "barren": 13.485179841518402,
+        "forest": 46.95675075054169,
+        "agriculture": 60.77062487602234
+      },
+      "train_commit": "09df13c",
+      "val_final_miou": 48.732584714889526,
+      "batch_commit": "0c858c6"
+    },
+    "p2_sens_r1_a16": {
+      "submission_id": 1056555,
+      "date": "2026-11-17 15:31",
+      "test_miou": 51.92144513130188,
+      "test_miou_page": 51.9214,
+      "per_class": {
+        "background": 44.59412097930908,
+        "building": 59.053611755371094,
+        "road": 56.74789547920227,
+        "water": 80.35814166069031,
+        "barren": 16.346488893032074,
+        "forest": 46.84351980686188,
+        "agriculture": 59.506309032440186
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 51.16657614707947,
+      "batch_commit": "f23341c"
+    },
+    "p2_sens_r1_a4": {
+      "submission_id": 1056554,
+      "date": "2026-11-17 15:30",
+      "test_miou": 52.23996043205261,
+      "test_miou_page": 52.239999999999995,
+      "per_class": {
+        "background": 44.95512545108795,
+        "building": 59.21033024787903,
+        "road": 56.88675045967102,
+        "water": 80.66699504852295,
+        "barren": 15.922275185585022,
+        "forest": 47.28758633136749,
+        "agriculture": 60.75068712234497
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.1739661693573,
+      "batch_commit": "f23341c"
+    },
+    "p2_sens_r1_lr1e3": {
+      "submission_id": 1056558,
+      "date": "2026-11-17 15:31",
+      "test_miou": 50.80082416534424,
+      "test_miou_page": 50.8008,
+      "per_class": {
+        "background": 43.86211335659027,
+        "building": 57.76242017745972,
+        "road": 54.68510985374451,
+        "water": 78.0723512172699,
+        "barren": 17.48460829257965,
+        "forest": 46.39710485935211,
+        "agriculture": 57.34202861785889
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.77101993560791,
+      "batch_commit": "f23341c"
+    },
+    "p2_sens_r1_lr5e5": {
+      "submission_id": 1056556,
+      "date": "2026-11-17 15:31",
+      "test_miou": 52.72210240364075,
+      "test_miou_page": 52.722100000000005,
+      "per_class": {
+        "background": 45.6402987241745,
+        "building": 58.940815925598145,
+        "road": 56.03145360946655,
+        "water": 80.19294142723083,
+        "barren": 17.472043633461,
+        "forest": 47.79974818229675,
+        "agriculture": 62.97737956047058
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.46164798736572,
+      "batch_commit": "f23341c"
+    },
+    "p2_sens_r32_a16": {
+      "submission_id": 1056562,
+      "date": "2026-11-17 15:32",
+      "test_miou": 52.36138105392456,
+      "test_miou_page": 52.3614,
+      "per_class": {
+        "background": 46.02311849594116,
+        "building": 59.40247178077698,
+        "road": 55.5119514465332,
+        "water": 80.1805853843689,
+        "barren": 17.483903467655182,
+        "forest": 47.326359152793884,
+        "agriculture": 60.60128211975098
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.66479754447937,
+      "batch_commit": "f23341c"
+    },
+    "p2_sens_r32_a4": {
+      "submission_id": 1056560,
+      "date": "2026-11-17 15:32",
+      "test_miou": 52.99600958824158,
+      "test_miou_page": 52.995999999999995,
+      "per_class": {
+        "background": 45.81219255924225,
+        "building": 59.86073017120361,
+        "road": 58.169007301330566,
+        "water": 81.24826550483704,
+        "barren": 17.313632369041443,
+        "forest": 47.8497713804245,
+        "agriculture": 60.718488693237305
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.35284471511841,
+      "batch_commit": "f23341c"
+    },
+    "p2_sens_r32_lr1e3": {
+      "submission_id": 1056566,
+      "date": "2026-11-17 15:33",
+      "test_miou": 53.39433550834656,
+      "test_miou_page": 53.394299999999994,
+      "per_class": {
+        "background": 46.609485149383545,
+        "building": 61.29493713378906,
+        "road": 58.44070315361023,
+        "water": 80.94891905784607,
+        "barren": 17.403791844844818,
+        "forest": 47.582706809043884,
+        "agriculture": 61.4798367023468
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 53.68850231170654,
+      "batch_commit": "f23341c"
+    },
+    "p2_sens_r32_lr5e5": {
+      "submission_id": 1056564,
+      "date": "2026-11-17 15:32",
+      "test_miou": 52.9399037361145,
+      "test_miou_page": 52.939899999999994,
+      "per_class": {
+        "background": 45.84249258041382,
+        "building": 59.205031394958496,
+        "road": 57.236796617507935,
+        "water": 80.8880627155304,
+        "barren": 16.85597598552704,
+        "forest": 48.26080501079559,
+        "agriculture": 62.29015588760376
+      },
+      "train_commit": "8260c42",
+      "val_final_miou": 52.435100078582764,
+      "batch_commit": "f23341c"
+    },
+    "p2n_data05_r1_s0": {
+      "submission_id": 1056097,
+      "date": "2026-11-17 09:14",
+      "test_miou": 46.871694922447205,
+      "test_miou_page": 46.8717,
+      "per_class": {
+        "background": 41.1268949508667,
+        "building": 52.221304178237915,
+        "road": 56.89305067062378,
+        "water": 58.60592722892761,
+        "barren": 19.098253548145294,
+        "forest": 42.0606404542923,
+        "agriculture": 58.09580087661743
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 43.48424673080444,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data05_r1_s1": {
+      "submission_id": 1056099,
+      "date": "2026-11-17 09:14",
+      "test_miou": 50.09682774543762,
+      "test_miou_page": 50.096799999999995,
+      "per_class": {
+        "background": 42.47785210609436,
+        "building": 55.40452003479004,
+        "road": 52.60165333747864,
+        "water": 76.80919766426086,
+        "barren": 16.744163632392883,
+        "forest": 44.88295614719391,
+        "agriculture": 61.757439374923706
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 48.883017897605896,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data05_r1_s2": {
+      "submission_id": 1056101,
+      "date": "2026-11-17 09:15",
+      "test_miou": 49.79062080383301,
+      "test_miou_page": 49.790600000000005,
+      "per_class": {
+        "background": 43.83242726325989,
+        "building": 54.19682264328003,
+        "road": 53.46289873123169,
+        "water": 78.39412093162537,
+        "barren": 11.504203081130981,
+        "forest": 47.59613871574402,
+        "agriculture": 59.54774022102356
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 47.90829420089722,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data05_r32_s0": {
+      "submission_id": 1056103,
+      "date": "2026-11-17 09:15",
+      "test_miou": 45.83010375499725,
+      "test_miou_page": 45.8301,
+      "per_class": {
+        "background": 39.04840350151062,
+        "building": 53.29384803771973,
+        "road": 54.65717911720276,
+        "water": 56.34685158729553,
+        "barren": 17.09388792514801,
+        "forest": 45.65208554267883,
+        "agriculture": 54.71847057342529
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 47.31418192386627,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data05_r32_s1": {
+      "submission_id": 1056106,
+      "date": "2026-11-17 09:15",
+      "test_miou": 49.60409998893738,
+      "test_miou_page": 49.6041,
+      "per_class": {
+        "background": 42.24657416343689,
+        "building": 56.56931400299072,
+        "road": 54.569655656814575,
+        "water": 76.98706984519958,
+        "barren": 11.537379026412964,
+        "forest": 44.284018874168396,
+        "agriculture": 61.03467345237732
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 49.91355240345001,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data05_r32_s2": {
+      "submission_id": 1056107,
+      "date": "2026-11-17 09:15",
+      "test_miou": 51.46862864494324,
+      "test_miou_page": 51.468599999999995,
+      "per_class": {
+        "background": 44.47534382343292,
+        "building": 56.181854009628296,
+        "road": 56.32739067077637,
+        "water": 79.82914447784424,
+        "barren": 13.80370408296585,
+        "forest": 48.73417019844055,
+        "agriculture": 60.92883348464966
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 51.36282444000244,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data10_r1_s0": {
+      "submission_id": 1056108,
+      "date": "2026-11-17 09:16",
+      "test_miou": 50.133758783340454,
+      "test_miou_page": 50.133799999999994,
+      "per_class": {
+        "background": 43.39292645454407,
+        "building": 54.989707469940186,
+        "road": 57.0825457572937,
+        "water": 79.05407547950745,
+        "barren": 14.955028891563416,
+        "forest": 42.73592829704285,
+        "agriculture": 58.72611403465271
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 46.179479360580444,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data10_r1_s1": {
+      "submission_id": 1056109,
+      "date": "2026-11-17 09:16",
+      "test_miou": 50.70089101791382,
+      "test_miou_page": 50.700900000000004,
+      "per_class": {
+        "background": 42.71819591522217,
+        "building": 57.06687569618225,
+        "road": 54.332780838012695,
+        "water": 78.00107002258301,
+        "barren": 16.58800095319748,
+        "forest": 43.090254068374634,
+        "agriculture": 63.10907602310181
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 50.002872943878174,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data10_r1_s2": {
+      "submission_id": 1056111,
+      "date": "2026-11-17 09:16",
+      "test_miou": 52.0954966545105,
+      "test_miou_page": 52.095499999999994,
+      "per_class": {
+        "background": 44.619786739349365,
+        "building": 55.99236488342285,
+        "road": 54.76299524307251,
+        "water": 79.47999238967896,
+        "barren": 20.712196826934814,
+        "forest": 47.63416051864624,
+        "agriculture": 61.46697998046875
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 50.60449838638306,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data10_r32_s0": {
+      "submission_id": 1056113,
+      "date": "2026-11-17 09:16",
+      "test_miou": 50.28247833251953,
+      "test_miou_page": 50.2825,
+      "per_class": {
+        "background": 43.238285183906555,
+        "building": 56.64006471633911,
+        "road": 56.46278262138367,
+        "water": 79.29210662841797,
+        "barren": 15.582934021949768,
+        "forest": 43.75981688499451,
+        "agriculture": 57.00134038925171
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 50.31113028526306,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data10_r32_s1": {
+      "submission_id": 1056114,
+      "date": "2026-11-17 09:17",
+      "test_miou": 50.172096490859985,
+      "test_miou_page": 50.1721,
+      "per_class": {
+        "background": 41.55572950839996,
+        "building": 58.77288579940796,
+        "road": 55.7012677192688,
+        "water": 78.839111328125,
+        "barren": 11.248760670423508,
+        "forest": 45.47628164291382,
+        "agriculture": 59.6106231212616
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 51.07770562171936,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data10_r32_s2": {
+      "submission_id": 1056116,
+      "date": "2026-11-17 09:17",
+      "test_miou": 52.74534821510315,
+      "test_miou_page": 52.74529999999999,
+      "per_class": {
+        "background": 45.30806839466095,
+        "building": 57.20922350883484,
+        "road": 56.12504482269287,
+        "water": 80.40887117385864,
+        "barren": 20.93331068754196,
+        "forest": 47.76444137096405,
+        "agriculture": 61.46845817565918
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 52.13537812232971,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data25_r1_s0": {
+      "submission_id": 1056117,
+      "date": "2026-11-17 09:17",
+      "test_miou": 51.07554793357849,
+      "test_miou_page": 51.0755,
+      "per_class": {
+        "background": 43.92038583755493,
+        "building": 57.60335922241211,
+        "road": 54.538559913635254,
+        "water": 79.96880412101746,
+        "barren": 15.44741541147232,
+        "forest": 45.60946524143219,
+        "agriculture": 60.44083833694458
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 50.06057620048523,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data25_r1_s1": {
+      "submission_id": 1056118,
+      "date": "2026-11-17 09:17",
+      "test_miou": 51.863569021224976,
+      "test_miou_page": 51.8636,
+      "per_class": {
+        "background": 43.9263790845871,
+        "building": 58.30613374710083,
+        "road": 56.51477575302124,
+        "water": 79.47226166725159,
+        "barren": 16.730952262878418,
+        "forest": 46.33142054080963,
+        "agriculture": 61.76307797431946
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 50.2244234085083,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data25_r1_s2": {
+      "submission_id": 1056119,
+      "date": "2026-11-17 09:18",
+      "test_miou": 50.326699018478394,
+      "test_miou_page": 50.3267,
+      "per_class": {
+        "background": 42.622435092926025,
+        "building": 57.20112323760986,
+        "road": 52.977925539016724,
+        "water": 79.74798679351807,
+        "barren": 13.345566391944885,
+        "forest": 47.2545862197876,
+        "agriculture": 59.13727879524231
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 51.20769739151001,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data25_r32_s0": {
+      "submission_id": 1056120,
+      "date": "2026-11-17 09:18",
+      "test_miou": 51.41872763633728,
+      "test_miou_page": 51.418699999999994,
+      "per_class": {
+        "background": 43.87589395046234,
+        "building": 58.43878388404846,
+        "road": 55.04342317581177,
+        "water": 80.48921823501587,
+        "barren": 15.442834794521332,
+        "forest": 46.8051552772522,
+        "agriculture": 59.83579754829407
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 52.23848223686218,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data25_r32_s1": {
+      "submission_id": 1056121,
+      "date": "2026-11-17 09:18",
+      "test_miou": 51.142823696136475,
+      "test_miou_page": 51.1428,
+      "per_class": {
+        "background": 43.80578100681305,
+        "building": 59.53553915023804,
+        "road": 56.03228211402893,
+        "water": 79.4467568397522,
+        "barren": 14.83154147863388,
+        "forest": 45.61574161052704,
+        "agriculture": 58.73209238052368
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 51.71944499015808,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data25_r32_s2": {
+      "submission_id": 1056123,
+      "date": "2026-11-17 09:18",
+      "test_miou": 51.61423683166504,
+      "test_miou_page": 51.6142,
+      "per_class": {
+        "background": 43.679699301719666,
+        "building": 59.085047245025635,
+        "road": 55.01475930213928,
+        "water": 80.7790994644165,
+        "barren": 17.62136071920395,
+        "forest": 46.88820838928223,
+        "agriculture": 58.23150873184204
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 52.65313386917114,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data50_r1_s0": {
+      "submission_id": 1056124,
+      "date": "2026-11-17 09:19",
+      "test_miou": 51.95426344871521,
+      "test_miou_page": 51.954299999999996,
+      "per_class": {
+        "background": 44.931796193122864,
+        "building": 58.01290273666382,
+        "road": 56.728315353393555,
+        "water": 80.67781329154968,
+        "barren": 15.265153348445892,
+        "forest": 46.28656208515167,
+        "agriculture": 61.77733540534973
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 51.82753801345825,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data50_r1_s1": {
+      "submission_id": 1056125,
+      "date": "2026-11-17 09:19",
+      "test_miou": 52.837783098220825,
+      "test_miou_page": 52.8378,
+      "per_class": {
+        "background": 44.54206824302673,
+        "building": 58.68609547615051,
+        "road": 56.796181201934814,
+        "water": 80.25423288345337,
+        "barren": 20.76399326324463,
+        "forest": 47.30326533317566,
+        "agriculture": 61.5186333656311
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 51.87050104141235,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data50_r1_s2": {
+      "submission_id": 1056126,
+      "date": "2026-11-17 09:19",
+      "test_miou": 51.88646912574768,
+      "test_miou_page": 51.886500000000005,
+      "per_class": {
+        "background": 44.59838271141052,
+        "building": 57.59080648422241,
+        "road": 54.13786172866821,
+        "water": 80.42448163032532,
+        "barren": 15.30977189540863,
+        "forest": 48.661720752716064,
+        "agriculture": 62.482237815856934
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 52.23018527030945,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data50_r32_s0": {
+      "submission_id": 1056127,
+      "date": "2026-11-17 09:19",
+      "test_miou": 51.93978548049927,
+      "test_miou_page": 51.939800000000005,
+      "per_class": {
+        "background": 44.98821496963501,
+        "building": 60.093921422958374,
+        "road": 56.937235593795776,
+        "water": 80.7259738445282,
+        "barren": 14.843825995922089,
+        "forest": 46.52080833911896,
+        "agriculture": 59.46853160858154
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 53.100740909576416,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data50_r32_s1": {
+      "submission_id": 1056128,
+      "date": "2026-11-17 09:20",
+      "test_miou": 52.054738998413086,
+      "test_miou_page": 52.0547,
+      "per_class": {
+        "background": 44.14745271205902,
+        "building": 59.59053039550781,
+        "road": 58.15322995185852,
+        "water": 80.46188354492188,
+        "barren": 17.262554168701172,
+        "forest": 46.816837787628174,
+        "agriculture": 57.95068144798279
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 52.23115682601929,
+      "batch_commit": "191bb9c"
+    },
+    "p2n_data50_r32_s2": {
+      "submission_id": 1056129,
+      "date": "2026-11-17 09:20",
+      "test_miou": 52.382951974868774,
+      "test_miou_page": 52.383,
+      "per_class": {
+        "background": 45.44135928153992,
+        "building": 59.31552052497864,
+        "road": 56.834208965301514,
+        "water": 80.91403245925903,
+        "barren": 14.819738268852234,
+        "forest": 47.376784682273865,
+        "agriculture": 61.97900176048279
+      },
+      "train_commit": "1a25526",
+      "val_final_miou": 53.05569767951965,
+      "batch_commit": "191bb9c"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+features,tokens,split,balanced_acc
+Frozen backbone,Val,by image,74.73
+Frozen backbone,Train,by image,76.10
+LoRA r8 (3 runs),Val,by image,77.76 ± 0.22
+"LoRA r8, seed 0",Train,by image,80.99
+"Frozen backbone, legacy design",Train,by token,95.98
+"LoRA r8, legacy design (superseded checkpoint)",Train,by token,98.25

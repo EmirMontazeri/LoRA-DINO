@@ -1,0 +1,38 @@
+{
+  "stage": "figures",
+  "generated_at": {
+    "commit": "538f0bf",
+    "dirty": false
+  },
+  "matplotlib": "3.10.9",
+  "inputs": {
+    "stats": {
+      "path": "docs\\freeze\\stats.json",
+      "sha256": "8b4616f7572e84feff68de1072ac8b8af9b1043c5646d6dcf769977f14bf81e5",
+      "generated_at": {
+        "commit": "538f0bf",
+        "dirty": false
+      }
+    },
+    "registry": {
+      "path": "docs\\freeze\\registry.json",
+      "sha256": "b4ee1332c8a6cc9ba06ecfa739d9616d52d5c715246474b617d9509a83b37d8b"
+    }
+  },
+  "figures": {
+    "fig1_loveda_rank": "Fig. 1. LoveDA: LoRA rank on validation vs test",
+    "fig2_loveda_scale_labels": "Fig. 2. LoveDA test: backbone size and labelled fraction",
+    "fig3_isaid_context_resolution": "Fig. 3. iSAID val: context vs resolution, per class"
+  },
+  "files": [
+    "fig1_loveda_rank.csv",
+    "fig1_loveda_rank.pdf",
+    "fig1_loveda_rank.png",
+    "fig2_loveda_scale_labels.csv",
+    "fig2_loveda_scale_labels.pdf",
+    "fig2_loveda_scale_labels.png",
+    "fig3_isaid_context_resolution.csv",
+    "fig3_isaid_context_resolution.pdf",
+    "fig3_isaid_context_resolution.png"
+  ]
+}

@@ -1,0 +1,6 @@
+block,row,run,bench,batch_bench,batch_trained,params_trainable,checkpoint_mb,peak_gb,peak_from,train_img_per_s,infer_ms_per_1024_image,test_family,test_n,test_mean,test_sd
+"ViT-B, batch 32",Frozen probe,p2_probe_s0,trained,32,32,5383,0.023309,3.65370624,stored run value (reproduced),137.56433593793432,28.846080780029297,p2_probe,3,50.600032011667885,0.06876096560911812
+"ViT-B, batch 32",LoRA r1,p2_lora_r1_s0,trained,32,32,42247,0.182885,12.905657856,stored run value (reproduced),48.2729147715876,31.38390350341797,p2_lora_r1,3,52.60308384895325,0.4406497282109135
+"ViT-B, batch 32",LoRA r8,p2_lora_r8_s0,trained,32,32,300295,1.215077,12.92246272,stored run value (reproduced),47.51778468340676,31.71020793914795,p2_lora_r8,3,52.70611445109049,0.6242647329218741
+"ViT-B, batch 32",LoRA r32,p2_lora_r32_s0,trained,32,32,1185031,4.754021,12.987863552,stored run value (reproduced),47.1800055145087,31.735807418823242,p2_lora_r32,3,52.783228953679405,0.378527445107631
+"ViT-B, batch 32",Full FT,p2_fullft_lr1e5,trained,32,32,86588935,346.413827,20.615696384,stored run value (reproduced),41.40345526573307,28.74163246154785,p2_fullft_lr1e5,3,53.7655770778656,0.1781013324519395

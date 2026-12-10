@@ -1,0 +1,12 @@
+commit,runs,test_scored,studies
+8260c42,64,52,LoveDA: backbone; LoveDA: full fine-tuning; LoveDA: head layers; LoveDA: loss; LoveDA: placement; LoveDA: rank; LoveDA: sensitivity; LoveDA: urban-to-rural
+1a25526,24,24,LoveDA: label fractions
+1a5c1ae,24,12,LoveDA: heads; iSAID: heads
+09df13c,14,14,LoveDA: rank
+e4f978c,12,0,iSAID: rank
+6e82f73,6,0,iSAID: resolution and context
+bedc1ed,6,0,iSAID: resolution and context
+d81c91b,3,0,iSAID: rank
+17f49cc,1,1,LoveDA: rank
+excluded,,,superseded non-nested data-fraction record: p2_data05_r1; p2_data05_r32; p2_data10_r1; p2_data10_r32; p2_data25_r1; p2_data25_r32; p2_data50_r1; p2_data50_r32
+excluded,,,reproduction check of p2_lora_r8_s0 on 1a5c1ae: p2_repro_lora_r8

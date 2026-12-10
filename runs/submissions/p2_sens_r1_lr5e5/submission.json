@@ -1,0 +1,7 @@
+{
+  "run": "p2_sens_r1_lr5e5",
+  "commit": "8260c42",
+  "ckpt": "last",
+  "val_final_miou": 52.46164798736572,
+  "files": 1796
+}

@@ -1,0 +1,74 @@
+{
+  "columns": [
+    "image",
+    "gt",
+    "p2_probe_s0",
+    "p2_lora_r32_s0",
+    "p2_fullft_lr1e5"
+  ],
+  "labels": [
+    "Image",
+    "Ground truth",
+    "Frozen probe",
+    "LoRA r32",
+    "Full FT"
+  ],
+  "rows": [
+    {
+      "image": "runs\\qualitative\\loveda\\panels\\loveda_urban_image.png",
+      "gt": "runs\\qualitative\\loveda\\panels\\loveda_urban_gt.png",
+      "p2_probe_s0": "runs\\qualitative\\loveda\\panels\\loveda_urban_p2_probe_s0.png",
+      "p2_lora_r32_s0": "runs\\qualitative\\loveda\\panels\\loveda_urban_p2_lora_r32_s0.png",
+      "p2_fullft_lr1e5": "runs\\qualitative\\loveda\\panels\\loveda_urban_p2_fullft_lr1e5.png"
+    },
+    {
+      "image": "runs\\qualitative\\loveda\\panels\\loveda_rural_image.png",
+      "gt": "runs\\qualitative\\loveda\\panels\\loveda_rural_gt.png",
+      "p2_probe_s0": "runs\\qualitative\\loveda\\panels\\loveda_rural_p2_probe_s0.png",
+      "p2_lora_r32_s0": "runs\\qualitative\\loveda\\panels\\loveda_rural_p2_lora_r32_s0.png",
+      "p2_fullft_lr1e5": "runs\\qualitative\\loveda\\panels\\loveda_rural_p2_fullft_lr1e5.png"
+    }
+  ],
+  "palette": {
+    "background": [
+      255,
+      255,
+      255
+    ],
+    "building": [
+      220,
+      20,
+      20
+    ],
+    "road": [
+      255,
+      215,
+      0
+    ],
+    "water": [
+      30,
+      90,
+      230
+    ],
+    "barren": [
+      160,
+      120,
+      190
+    ],
+    "forest": [
+      30,
+      160,
+      50
+    ],
+    "agriculture": [
+      240,
+      180,
+      120
+    ]
+  },
+  "ignore_colour": [
+    128,
+    128,
+    128
+  ]
+}

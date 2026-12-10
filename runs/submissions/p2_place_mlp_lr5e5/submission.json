@@ -1,0 +1,7 @@
+{
+  "run": "p2_place_mlp_lr5e5",
+  "commit": "8260c42",
+  "ckpt": "last",
+  "val_final_miou": 51.59870386123657,
+  "files": 1796
+}

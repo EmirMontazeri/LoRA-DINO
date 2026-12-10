@@ -1,0 +1,7 @@
+{
+  "run": "p2_lora_r8_s0",
+  "commit": "17f49cc",
+  "ckpt": "last",
+  "val_final_miou": 53.038424253463745,
+  "files": 1796
+}

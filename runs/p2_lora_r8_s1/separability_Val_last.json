@@ -1,0 +1,119 @@
+{
+  "tag": "p2_lora_r8_s1/last.pt (rank 8, epoch 30)",
+  "split": "Val",
+  "ckpt": "last",
+  "n_per_class": 12000,
+  "purity": 0.9,
+  "per_tile": 8,
+  "max_tiles": 0,
+  "images_per_class": [
+    1622,
+    1048,
+    1138,
+    1383,
+    710,
+    1167,
+    1263
+  ],
+  "balanced_acc": 0.7785020402280509,
+  "confusion": [
+    [
+      1775,
+      206,
+      228,
+      243,
+      254,
+      411,
+      426
+    ],
+    [
+      188,
+      3187,
+      29,
+      14,
+      21,
+      17,
+      36
+    ],
+    [
+      291,
+      42,
+      3110,
+      3,
+      110,
+      61,
+      12
+    ],
+    [
+      170,
+      22,
+      7,
+      2964,
+      87,
+      67,
+      126
+    ],
+    [
+      321,
+      34,
+      46,
+      101,
+      2861,
+      111,
+      201
+    ],
+    [
+      333,
+      17,
+      52,
+      53,
+      90,
+      2992,
+      133
+    ],
+    [
+      413,
+      27,
+      36,
+      130,
+      197,
+      182,
+      2587
+    ]
+  ],
+  "pairwise": {
+    "background|building": 92.71595023535106,
+    "background|road": 90.62640797657593,
+    "background|water": 90.06217050896791,
+    "background|barren": 87.25817507358575,
+    "background|forest": 85.89686767706365,
+    "background|agriculture": 81.85061770303035,
+    "building|road": 97.68988960950622,
+    "building|water": 98.16994256653689,
+    "building|barren": 96.78079341702318,
+    "building|forest": 98.16664637895572,
+    "building|agriculture": 96.79738298000613,
+    "road|water": 98.46918044183242,
+    "road|barren": 95.63071853155701,
+    "road|forest": 96.71254419627539,
+    "road|agriculture": 96.72423092933403,
+    "water|barren": 93.88129716016526,
+    "water|forest": 95.15960195666126,
+    "water|agriculture": 92.45043418670207,
+    "barren|forest": 94.69046692246381,
+    "barren|agriculture": 90.40938592682312,
+    "forest|agriculture": 91.76722678049987
+  },
+  "n_train_images": 1168,
+  "n_test_images": 501,
+  "n_train_tokens": 58976,
+  "test_tokens_per_class": [
+    3543,
+    3492,
+    3629,
+    3443,
+    3675,
+    3670,
+    3572
+  ]
+}

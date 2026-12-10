@@ -1,0 +1,115 @@
+{
+  "dataset": "loveda",
+  "val_domains": [
+    "Urban",
+    "Rural"
+  ],
+  "tile": 518,
+  "rows": [
+    {
+      "grid": 518,
+      "mode": "nearest",
+      "miou": 100.0,
+      "fg_miou": null,
+      "per_class": {
+        "background": 100.0,
+        "building": 100.0,
+        "road": 100.0,
+        "water": 100.0,
+        "barren": 100.0,
+        "forest": 100.0,
+        "agriculture": 100.0
+      }
+    },
+    {
+      "grid": 37,
+      "mode": "nearest",
+      "miou": 91.11426323492923,
+      "fg_miou": null,
+      "per_class": {
+        "background": 92.22693422772903,
+        "building": 87.24564112388656,
+        "road": 84.31614266336143,
+        "water": 94.9044433211572,
+        "barren": 92.5886382601537,
+        "forest": 89.6683699795071,
+        "agriculture": 96.84967306870954
+      }
+    },
+    {
+      "grid": 37,
+      "mode": "bilinear",
+      "miou": 96.45639764879631,
+      "fg_miou": null,
+      "per_class": {
+        "background": 96.85861785307355,
+        "building": 94.7959993240114,
+        "road": 92.69884162931609,
+        "water": 98.42506222132961,
+        "barren": 97.45864680064138,
+        "forest": 96.07165237180469,
+        "agriculture": 98.88596334139758
+      }
+    },
+    {
+      "grid": 74,
+      "mode": "nearest",
+      "miou": 95.40400259612024,
+      "fg_miou": null,
+      "per_class": {
+        "background": 95.91891381564838,
+        "building": 93.38658797260352,
+        "road": 91.81499198175675,
+        "water": 97.42832895004501,
+        "barren": 96.20568696930356,
+        "forest": 94.66740462647618,
+        "agriculture": 98.4061038570082
+      }
+    },
+    {
+      "grid": 74,
+      "mode": "bilinear",
+      "miou": 98.72475900140147,
+      "fg_miou": null,
+      "per_class": {
+        "background": 98.83082328520467,
+        "building": 98.07023993903948,
+        "road": 97.70546219624634,
+        "water": 99.37262457018946,
+        "barren": 99.01594384914922,
+        "forest": 98.50347488055384,
+        "agriculture": 99.57474428942722
+      }
+    },
+    {
+      "grid": 148,
+      "mode": "nearest",
+      "miou": 97.51454997645796,
+      "fg_miou": null,
+      "per_class": {
+        "background": 97.78400584502523,
+        "building": 96.38573374661553,
+        "road": 95.56880919886393,
+        "water": 98.6267332424231,
+        "barren": 97.96338608366324,
+        "forest": 97.12514498688552,
+        "agriculture": 99.14803673172923
+      }
+    },
+    {
+      "grid": 148,
+      "mode": "bilinear",
+      "miou": 99.4662599355478,
+      "fg_miou": null,
+      "per_class": {
+        "background": 99.51186399435056,
+        "building": 99.26532939267157,
+        "road": 99.04379792925802,
+        "water": 99.712447350972,
+        "barren": 99.56056533547239,
+        "forest": 99.35388778916463,
+        "agriculture": 99.81592775694537
+      }
+    }
+  ]
+}

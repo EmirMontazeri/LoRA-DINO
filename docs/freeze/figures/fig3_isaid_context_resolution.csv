@@ -1,0 +1,61 @@
+model,effect,class,a,b,diff,ci_lo,ci_hi,ordering,n_a,n_b
+probe,resolution,ship,p2_isaid_x2_probe,p2_isaid_c266_probe,8.720217386881508,8.575593739033813,8.864841034729203,all a above all b,3,3
+probe,resolution,store_tank,p2_isaid_x2_probe,p2_isaid_c266_probe,5.5316619873046875,4.386259132777507,6.677064841831868,all a above all b,3,3
+probe,resolution,baseball_diamond,p2_isaid_x2_probe,p2_isaid_c266_probe,-2.7524337768554688,-3.892010425718988,-1.6128571279919495,all a below all b,3,3
+probe,resolution,tennis_court,p2_isaid_x2_probe,p2_isaid_c266_probe,2.784604390462235,2.535453314954154,3.033755465970316,all a above all b,3,3
+probe,resolution,basketball_court,p2_isaid_x2_probe,p2_isaid_c266_probe,2.825098673502602,1.3936537150454953,4.256543631959708,all a above all b,3,3
+probe,resolution,Ground_Track_Field,p2_isaid_x2_probe,p2_isaid_c266_probe,-2.498093922932945,-4.819210551121849,-0.1769772947440411,all a below all b,3,3
+probe,resolution,Bridge,p2_isaid_x2_probe,p2_isaid_c266_probe,1.7818276087443028,-1.540342619213947,5.103997836702552,overlap,3,3
+probe,resolution,Large_Vehicle,p2_isaid_x2_probe,p2_isaid_c266_probe,6.387902577718101,5.982869515706229,6.792935639729974,all a above all b,3,3
+probe,resolution,Small_Vehicle,p2_isaid_x2_probe,p2_isaid_c266_probe,11.17305628458659,10.675262938437665,11.670849630735514,all a above all b,3,3
+probe,resolution,Helicopter,p2_isaid_x2_probe,p2_isaid_c266_probe,5.31632868448893,4.1348211936798185,6.497836175298041,all a above all b,3,3
+probe,resolution,Swimming_pool,p2_isaid_x2_probe,p2_isaid_c266_probe,5.769443511962891,4.046721268418015,7.4921657555077665,all a above all b,3,3
+probe,resolution,Roundabout,p2_isaid_x2_probe,p2_isaid_c266_probe,-0.6864369710286482,-5.021426300993917,3.6485523589366204,overlap,3,3
+probe,resolution,Soccer_ball_field,p2_isaid_x2_probe,p2_isaid_c266_probe,-3.0022188822428433,-4.448723845002095,-1.5557139194835916,all a below all b,3,3
+probe,resolution,plane,p2_isaid_x2_probe,p2_isaid_c266_probe,7.474466959635407,7.397484455255775,7.55144946401504,all a above all b,3,3
+probe,resolution,Harbor,p2_isaid_x2_probe,p2_isaid_c266_probe,9.26484934488932,8.83013383888826,9.699564850890381,all a above all b,3,3
+probe,context,ship,p2_isaid_c266_probe,p2_isaid_probe,-5.010182698567711,-5.155567257118902,-4.86479814001652,all a below all b,3,3
+probe,context,store_tank,p2_isaid_c266_probe,p2_isaid_probe,-1.9984614054362027,-2.8643001262467376,-1.1326226846256677,all a below all b,3,3
+probe,context,baseball_diamond,p2_isaid_c266_probe,p2_isaid_probe,-12.144532521565758,-12.82817817883018,-11.460886864301335,all a below all b,3,3
+probe,context,tennis_court,p2_isaid_c266_probe,p2_isaid_probe,-3.542788187662751,-3.8030784881233117,-3.28249788720219,all a below all b,3,3
+probe,context,basketball_court,p2_isaid_c266_probe,p2_isaid_probe,-1.9197095235188826,-3.2946872521618378,-0.5447317948759274,all a below all b,3,3
+probe,context,Ground_Track_Field,p2_isaid_c266_probe,p2_isaid_probe,-3.997122446695961,-6.467885762473732,-1.5263591309181903,all a below all b,3,3
+probe,context,Bridge,p2_isaid_c266_probe,p2_isaid_probe,-1.2746706008911133,-4.560290824893103,2.010949623110877,overlap,3,3
+probe,context,Large_Vehicle,p2_isaid_c266_probe,p2_isaid_probe,-3.116460164388023,-3.3698479533753103,-2.863072375400736,all a below all b,3,3
+probe,context,Small_Vehicle,p2_isaid_c266_probe,p2_isaid_probe,-1.292284647623699,-1.9980059561100316,-0.5865633391373666,all a below all b,3,3
+probe,context,Helicopter,p2_isaid_c266_probe,p2_isaid_probe,-8.208897908528648,-9.743533281199873,-6.674262535857423,all a below all b,3,3
+probe,context,Swimming_pool,p2_isaid_c266_probe,p2_isaid_probe,-3.8002560933431013,-5.334298871289255,-2.2662133153969473,all a below all b,3,3
+probe,context,Roundabout,p2_isaid_c266_probe,p2_isaid_probe,-8.571784973144531,-13.411193107428197,-3.7323768388608665,all a below all b,3,3
+probe,context,Soccer_ball_field,p2_isaid_c266_probe,p2_isaid_probe,-4.657339731852211,-6.138653767675564,-3.1760256960288586,all a below all b,3,3
+probe,context,plane,p2_isaid_c266_probe,p2_isaid_probe,-2.4635798136393134,-2.619066787719836,-2.3080928395587907,all a below all b,3,3
+probe,context,Harbor,p2_isaid_c266_probe,p2_isaid_probe,-3.2218246459960938,-3.6933932543700925,-2.750256037622095,all a below all b,3,3
+r8,resolution,ship,p2_isaid_x2_r8,p2_isaid_c266_r8,8.144849141438804,7.35219950290675,8.93749877997086,all a above all b,3,3
+r8,resolution,store_tank,p2_isaid_x2_r8,p2_isaid_c266_r8,4.452542622884124,3.436915886374888,5.46816935939336,all a above all b,3,3
+r8,resolution,baseball_diamond,p2_isaid_x2_r8,p2_isaid_c266_r8,0.9729944864908759,0.25773230822019055,1.6882566647615613,all a above all b,3,3
+r8,resolution,tennis_court,p2_isaid_x2_r8,p2_isaid_c266_r8,1.8580703735351562,1.3042535726303928,2.4118871744399195,all a above all b,3,3
+r8,resolution,basketball_court,p2_isaid_x2_r8,p2_isaid_c266_r8,2.5476442972818987,-2.383007190896824,7.478295785460621,overlap,3,3
+r8,resolution,Ground_Track_Field,p2_isaid_x2_r8,p2_isaid_c266_r8,-0.5921490987141951,-3.2763537651977805,2.0920555677693904,overlap,3,3
+r8,resolution,Bridge,p2_isaid_x2_r8,p2_isaid_c266_r8,0.3262545267740862,-5.010439733967944,5.662948787516116,overlap,3,3
+r8,resolution,Large_Vehicle,p2_isaid_x2_r8,p2_isaid_c266_r8,6.73691050211589,5.838884870375535,7.634936133856245,all a above all b,3,3
+r8,resolution,Small_Vehicle,p2_isaid_x2_r8,p2_isaid_c266_r8,11.22404988606771,10.787427764353623,11.660672007781798,all a above all b,3,3
+r8,resolution,Helicopter,p2_isaid_x2_r8,p2_isaid_c266_r8,4.862682342529297,-1.6978960256778945,11.42326071073649,overlap,3,3
+r8,resolution,Swimming_pool,p2_isaid_x2_r8,p2_isaid_c266_r8,4.487149556477867,1.1002428478946351,7.874056265061099,all a above all b,3,3
+r8,resolution,Roundabout,p2_isaid_x2_r8,p2_isaid_c266_r8,2.0801429748535156,-2.6146076386406065,6.774893588347638,overlap,3,3
+r8,resolution,Soccer_ball_field,p2_isaid_x2_r8,p2_isaid_c266_r8,-0.3487955729166572,-1.7750454763197412,1.0774543304864268,overlap,3,3
+r8,resolution,plane,p2_isaid_x2_r8,p2_isaid_c266_r8,6.490142822265625,6.1062974176992215,6.8739882268320285,all a above all b,3,3
+r8,resolution,Harbor,p2_isaid_x2_r8,p2_isaid_c266_r8,8.08261489868164,6.825487152100511,9.33974264526277,all a above all b,3,3
+r8,context,ship,p2_isaid_c266_r8,p2_isaid_r8,-2.7441279093424455,-3.660279911853788,-1.8279759068311028,all a below all b,3,3
+r8,context,store_tank,p2_isaid_c266_r8,p2_isaid_r8,-1.1381632486979214,-3.777568439241431,1.501241941845588,overlap,3,3
+r8,context,baseball_diamond,p2_isaid_c266_r8,p2_isaid_r8,-4.8485260009765625,-6.47963164988418,-3.2174203520689457,all a below all b,3,3
+r8,context,tennis_court,p2_isaid_c266_r8,p2_isaid_r8,-0.9265238444010464,-1.5124622480974703,-0.3405854407046225,all a below all b,3,3
+r8,context,basketball_court,p2_isaid_c266_r8,p2_isaid_r8,1.0078633626302107,-3.1337055871552764,5.149432312415698,overlap,3,3
+r8,context,Ground_Track_Field,p2_isaid_c266_r8,p2_isaid_r8,-5.062187194824219,-7.02304319855845,-3.1013311910899874,all a below all b,3,3
+r8,context,Bridge,p2_isaid_c266_r8,p2_isaid_r8,-4.91143480936686,-8.71635958431936,-1.1065100344143586,all a below all b,3,3
+r8,context,Large_Vehicle,p2_isaid_c266_r8,p2_isaid_r8,-1.721430460611984,-2.6320046397386294,-0.8108562814853385,all a below all b,3,3
+r8,context,Small_Vehicle,p2_isaid_c266_r8,p2_isaid_r8,-2.146909077962242,-2.5330350843303924,-1.7607830715940915,all a below all b,3,3
+r8,context,Helicopter,p2_isaid_c266_r8,p2_isaid_r8,-4.1423823038736955,-7.523627223491059,-0.7611373842563323,all a below all b,3,3
+r8,context,Swimming_pool,p2_isaid_c266_r8,p2_isaid_r8,-1.8802719116210938,-5.788676960080545,2.0281331368383584,overlap,3,3
+r8,context,Roundabout,p2_isaid_c266_r8,p2_isaid_r8,-9.40767033894857,-16.497292552704597,-2.3180481251925444,all a below all b,3,3
+r8,context,Soccer_ball_field,p2_isaid_c266_r8,p2_isaid_r8,-2.475062052408859,-3.8887805386118073,-1.0613435662059105,all a below all b,3,3
+r8,context,plane,p2_isaid_c266_r8,p2_isaid_r8,-2.085390726725251,-2.4680589725106454,-1.7027224809398565,all a below all b,3,3
+r8,context,Harbor,p2_isaid_c266_r8,p2_isaid_r8,-2.1330108642578125,-3.3383624312640543,-0.9276592972515707,all a below all b,3,3

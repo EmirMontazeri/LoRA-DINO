@@ -1,0 +1,7 @@
+{
+  "run": "p2_b8_vits_probe_s0",
+  "commit": "8260c42",
+  "ckpt": "last",
+  "val_final_miou": 47.61136472225189,
+  "files": 1796
+}

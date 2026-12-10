@@ -1,0 +1,94 @@
+{
+  "tag": "lora_r8_s0 (rank 8)",
+  "n_per_class": 12000,
+  "purity": 0.9,
+  "balanced_acc": 0.9825,
+  "confusion": [
+    [
+      3451,
+      97,
+      16,
+      0,
+      14,
+      22,
+      0
+    ],
+    [
+      103,
+      3484,
+      3,
+      0,
+      0,
+      10,
+      0
+    ],
+    [
+      20,
+      11,
+      3554,
+      0,
+      4,
+      9,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      3593,
+      0,
+      7,
+      0
+    ],
+    [
+      12,
+      2,
+      3,
+      0,
+      3556,
+      27,
+      0
+    ],
+    [
+      22,
+      5,
+      8,
+      6,
+      23,
+      3533,
+      3
+    ],
+    [
+      5,
+      2,
+      2,
+      0,
+      0,
+      3,
+      3588
+    ]
+  ],
+  "pairwise": {
+    "background|building": 97.11111111111111,
+    "background|road": 99.52777777777779,
+    "background|water": 100.0,
+    "background|barren": 99.625,
+    "background|forest": 99.43055555555556,
+    "background|agriculture": 99.93055555555556,
+    "building|road": 99.8888888888889,
+    "building|water": 100.0,
+    "building|barren": 99.97222222222221,
+    "building|forest": 99.76388888888889,
+    "building|agriculture": 99.95833333333334,
+    "road|water": 99.98611111111111,
+    "road|barren": 99.91666666666667,
+    "road|forest": 99.68055555555554,
+    "road|agriculture": 99.95833333333334,
+    "water|barren": 99.97222222222221,
+    "water|forest": 99.86111111111111,
+    "water|agriculture": 100.0,
+    "barren|forest": 99.44444444444444,
+    "barren|agriculture": 100.0,
+    "forest|agriculture": 99.90277777777777
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "commit": "bedc1ed",
+  "peak_vram_gb": 4.11698176,
+  "best_miou": 60.39339303970337,
+  "best_epoch": 14,
+  "oa": 98.80750179290771,
+  "per_class": {
+    "background": 98.89326477050781,
+    "ship": 63.45393753051758,
+    "store_tank": 68.74554443359375,
+    "baseball_diamond": 71.3897933959961,
+    "tennis_court": 86.49571228027344,
+    "basketball_court": 61.414920806884766,
+    "Ground_Track_Field": 53.594337463378906,
+    "Bridge": 24.603504180908203,
+    "Large_Vehicle": 56.081783294677734,
+    "Small_Vehicle": 39.688228607177734,
+    "Helicopter": 38.386207580566406,
+    "Swimming_pool": 46.2298469543457,
+    "Roundabout": 59.7984733581543,
+    "Soccer_ball_field": 72.40888214111328,
+    "plane": 77.05288696289062,
+    "Harbor": 48.05699157714844
+  },
+  "final_miou": 60.26114225387573,
+  "final_oa": 98.8103985786438,
+  "final_per_class": {
+    "background": 98.89476776123047,
+    "ship": 63.471370697021484,
+    "store_tank": 68.83151245117188,
+    "baseball_diamond": 71.4018325805664,
+    "tennis_court": 86.49198150634766,
+    "basketball_court": 62.01742172241211,
+    "Ground_Track_Field": 53.36293029785156,
+    "Bridge": 24.856185913085938,
+    "Large_Vehicle": 56.30780029296875,
+    "Small_Vehicle": 39.164024353027344,
+    "Helicopter": 37.893218994140625,
+    "Swimming_pool": 44.85688018798828,
+    "Roundabout": 59.253414154052734,
+    "Soccer_ball_field": 72.66661071777344,
+    "plane": 77.0421142578125,
+    "Harbor": 47.66621398925781
+  },
+  "lora": {
+    "rank": 8,
+    "alpha": 8.0,
+    "targets": [
+      "query",
+      "value"
+    ],
+    "lr": 0.0002
+  },
+  "args": {
+    "root": "D:\\Userfiles\\documents\\cvpr\\datasets\\isaid",
+    "epochs": 16,
+    "batch": 32,
+    "crop": 266,
+    "lr": 0.002,
+    "workers": 4,
+    "out": "runs/p2_isaid_c266_r8_s0",
+    "eval_every": 1,
+    "val_subset": 0,
+    "seed": 0,
+    "lora_rank": 8,
+    "lora_alpha": 8.0,
+    "lora_lr": null,
+    "lora_targets": [
+      "query",
+      "value"
+    ],
+    "train_domains": [
+      "Urban",
+      "Rural"
+    ],
+    "val_domains": [
+      "Urban",
+      "Rural"
+    ],
+    "lora_layers": "all",
+    "train_frac": 1.0,
+    "lovasz": 0.0,
+    "full_ft": false,
+    "backbone": "facebook/dinov2-with-registers-base",
+    "backbone_lr": 1e-05,
+    "head_layers": null,
+    "dataset": "isaid",
+    "npy_root": "D:\\Userfiles\\documents\\cvpr\\datasets\\isaid_npy",
+    "eval_protocol": "once",
+    "input_scale": 1,
+    "epoch_crop": 518,
+    "subset_seed": null
+  }
+}

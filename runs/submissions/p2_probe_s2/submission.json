@@ -1,0 +1,7 @@
+{
+  "run": "p2_probe_s2",
+  "commit": "09df13c",
+  "ckpt": "last",
+  "val_final_miou": 48.732584714889526,
+  "files": 1796
+}

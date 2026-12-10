@@ -1,0 +1,119 @@
+{
+  "tag": "p2_lora_r8_s0/last.pt (rank 8, epoch 30)",
+  "split": "Val",
+  "ckpt": "last",
+  "n_per_class": 12000,
+  "purity": 0.9,
+  "per_tile": 8,
+  "max_tiles": 0,
+  "images_per_class": [
+    1622,
+    1048,
+    1138,
+    1383,
+    710,
+    1167,
+    1263
+  ],
+  "balanced_acc": 0.7791603993917215,
+  "confusion": [
+    [
+      1773,
+      210,
+      218,
+      229,
+      295,
+      396,
+      422
+    ],
+    [
+      172,
+      3200,
+      33,
+      15,
+      27,
+      16,
+      29
+    ],
+    [
+      277,
+      38,
+      3129,
+      6,
+      107,
+      55,
+      17
+    ],
+    [
+      159,
+      23,
+      7,
+      2967,
+      78,
+      78,
+      131
+    ],
+    [
+      294,
+      31,
+      61,
+      105,
+      2896,
+      83,
+      205
+    ],
+    [
+      317,
+      13,
+      49,
+      76,
+      99,
+      2979,
+      137
+    ],
+    [
+      455,
+      32,
+      25,
+      138,
+      195,
+      178,
+      2549
+    ]
+  ],
+  "pairwise": {
+    "background|building": 92.86037130472651,
+    "background|road": 90.70673434053946,
+    "background|water": 89.40849440371966,
+    "background|barren": 87.37598138323915,
+    "background|forest": 85.78299229166619,
+    "background|agriculture": 81.77982688448651,
+    "building|road": 97.55561821106986,
+    "building|water": 98.31353454175496,
+    "building|barren": 96.52876545807327,
+    "building|forest": 98.23684966181946,
+    "building|agriculture": 96.995596397589,
+    "road|water": 98.50269079230489,
+    "road|barren": 95.53789484931477,
+    "road|forest": 96.765808732711,
+    "road|agriculture": 96.87908573371716,
+    "water|barren": 93.7817676010282,
+    "water|forest": 94.26895466139487,
+    "water|agriculture": 91.87636338917693,
+    "barren|forest": 94.84018239448369,
+    "barren|agriculture": 90.47976704679633,
+    "forest|agriculture": 91.65337578684958
+  },
+  "n_train_images": 1168,
+  "n_test_images": 501,
+  "n_train_tokens": 58976,
+  "test_tokens_per_class": [
+    3543,
+    3492,
+    3629,
+    3443,
+    3675,
+    3670,
+    3572
+  ]
+}

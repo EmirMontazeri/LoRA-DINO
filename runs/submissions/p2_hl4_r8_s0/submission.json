@@ -1,0 +1,7 @@
+{
+  "run": "p2_hl4_r8_s0",
+  "commit": "8260c42",
+  "ckpt": "last",
+  "val_final_miou": 53.1755805015564,
+  "files": 1796
+}

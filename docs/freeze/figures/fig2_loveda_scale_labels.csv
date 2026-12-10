@@ -1,0 +1,53 @@
+panel,series,x,run,miou
+backbone,probe,ViT-S,p2_b8_vits_probe_s0,48.38992655277252
+backbone,probe,ViT-B,p2_b8_vitb_probe_s0,50.74492692947388
+backbone,probe,ViT-L,p2_b8_vitl_probe_s0,51.412153244018555
+backbone,r32,ViT-S,p2_b8_vits_r32_s0,51.31784677505493
+backbone,r32,ViT-S,p2_b8_vits_r32_s1,51.36483311653137
+backbone,r32,ViT-S,p2_b8_vits_r32_s2,51.13139748573303
+backbone,r32,ViT-B,p2_b8_vitb_r32_s0,52.58297324180603
+backbone,r32,ViT-B,p2_b8_vitb_r32_s1,52.43746638298035
+backbone,r32,ViT-B,p2_b8_vitb_r32_s2,52.166515588760376
+backbone,r32,ViT-L,p2_b8_vitl_r32_s0,54.33490872383118
+backbone,r32,ViT-L,p2_b8_vitl_r32_s1,54.36968207359314
+backbone,r32,ViT-L,p2_b8_vitl_r32_s2,54.279255867004395
+labels,r1 chain 0,5,p2n_data05_r1_s0,46.871694922447205
+labels,r1 chain 0,10,p2n_data10_r1_s0,50.133758783340454
+labels,r1 chain 0,25,p2n_data25_r1_s0,51.07554793357849
+labels,r1 chain 0,50,p2n_data50_r1_s0,51.95426344871521
+labels,r1 chain 0,100,p2_lora_r1_s0,52.125757932662964
+labels,r1 chain 1,5,p2n_data05_r1_s1,50.09682774543762
+labels,r1 chain 1,10,p2n_data10_r1_s1,50.70089101791382
+labels,r1 chain 1,25,p2n_data25_r1_s1,51.863569021224976
+labels,r1 chain 1,50,p2n_data50_r1_s1,52.837783098220825
+labels,r1 chain 1,100,p2_lora_r1_s1,52.994364500045776
+labels,r1 chain 2,5,p2n_data05_r1_s2,49.79062080383301
+labels,r1 chain 2,10,p2n_data10_r1_s2,52.0954966545105
+labels,r1 chain 2,25,p2n_data25_r1_s2,50.326699018478394
+labels,r1 chain 2,50,p2n_data50_r1_s2,51.88646912574768
+labels,r1 chain 2,100,p2_lora_r1_s2,52.689129114151
+labels,r1 mean,5,,48.91971449057261
+labels,r1 mean,10,,50.97671548525492
+labels,r1 mean,25,,51.088605324427284
+labels,r1 mean,50,,52.22617189089457
+labels,r1 mean,100,,52.60308384895325
+labels,r32 chain 0,5,p2n_data05_r32_s0,45.83010375499725
+labels,r32 chain 0,10,p2n_data10_r32_s0,50.28247833251953
+labels,r32 chain 0,25,p2n_data25_r32_s0,51.41872763633728
+labels,r32 chain 0,50,p2n_data50_r32_s0,51.93978548049927
+labels,r32 chain 0,100,p2_lora_r32_s0,53.190261125564575
+labels,r32 chain 1,5,p2n_data05_r32_s1,49.60409998893738
+labels,r32 chain 1,10,p2n_data10_r32_s1,50.172096490859985
+labels,r32 chain 1,25,p2n_data25_r32_s1,51.142823696136475
+labels,r32 chain 1,50,p2n_data50_r32_s1,52.054738998413086
+labels,r32 chain 1,100,p2_lora_r32_s1,52.44177579879761
+labels,r32 chain 2,5,p2n_data05_r32_s2,51.46862864494324
+labels,r32 chain 2,10,p2n_data10_r32_s2,52.74534821510315
+labels,r32 chain 2,25,p2n_data25_r32_s2,51.61423683166504
+labels,r32 chain 2,50,p2n_data50_r32_s2,52.382951974868774
+labels,r32 chain 2,100,p2_lora_r32_s2,52.717649936676025
+labels,r32 mean,5,,48.967610796292625
+labels,r32 mean,10,,51.06664101282755
+labels,r32 mean,25,,51.391929388046265
+labels,r32 mean,50,,52.12582548459371
+labels,r32 mean,100,,52.783228953679405
