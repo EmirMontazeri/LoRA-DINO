@@ -1,0 +1,147 @@
+{
+  "columns": [
+    "image",
+    "gt",
+    "p2_isaid_probe_s0",
+    "p2_isaid_r32_s0",
+    "p2_isaid_fullft_s0"
+  ],
+  "labels": [
+    "Image",
+    "Ground truth",
+    "Frozen probe",
+    "LoRA r32",
+    "Full FT"
+  ],
+  "rows": [
+    {
+      "image": "runs\\qualitative\\isaid\\panels\\isaid_small_vehicle_image.png",
+      "gt": "runs\\qualitative\\isaid\\panels\\isaid_small_vehicle_gt.png",
+      "p2_isaid_probe_s0": "runs\\qualitative\\isaid\\panels\\isaid_small_vehicle_p2_isaid_probe_s0.png",
+      "p2_isaid_r32_s0": "runs\\qualitative\\isaid\\panels\\isaid_small_vehicle_p2_isaid_r32_s0.png",
+      "p2_isaid_fullft_s0": "runs\\qualitative\\isaid\\panels\\isaid_small_vehicle_p2_isaid_fullft_s0.png"
+    },
+    {
+      "image": "runs\\qualitative\\isaid\\panels\\isaid_field_scale_image.png",
+      "gt": "runs\\qualitative\\isaid\\panels\\isaid_field_scale_gt.png",
+      "p2_isaid_probe_s0": "runs\\qualitative\\isaid\\panels\\isaid_field_scale_p2_isaid_probe_s0.png",
+      "p2_isaid_r32_s0": "runs\\qualitative\\isaid\\panels\\isaid_field_scale_p2_isaid_r32_s0.png",
+      "p2_isaid_fullft_s0": "runs\\qualitative\\isaid\\panels\\isaid_field_scale_p2_isaid_fullft_s0.png"
+    },
+    {
+      "image": "runs\\qualitative\\isaid\\panels\\isaid_large_vehicle_image.png",
+      "gt": "runs\\qualitative\\isaid\\panels\\isaid_large_vehicle_gt.png",
+      "p2_isaid_probe_s0": "runs\\qualitative\\isaid\\panels\\isaid_large_vehicle_p2_isaid_probe_s0.png",
+      "p2_isaid_r32_s0": "runs\\qualitative\\isaid\\panels\\isaid_large_vehicle_p2_isaid_r32_s0.png",
+      "p2_isaid_fullft_s0": "runs\\qualitative\\isaid\\panels\\isaid_large_vehicle_p2_isaid_fullft_s0.png"
+    },
+    {
+      "image": "runs\\qualitative\\isaid\\panels\\isaid_plane_image.png",
+      "gt": "runs\\qualitative\\isaid\\panels\\isaid_plane_gt.png",
+      "p2_isaid_probe_s0": "runs\\qualitative\\isaid\\panels\\isaid_plane_p2_isaid_probe_s0.png",
+      "p2_isaid_r32_s0": "runs\\qualitative\\isaid\\panels\\isaid_plane_p2_isaid_r32_s0.png",
+      "p2_isaid_fullft_s0": "runs\\qualitative\\isaid\\panels\\isaid_plane_p2_isaid_fullft_s0.png"
+    },
+    {
+      "image": "runs\\qualitative\\isaid\\panels\\isaid_harbor_image.png",
+      "gt": "runs\\qualitative\\isaid\\panels\\isaid_harbor_gt.png",
+      "p2_isaid_probe_s0": "runs\\qualitative\\isaid\\panels\\isaid_harbor_p2_isaid_probe_s0.png",
+      "p2_isaid_r32_s0": "runs\\qualitative\\isaid\\panels\\isaid_harbor_p2_isaid_r32_s0.png",
+      "p2_isaid_fullft_s0": "runs\\qualitative\\isaid\\panels\\isaid_harbor_p2_isaid_fullft_s0.png"
+    },
+    {
+      "image": "runs\\qualitative\\isaid\\panels\\isaid_bridge_image.png",
+      "gt": "runs\\qualitative\\isaid\\panels\\isaid_bridge_gt.png",
+      "p2_isaid_probe_s0": "runs\\qualitative\\isaid\\panels\\isaid_bridge_p2_isaid_probe_s0.png",
+      "p2_isaid_r32_s0": "runs\\qualitative\\isaid\\panels\\isaid_bridge_p2_isaid_r32_s0.png",
+      "p2_isaid_fullft_s0": "runs\\qualitative\\isaid\\panels\\isaid_bridge_p2_isaid_fullft_s0.png"
+    }
+  ],
+  "palette": {
+    "background": [
+      0,
+      0,
+      0
+    ],
+    "ship": [
+      31,
+      119,
+      180
+    ],
+    "store_tank": [
+      255,
+      127,
+      14
+    ],
+    "baseball_diamond": [
+      44,
+      160,
+      44
+    ],
+    "tennis_court": [
+      214,
+      39,
+      40
+    ],
+    "basketball_court": [
+      148,
+      103,
+      189
+    ],
+    "Ground_Track_Field": [
+      140,
+      86,
+      75
+    ],
+    "Bridge": [
+      227,
+      119,
+      194
+    ],
+    "Large_Vehicle": [
+      188,
+      189,
+      34
+    ],
+    "Small_Vehicle": [
+      255,
+      255,
+      0
+    ],
+    "Helicopter": [
+      23,
+      190,
+      207
+    ],
+    "Swimming_pool": [
+      174,
+      199,
+      232
+    ],
+    "Roundabout": [
+      255,
+      152,
+      150
+    ],
+    "Soccer_ball_field": [
+      152,
+      223,
+      138
+    ],
+    "plane": [
+      197,
+      176,
+      213
+    ],
+    "Harbor": [
+      255,
+      187,
+      120
+    ]
+  },
+  "ignore_colour": [
+    128,
+    128,
+    128
+  ]
+}

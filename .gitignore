@@ -49,3 +49,5 @@ docs/**/*.tex
 /runs/qualitative/*/*
 !/runs/qualitative/*/selection.json
 !/runs/qualitative/*/panels.json
+!/runs/qualitative/*/selection_supplement.json
+!/runs/qualitative/*/panels_supplement.json

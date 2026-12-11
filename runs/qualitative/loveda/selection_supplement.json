@@ -1,0 +1,101 @@
+{
+  "dataset": "loveda",
+  "rule": "LoveDA Val, three images per domain: among images in which at least 3 classes each cover >= 5% of the labelled pixels, the images at the lower quartile, median and upper quartile of the per-image mIoU gain of the second run over the first (position floor(q * (n - 1)) of the list sorted by gain, then file name); the median is the main set's pick.",
+  "runs": [
+    "p2_probe_s0",
+    "p2_lora_r32_s0",
+    "p2_fullft_lr1e5"
+  ],
+  "labels": [
+    "Frozen probe",
+    "LoRA r32",
+    "Full FT"
+  ],
+  "examples": [
+    {
+      "example": "loveda_urban_q25",
+      "image_index": 553,
+      "image": "4067.png",
+      "domain": "Urban",
+      "quantile": 0.25,
+      "eligible_in_domain": 604,
+      "gain": 2.7983038542298573,
+      "per_image_miou": [
+        33.66047733737168,
+        36.45878119160154,
+        37.27913996432208
+      ]
+    },
+    {
+      "example": "loveda_urban_q50",
+      "image_index": 110,
+      "image": "3624.png",
+      "domain": "Urban",
+      "quantile": 0.5,
+      "eligible_in_domain": 604,
+      "gain": 6.734174273895533,
+      "per_image_miou": [
+        39.5290611785838,
+        46.263235452479336,
+        49.783428172824806
+      ]
+    },
+    {
+      "example": "loveda_urban_q75",
+      "image_index": 354,
+      "image": "3868.png",
+      "domain": "Urban",
+      "quantile": 0.75,
+      "eligible_in_domain": 604,
+      "gain": 11.097954428696319,
+      "per_image_miou": [
+        56.84268040808288,
+        67.9406348367792,
+        43.614314273372685
+      ]
+    },
+    {
+      "example": "loveda_rural_q25",
+      "image_index": 1175,
+      "image": "3020.png",
+      "domain": "Rural",
+      "quantile": 0.25,
+      "eligible_in_domain": 611,
+      "gain": 1.3701575974470686,
+      "per_image_miou": [
+        43.47486672603384,
+        44.84502432348091,
+        46.394376379778244
+      ]
+    },
+    {
+      "example": "loveda_rural_q50",
+      "image_index": 1074,
+      "image": "2919.png",
+      "domain": "Rural",
+      "quantile": 0.5,
+      "eligible_in_domain": 611,
+      "gain": 4.610764294891261,
+      "per_image_miou": [
+        51.22133440712714,
+        55.8320987020184,
+        56.02098730526133
+      ]
+    },
+    {
+      "example": "loveda_rural_q75",
+      "image_index": 856,
+      "image": "2701.png",
+      "domain": "Rural",
+      "quantile": 0.75,
+      "eligible_in_domain": 611,
+      "gain": 10.201094136528411,
+      "per_image_miou": [
+        39.0342882654727,
+        49.235382402001115,
+        51.96138912042746
+      ]
+    }
+  ],
+  "set": "supplement"
+}

@@ -1,0 +1,95 @@
+{
+  "dataset": "isaid",
+  "rule": "iSAID val, six tiles of the 518 px evaluation grid: the two main tiles (the most Small_Vehicle pixels; the most pixels of the field-scale classes baseball_diamond, Ground_Track_Field, Roundabout, Soccer_ball_field), then the tile with the most pixels of each of Large_Vehicle, plane, Harbor, Bridge, skipping tiles already chosen; ground truth only, pixels counted once.",
+  "runs": [
+    "p2_isaid_probe_s0",
+    "p2_isaid_r32_s0",
+    "p2_isaid_fullft_s0"
+  ],
+  "labels": [
+    "Frozen probe",
+    "LoRA r32",
+    "Full FT"
+  ],
+  "examples": [
+    {
+      "example": "isaid_small_vehicle",
+      "tile_index": 6490,
+      "image": "P1478.png",
+      "y": 489,
+      "x": 906,
+      "criterion_pixels": 127226,
+      "tile_accuracy": [
+        74.19927138774902,
+        81.90567766807965,
+        85.44039509383028
+      ]
+    },
+    {
+      "example": "isaid_field_scale",
+      "tile_index": 6216,
+      "image": "P1456.png",
+      "y": 997,
+      "x": 2480,
+      "criterion_pixels": 247504,
+      "tile_accuracy": [
+        89.62158187342426,
+        99.36283858038658,
+        99.82060895985519
+      ]
+    },
+    {
+      "example": "isaid_large_vehicle",
+      "tile_index": 22,
+      "image": "P0007.png",
+      "y": 1214,
+      "x": 486,
+      "criterion_pixels": 93883,
+      "tile_accuracy": [
+        82.58566597400481,
+        87.60593651957788,
+        88.47481970419264
+      ]
+    },
+    {
+      "example": "isaid_plane",
+      "tile_index": 2810,
+      "image": "P1147.png",
+      "y": 1972,
+      "x": 462,
+      "criterion_pixels": 56797,
+      "tile_accuracy": [
+        93.64391524634932,
+        95.83168690673762,
+        95.66792234135033
+      ]
+    },
+    {
+      "example": "isaid_harbor",
+      "tile_index": 13640,
+      "image": "P2789.png",
+      "y": 2984,
+      "x": 1034,
+      "criterion_pixels": 136794,
+      "tile_accuracy": [
+        41.7915617496079,
+        43.911048496005044,
+        43.929340063592385
+      ]
+    },
+    {
+      "example": "isaid_bridge",
+      "tile_index": 6330,
+      "image": "P1471.png",
+      "y": 2516,
+      "x": 0,
+      "criterion_pixels": 65064,
+      "tile_accuracy": [
+        74.03321689035975,
+        74.22626708340994,
+        73.44142611999754
+      ]
+    }
+  ],
+  "set": "supplement"
+}
