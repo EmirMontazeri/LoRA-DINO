@@ -8,6 +8,10 @@ that dominates IoU for rare classes.
 
 Used as `CE + weight * Lovasz`; the pure-Lovász objective is unstable early in
 training, which is why the combination is standard.
+
+lovasz_grad and _lovasz_softmax_flat are modified from
+https://github.com/bermanmaxim/LovaszSoftmax/blob/master/pytorch/lovasz_losses.py
+(Maxim Berman 2018, ESAT-PSI, KU Leuven; MIT License).
 """
 import torch
 import torch.nn as nn
