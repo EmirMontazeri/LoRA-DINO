@@ -68,8 +68,14 @@ from lora_dino.train_v2 import build_model
 from predict_loveda import predict_image        # scripts/ is on sys.path when run as a script
 
 TOL_RUN = 0.05        # stage 1: summed matrices vs the mIoU stored in last.pt
-TOL_MOVED = 1e-3      # stage 3 (LoveDA): share of an image's pixels that may change cell
+TOL_MOVED = 5e-3      # stage 3 (LoveDA): share of an image's pixels that may change cell.
+                      # The render runs the image's 4 tiles as one batch, stage 1 ran batches
+                      # of 32 tiles; bf16 rounding differs between the two and flips pixels whose
+                      # top two logits nearly tie (0.15% of one image in the supplementary set).
+                      # A wrong image or checkpoint moves far more.  Every value is recorded in
+                      # panels*.json ("checks").
 TOL_TILE_ACC = 0.1    # stage 3 (iSAID): tile accuracy difference, percentage points
+CHECKS = []           # stage 3 agreement with stage 1, one entry per rendered prediction
 MIN_SHARE, MIN_CLASSES = 0.05, 3
 FIELD_CLASSES = ["baseball_diamond", "Ground_Track_Field", "Roundabout", "Soccer_ball_field"]
 SUPP_QUANTILES = (0.25, 0.5, 0.75)                               # --set supplement, LoveDA
@@ -316,6 +322,8 @@ def render_loveda(pick, ds, models, cfg, stats, palette, out, dev):
         pred = predict_image(model, img, cfg.get("crop", 518), dev).astype(np.int64)
         cm = np.bincount(gt[keep] * n + pred[keep], minlength=n * n).reshape(n, n)
         moved = np.abs(cm - stats[r]["cm"][pick["image_index"]]).sum() / 2 / keep.sum()
+        CHECKS.append({"example": pick["example"], "run": name, "pixels_moved_pct": float(100 * moved)})
+        print(f"    {name} on {img_p.name}: {moved:.4%} of pixels differ from stage 1")
         if moved > TOL_MOVED:
             raise SystemExit(f"{name} on {img_p.name}: {moved:.4%} of pixels differ from stage 1")
         files[name] = out / "panels" / f"{pick['example']}_{name}.png"
@@ -353,6 +361,8 @@ def render_isaid(pick, ds_owned, ds_full, models, stats, palette, out, dev):
             pred = model(x_in[None].to(dev)).argmax(1)[0].cpu().numpy().astype(np.int64)
         acc = 100 * (pred[keep] == owned[keep]).mean()
         ref = 100 * stats[r]["correct"][k] / max(stats[r]["scored"][k], 1)
+        CHECKS.append({"example": pick["example"], "run": name, "tile_accuracy_diff": float(acc - ref)})
+        print(f"    {name} on tile {k}: accuracy {acc:.2f} vs stage 1 {ref:.2f}")
         if abs(acc - ref) > TOL_TILE_ACC:
             raise SystemExit(f"{name} on tile {k}: accuracy {acc:.2f} vs stage 1 {ref:.2f}")
         rgb = colourise(pred, palette, isa.IGNORE_INDEX)
@@ -480,7 +490,7 @@ def main():
         {"columns": columns, "labels": labels,
          "rows": [{k: str(v) for k, v in r.items()} for r in rows],
          "palette": {c: list(col) for c, col in zip(classes, palette)},
-         "ignore_colour": list(IGNORE_COLOUR)}, indent=2))
+         "ignore_colour": list(IGNORE_COLOUR), "checks": CHECKS}, indent=2))
     print(f"wrote {out / f'preview{suffix}.png'}, {out / f'legend{suffix}.png'}, "
           f"{len(rows) * len(columns)} panels")
 
