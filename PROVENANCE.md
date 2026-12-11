@@ -248,6 +248,7 @@ Design changes beyond the protocol, each needed for the result to be valid:
 - The epoch times in `train.log` are not used: each includes a validation pass and the data loader, and one
   configuration differs by up to ~10% between sessions.
 - Power-limit benchmark (2026-12-04): the same workload as `bench_efficiency.py`, run continuously (60 s warm-up, 300 s training, 60 s inference, 60 s cool-down between runs) while `nvidia-smi` is read every 0.5 s; energy = mean power x wall time. Settings in each JSON's `note`: Xtreme Tuner power target 65% and 100%, temperature target 65 C and 83 C (never reached: peaks 59 and 76 C), fixed fan speed. Both records say `44bc0ce-dirty`; the only edited file was `.gitignore` (listed in the JSON). Earlier runs the same day with the first version of the script overwrote one another and were discarded.
+- Memory hot-spot temperature (HWiNFO, read on screen, not logged): about 89 C at the default power limit with automatic fan control, which prompted the lower limit and fixed fan speeds; at most 68 C with the settings above.
 
 ## Qualitative figure, Fig. 4 (protocol 2)
 
