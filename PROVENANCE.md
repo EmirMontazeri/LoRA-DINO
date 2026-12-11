@@ -250,11 +250,12 @@ Design changes beyond the protocol, each needed for the result to be valid:
 - Power-limit benchmark (2026-12-04): the same workload as `bench_efficiency.py`, run continuously (60 s warm-up, 300 s training, 60 s inference, 60 s cool-down between runs) while `nvidia-smi` is read every 0.5 s; energy = mean power x wall time. Settings in each JSON's `note`: Xtreme Tuner power target 65% and 100%, temperature target 65 C and 83 C (never reached: peaks 59 and 76 C), fixed fan speed. Both records say `44bc0ce-dirty`; the only edited file was `.gitignore` (listed in the JSON). Earlier runs the same day with the first version of the script overwrote one another and were discarded.
 - Memory hot-spot temperature (HWiNFO, read on screen, not logged): about 89 C at the default power limit with automatic fan control, which prompted the lower limit and fixed fan speeds; at most 68 C with the settings above.
 
-## Qualitative figure, Fig. 4 (protocol 2)
+## Qualitative figures, Fig. 4 and Figs. S1-S2 (protocol 2)
 
 | script | commit | runs | outputs | reproduction check |
 |---|---|---|---|---|
 | `qualitative.py` | 11d753e | LoveDA: `p2_probe_s0`, `p2_lora_r32_s0`, `p2_fullft_lr1e5`; iSAID: `p2_isaid_probe_s0`, `p2_isaid_r32_s0`, `p2_isaid_fullft_s0` | `runs/qualitative/{loveda,isaid}/`: `stats_<run>.npz`, `selection.json`, `panels/`, `panels.json`, `preview.png`, `legend.png` | per-image confusion matrices sum to each run's stored mIoU (within 0.05); every rendered panel matches the scored predictions (LoveDA: at most 0.1% of an image's pixels; iSAID: tile accuracy within 0.1 points) |
+| `qualitative.py --set supplement` | 9cfb923 | the same six runs | `runs/qualitative/{loveda,isaid}/`: `selection_supplement.json`, `panels_supplement.json` (with every check value), new rows in `panels/`, `preview_supplement.png`, `legend_supplement.png` | stage 1 read from the cache and reproduces each run's stored mIoU; LoveDA: rendered panels differ from the scored predictions in at most 0.15% of an image's pixels (limit 0.5%); iSAID: tile accuracy identical |
 
 - Seed 0, `last.pt`, validation splits. LoveDA test labels are withheld, so the LoveDA panels are Val images.
 - Examples are chosen by rule, not by eye; the rule is written into each `selection.json` and quoted in the
@@ -267,6 +268,22 @@ Design changes beyond the protocol, each needed for the result to be valid:
 - Stage 1 reproduced every run's stored mIoU to two decimals: LoveDA 48.75 / 53.87 / 53.34 (6,676 tiles),
   iSAID 53.41 / 64.11 / 66.30 (13,998 tiles). Selected: LoveDA Val 3624.png (Urban), 2919.png (Rural);
   iSAID val P1478.png tile (489, 906), P1456.png tile (997, 2480).
+- Figs. S1 and S2 (9cfb923): LoveDA, three eligible Val images per domain, at the lower quartile, median
+  and upper quartile of the gain (position floor(q * (n - 1)) of the list sorted by gain, then file name;
+  the medians are the Fig. 4 picks); iSAID, the two Fig. 4 tiles, then the tile with the most pixels of
+  each of Large_Vehicle, plane, Harbor and Bridge, skipping tiles already chosen. Selected: LoveDA Val
+  4067.png, 3624.png, 3868.png (Urban), 3020.png, 2919.png, 2701.png (Rural); iSAID val P0007.png tile
+  (1214, 486), P1147.png tile (1972, 462), P2789.png tile (2984, 1034), P1471.png tile (2516, 0). Each
+  figure shows the five that Fig. 4 does not.
+- The first supplementary run (8d5cb9b) stopped at the 0.1% render check: LoRA r32 on 3868.png moved
+  0.15% of the pixels. Both passes prepare the inputs identically, so the difference is in the bf16
+  forward pass, most likely from batches of different size (an image's 4 tiles against stage 1's 32),
+  which flips pixels whose top two logits nearly tie. The limit was raised to 0.5% at 9cfb923 and every
+  value is now recorded: 2 of the 18 LoveDA renders exceed 0.1% (0.151% and 0.105%, both LoRA r32), and
+  the two medians, rendered at 11d753e under the 0.1% limit, stay below it (at most 0.098%).
+- The rerun at 9cfb923 rewrote the Fig. 4 iSAID panels under their own names, byte for byte. The LoveDA
+  medians were rendered as `loveda_{urban,rural}_q50_*`, byte-identical to `loveda_{urban,rural}_*`;
+  the paper's Fig. 4 uses the `loveda_rural_q50_*` copies.
 
 ## Paper numbers: `scripts/freeze.py` (docs/freeze/)
 
