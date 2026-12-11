@@ -30,6 +30,18 @@ One command per dataset; three stages:
      figure), a preview grid and a legend (<out>/preview.png, <out>/legend.png),
      and <out>/panels.json listing the files.
 
+--set supplement selects a larger set by the same kind of rule, for the
+supplementary figures, and writes selection_supplement.json,
+panels_supplement.json, preview_supplement.png and legend_supplement.png next
+to the main files, which it leaves untouched (stage 1 is read from the cache):
+  LoveDA, three images per domain: among the same eligible images, those at
+    the lower quartile, the median and the upper quartile of the per-image mIoU
+    gain (position floor(q * (n - 1)) of the list sorted by gain, then file
+    name; q = 0.5 is the main set's pick).
+  iSAID, six tiles: the two main tiles, then the tile with the most pixels of
+    each of SUPP_ISAID_CLASSES, skipping tiles already chosen.  Ground truth
+    only.
+
 The first run must be the frozen probe and the second a LoRA run; their gain
 drives the LoveDA selection.  Columns follow the order of --runs.  The colours
 are a display palette chosen for this figure (iSAID's devkit colours are too
@@ -39,6 +51,7 @@ dark to read), listed in panels.json.
         --runs runs/p2_probe_s0 runs/p2_lora_r32_s0 runs/p2_fullft_lr1e5
     uv run python scripts/qualitative.py --dataset isaid --out runs/qualitative/isaid
         --runs runs/p2_isaid_probe_s0 runs/p2_isaid_r32_s0 runs/p2_isaid_fullft_s0
+    (add --set supplement to either command for the supplementary set)
 """
 import argparse
 import json
@@ -59,6 +72,8 @@ TOL_MOVED = 1e-3      # stage 3 (LoveDA): share of an image's pixels that may ch
 TOL_TILE_ACC = 0.1    # stage 3 (iSAID): tile accuracy difference, percentage points
 MIN_SHARE, MIN_CLASSES = 0.05, 3
 FIELD_CLASSES = ["baseball_diamond", "Ground_Track_Field", "Roundabout", "Soccer_ball_field"]
+SUPP_QUANTILES = (0.25, 0.5, 0.75)                               # --set supplement, LoveDA
+SUPP_ISAID_CLASSES = ["Large_Vehicle", "plane", "Harbor", "Bridge"]   # --set supplement, iSAID
 
 COLOURS = {   # RGB display palettes, index = class index
     "loveda": [(255, 255, 255), (220, 20, 20), (255, 215, 0), (30, 90, 230),
@@ -218,6 +233,59 @@ def select_isaid(ds, stats):
     return picks, rule
 
 
+def select_loveda_supplement(ds, stats):
+    """--set supplement: per domain, the eligible images at SUPP_QUANTILES of the gain."""
+    cm0 = stats[0]["cm"]
+    gt = cm0.sum(2)
+    share = gt / np.maximum(gt.sum(1, keepdims=True), 1)
+    eligible = (share >= MIN_SHARE).sum(1) >= MIN_CLASSES
+    per_img = np.array([[miou(st["cm"][i]) for st in stats] for i in range(len(ds.items))])
+    gain = per_img[:, 1] - per_img[:, 0]
+    picks = []
+    for dom in ("Urban", "Rural"):
+        cand = [i for i, (p, _) in enumerate(ds.items)
+                if eligible[i] and p.parent.parent.name == dom]
+        if not cand:
+            raise SystemExit(f"no eligible {dom} images")
+        cand.sort(key=lambda i: (gain[i], ds.items[i][0].name))
+        for q in SUPP_QUANTILES:
+            i = cand[int(q * (len(cand) - 1))]
+            picks.append({"example": f"loveda_{dom.lower()}_q{round(q * 100)}", "image_index": i,
+                          "image": ds.items[i][0].name, "domain": dom, "quantile": q,
+                          "eligible_in_domain": len(cand), "gain": float(gain[i]),
+                          "per_image_miou": [float(v) for v in per_img[i]]})
+    rule = (f"LoveDA Val, three images per domain: among images in which at least {MIN_CLASSES} "
+            f"classes each cover >= {MIN_SHARE:.0%} of the labelled pixels, the images at the "
+            f"lower quartile, median and upper quartile of the per-image mIoU gain of the second "
+            f"run over the first (position floor(q * (n - 1)) of the list sorted by gain, then "
+            f"file name); the median is the main set's pick.")
+    return picks, rule
+
+
+def select_isaid_supplement(ds, stats):
+    """--set supplement: the two main tiles, then the tile with the most pixels of each of
+    SUPP_ISAID_CLASSES, skipping tiles already chosen (ties: the earliest tile)."""
+    picks, _ = select_isaid(ds, stats)
+    counts = stats[0]["counts"]
+    cls = isa.CLASSES
+    taken = {p["tile_index"] for p in picks}
+    for c in SUPP_ISAID_CLASSES:
+        score_k = counts[:, cls.index(c)]
+        k = int(next(j for j in np.argsort(-score_k, kind="stable") if int(j) not in taken))
+        taken.add(k)
+        i, (y, x) = ds.index[k]
+        picks.append({"example": f"isaid_{c.lower()}", "tile_index": k, "image": ds.items[i][0].name,
+                      "y": int(y), "x": int(x), "criterion_pixels": int(score_k[k]),
+                      "tile_accuracy": [float(100 * st["correct"][k] / max(st["scored"][k], 1))
+                                        for st in stats]})
+    rule = ("iSAID val, six tiles of the 518 px evaluation grid: the two main tiles (the most "
+            "Small_Vehicle pixels; the most pixels of the field-scale classes "
+            f"{', '.join(FIELD_CLASSES)}), then the tile with the most pixels of each of "
+            f"{', '.join(SUPP_ISAID_CLASSES)}, skipping tiles already chosen; ground truth only, "
+            "pixels counted once.")
+    return picks, rule
+
+
 def colourise(lbl, palette, ignore):
     pal = np.array(palette, dtype=np.uint8)
     out = np.empty(lbl.shape + (3,), dtype=np.uint8)
@@ -345,7 +413,11 @@ def main():
                     help="frozen probe, LoRA run, third run (e.g. full FT), in column order")
     ap.add_argument("--out", required=True)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--set", choices=["main", "supplement"], default="main",
+                    help="main: Fig. 4's examples; supplement: the larger supplementary set, "
+                         "written to *_supplement files beside the main ones")
     args = ap.parse_args()
+    suffix = "" if args.set == "main" else "_supplement"
 
     torch.backends.cudnn.benchmark = True           # as train_v2
     torch.backends.cuda.matmul.allow_tf32 = True
@@ -374,14 +446,17 @@ def main():
     stats = [stage1(run, model, c, stored, ds, args, n_cls, ignore, dev)
              for run, model, c, stored, _ in loaded]
 
-    if args.dataset == "loveda":
-        picks, rule = select_loveda(ds, stats)
+    if args.set == "main":
+        picks, rule = (select_loveda if args.dataset == "loveda" else select_isaid)(ds, stats)
     else:
-        picks, rule = select_isaid(ds, stats)
+        picks, rule = (select_loveda_supplement if args.dataset == "loveda"
+                       else select_isaid_supplement)(ds, stats)
     sel = {"dataset": args.dataset, "rule": rule,
            "runs": [run.name for run, *_ in loaded],
            "labels": [label for *_, label in loaded], "examples": picks}
-    (out / "selection.json").write_text(json.dumps(sel, indent=2))
+    if args.set != "main":
+        sel["set"] = args.set
+    (out / f"selection{suffix}.json").write_text(json.dumps(sel, indent=2))
     for p in picks:
         print(f"  selected {p['example']}: {p['image']}"
               + (f" tile ({p['y']},{p['x']})" if "tile_index" in p else ""))
@@ -399,14 +474,15 @@ def main():
     columns = ["image", "gt"] + [name for name, _ in models]
     labels = ["Image", "Ground truth"] + [label for *_, label in loaded]
     grid = preview(rows, columns, labels)
-    save_rgb(out / "preview.png", grid)
-    save_rgb(out / "legend.png", legend(classes, palette, grid.shape[1]))
-    (out / "panels.json").write_text(json.dumps(
+    save_rgb(out / f"preview{suffix}.png", grid)
+    save_rgb(out / f"legend{suffix}.png", legend(classes, palette, grid.shape[1]))
+    (out / f"panels{suffix}.json").write_text(json.dumps(
         {"columns": columns, "labels": labels,
          "rows": [{k: str(v) for k, v in r.items()} for r in rows],
          "palette": {c: list(col) for c, col in zip(classes, palette)},
          "ignore_colour": list(IGNORE_COLOUR)}, indent=2))
-    print(f"wrote {out / 'preview.png'}, {out / 'legend.png'}, {len(rows) * len(columns)} panels")
+    print(f"wrote {out / f'preview{suffix}.png'}, {out / f'legend{suffix}.png'}, "
+          f"{len(rows) * len(columns)} panels")
 
 
 if __name__ == "__main__":
