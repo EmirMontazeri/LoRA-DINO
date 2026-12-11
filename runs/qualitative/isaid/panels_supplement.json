@@ -143,5 +143,97 @@
     128,
     128,
     128
+  ],
+  "checks": [
+    {
+      "example": "isaid_small_vehicle",
+      "run": "p2_isaid_probe_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_small_vehicle",
+      "run": "p2_isaid_r32_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_small_vehicle",
+      "run": "p2_isaid_fullft_s0",
+      "tile_accuracy_diff": -1.4210854715202004e-14
+    },
+    {
+      "example": "isaid_field_scale",
+      "run": "p2_isaid_probe_s0",
+      "tile_accuracy_diff": 1.4210854715202004e-14
+    },
+    {
+      "example": "isaid_field_scale",
+      "run": "p2_isaid_r32_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_field_scale",
+      "run": "p2_isaid_fullft_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_large_vehicle",
+      "run": "p2_isaid_probe_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_large_vehicle",
+      "run": "p2_isaid_r32_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_large_vehicle",
+      "run": "p2_isaid_fullft_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_plane",
+      "run": "p2_isaid_probe_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_plane",
+      "run": "p2_isaid_r32_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_plane",
+      "run": "p2_isaid_fullft_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_harbor",
+      "run": "p2_isaid_probe_s0",
+      "tile_accuracy_diff": -7.105427357601002e-15
+    },
+    {
+      "example": "isaid_harbor",
+      "run": "p2_isaid_r32_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_harbor",
+      "run": "p2_isaid_fullft_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_bridge",
+      "run": "p2_isaid_probe_s0",
+      "tile_accuracy_diff": -1.4210854715202004e-14
+    },
+    {
+      "example": "isaid_bridge",
+      "run": "p2_isaid_r32_s0",
+      "tile_accuracy_diff": 0.0
+    },
+    {
+      "example": "isaid_bridge",
+      "run": "p2_isaid_fullft_s0",
+      "tile_accuracy_diff": 0.0
+    }
   ]
 }

@@ -1,0 +1,194 @@
+{
+  "columns": [
+    "image",
+    "gt",
+    "p2_probe_s0",
+    "p2_lora_r32_s0",
+    "p2_fullft_lr1e5"
+  ],
+  "labels": [
+    "Image",
+    "Ground truth",
+    "Frozen probe",
+    "LoRA r32",
+    "Full FT"
+  ],
+  "rows": [
+    {
+      "image": "runs\\qualitative\\loveda\\panels\\loveda_urban_q25_image.png",
+      "gt": "runs\\qualitative\\loveda\\panels\\loveda_urban_q25_gt.png",
+      "p2_probe_s0": "runs\\qualitative\\loveda\\panels\\loveda_urban_q25_p2_probe_s0.png",
+      "p2_lora_r32_s0": "runs\\qualitative\\loveda\\panels\\loveda_urban_q25_p2_lora_r32_s0.png",
+      "p2_fullft_lr1e5": "runs\\qualitative\\loveda\\panels\\loveda_urban_q25_p2_fullft_lr1e5.png"
+    },
+    {
+      "image": "runs\\qualitative\\loveda\\panels\\loveda_urban_q50_image.png",
+      "gt": "runs\\qualitative\\loveda\\panels\\loveda_urban_q50_gt.png",
+      "p2_probe_s0": "runs\\qualitative\\loveda\\panels\\loveda_urban_q50_p2_probe_s0.png",
+      "p2_lora_r32_s0": "runs\\qualitative\\loveda\\panels\\loveda_urban_q50_p2_lora_r32_s0.png",
+      "p2_fullft_lr1e5": "runs\\qualitative\\loveda\\panels\\loveda_urban_q50_p2_fullft_lr1e5.png"
+    },
+    {
+      "image": "runs\\qualitative\\loveda\\panels\\loveda_urban_q75_image.png",
+      "gt": "runs\\qualitative\\loveda\\panels\\loveda_urban_q75_gt.png",
+      "p2_probe_s0": "runs\\qualitative\\loveda\\panels\\loveda_urban_q75_p2_probe_s0.png",
+      "p2_lora_r32_s0": "runs\\qualitative\\loveda\\panels\\loveda_urban_q75_p2_lora_r32_s0.png",
+      "p2_fullft_lr1e5": "runs\\qualitative\\loveda\\panels\\loveda_urban_q75_p2_fullft_lr1e5.png"
+    },
+    {
+      "image": "runs\\qualitative\\loveda\\panels\\loveda_rural_q25_image.png",
+      "gt": "runs\\qualitative\\loveda\\panels\\loveda_rural_q25_gt.png",
+      "p2_probe_s0": "runs\\qualitative\\loveda\\panels\\loveda_rural_q25_p2_probe_s0.png",
+      "p2_lora_r32_s0": "runs\\qualitative\\loveda\\panels\\loveda_rural_q25_p2_lora_r32_s0.png",
+      "p2_fullft_lr1e5": "runs\\qualitative\\loveda\\panels\\loveda_rural_q25_p2_fullft_lr1e5.png"
+    },
+    {
+      "image": "runs\\qualitative\\loveda\\panels\\loveda_rural_q50_image.png",
+      "gt": "runs\\qualitative\\loveda\\panels\\loveda_rural_q50_gt.png",
+      "p2_probe_s0": "runs\\qualitative\\loveda\\panels\\loveda_rural_q50_p2_probe_s0.png",
+      "p2_lora_r32_s0": "runs\\qualitative\\loveda\\panels\\loveda_rural_q50_p2_lora_r32_s0.png",
+      "p2_fullft_lr1e5": "runs\\qualitative\\loveda\\panels\\loveda_rural_q50_p2_fullft_lr1e5.png"
+    },
+    {
+      "image": "runs\\qualitative\\loveda\\panels\\loveda_rural_q75_image.png",
+      "gt": "runs\\qualitative\\loveda\\panels\\loveda_rural_q75_gt.png",
+      "p2_probe_s0": "runs\\qualitative\\loveda\\panels\\loveda_rural_q75_p2_probe_s0.png",
+      "p2_lora_r32_s0": "runs\\qualitative\\loveda\\panels\\loveda_rural_q75_p2_lora_r32_s0.png",
+      "p2_fullft_lr1e5": "runs\\qualitative\\loveda\\panels\\loveda_rural_q75_p2_fullft_lr1e5.png"
+    }
+  ],
+  "palette": {
+    "background": [
+      255,
+      255,
+      255
+    ],
+    "building": [
+      220,
+      20,
+      20
+    ],
+    "road": [
+      255,
+      215,
+      0
+    ],
+    "water": [
+      30,
+      90,
+      230
+    ],
+    "barren": [
+      160,
+      120,
+      190
+    ],
+    "forest": [
+      30,
+      160,
+      50
+    ],
+    "agriculture": [
+      240,
+      180,
+      120
+    ]
+  },
+  "ignore_colour": [
+    128,
+    128,
+    128
+  ],
+  "checks": [
+    {
+      "example": "loveda_urban_q25",
+      "run": "p2_probe_s0",
+      "pixels_moved_pct": 0.028228759765625
+    },
+    {
+      "example": "loveda_urban_q25",
+      "run": "p2_lora_r32_s0",
+      "pixels_moved_pct": 0.054645538330078125
+    },
+    {
+      "example": "loveda_urban_q25",
+      "run": "p2_fullft_lr1e5",
+      "pixels_moved_pct": 0.04024505615234375
+    },
+    {
+      "example": "loveda_urban_q50",
+      "run": "p2_probe_s0",
+      "pixels_moved_pct": 0.010585784912109375
+    },
+    {
+      "example": "loveda_urban_q50",
+      "run": "p2_lora_r32_s0",
+      "pixels_moved_pct": 0.09851455688476562
+    },
+    {
+      "example": "loveda_urban_q50",
+      "run": "p2_fullft_lr1e5",
+      "pixels_moved_pct": 0.03070831298828125
+    },
+    {
+      "example": "loveda_urban_q75",
+      "run": "p2_probe_s0",
+      "pixels_moved_pct": 0.051003441712246744
+    },
+    {
+      "example": "loveda_urban_q75",
+      "run": "p2_lora_r32_s0",
+      "pixels_moved_pct": 0.15117420123509934
+    },
+    {
+      "example": "loveda_urban_q75",
+      "run": "p2_fullft_lr1e5",
+      "pixels_moved_pct": 0.06997672202920253
+    },
+    {
+      "example": "loveda_rural_q25",
+      "run": "p2_probe_s0",
+      "pixels_moved_pct": 0.011539459228515625
+    },
+    {
+      "example": "loveda_rural_q25",
+      "run": "p2_lora_r32_s0",
+      "pixels_moved_pct": 0.028705596923828125
+    },
+    {
+      "example": "loveda_rural_q25",
+      "run": "p2_fullft_lr1e5",
+      "pixels_moved_pct": 0.057125091552734375
+    },
+    {
+      "example": "loveda_rural_q50",
+      "run": "p2_probe_s0",
+      "pixels_moved_pct": 0.009059906005859375
+    },
+    {
+      "example": "loveda_rural_q50",
+      "run": "p2_lora_r32_s0",
+      "pixels_moved_pct": 0.07686614990234375
+    },
+    {
+      "example": "loveda_rural_q50",
+      "run": "p2_fullft_lr1e5",
+      "pixels_moved_pct": 0.034236907958984375
+    },
+    {
+      "example": "loveda_rural_q75",
+      "run": "p2_probe_s0",
+      "pixels_moved_pct": 0.014019012451171875
+    },
+    {
+      "example": "loveda_rural_q75",
+      "run": "p2_lora_r32_s0",
+      "pixels_moved_pct": 0.10480880737304688
+    },
+    {
+      "example": "loveda_rural_q75",
+      "run": "p2_fullft_lr1e5",
+      "pixels_moved_pct": 0.0614166259765625
+    }
+  ]
+}
