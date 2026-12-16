@@ -51,3 +51,4 @@ docs/**/*.tex
 !/runs/qualitative/*/panels.json
 !/runs/qualitative/*/selection_supplement.json
 !/runs/qualitative/*/panels_supplement.json
+!/docs/**/fig1_loveda_rank.png
