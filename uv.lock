@@ -770,8 +770,8 @@ requires-dist = [
     { name = "opencv-python", specifier = ">=5.0.0.93" },
     { name = "pillow", specifier = ">=12.3.0" },
     { name = "scikit-learn", specifier = ">=1.7.2" },
-    { name = "torch", specifier = ">=2.13.0", index = "https://download.pytorch.org/whl/cu126" },
-    { name = "transformers", specifier = ">=5.15.1" },
+    { name = "torch", specifier = ">=2.10.0", index = "https://download.pytorch.org/whl/cu126" },
+    { name = "transformers", specifier = ">=5.15.1,<5.18" },
 ]
 
 [[package]]
