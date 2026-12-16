@@ -9,7 +9,7 @@ bilinear upsampling of the logits:
   mlp      Linear(D -> hidden) -> GELU -> Linear(hidden -> C), per token
   mlp_ctx  mlp with two residual 3x3 depthwise-conv blocks on the token grid
            between its layers: z = z + GELU(dwconv(z)).  Adds local spatial
-           context (5x5 tokens) at ~2% more parameters than mlp, and can
+           context (5x5 tokens) at ~2.5% more parameters than mlp, and can
            represent mlp exactly (conv weights 0), so mlp_ctx vs mlp isolates
            spatial mixing, not capacity.
 """
