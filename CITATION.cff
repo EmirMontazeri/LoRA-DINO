@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this code or the run records, please cite the paper below."
+title: "LoRA-DINO: code and run records for 'What Validation Misses: Evaluating Low-Rank Adaptation of DINOv2 for Aerial Semantic Segmentation'"
+type: software
+authors:
+  - family-names: Montazeri
+    given-names: Amirmohammad
+    affiliation: Sejong University
+    orcid: "https://orcid.org/0009-0000-1199-3544"
+version: 1.0.0
+date-released: "2026-12-17"
+license: MIT
+repository-code: "https://github.com/EmirMontazeri/LoRA-DINO"
+keywords:
+  - DINOv2
+  - LoRA
+  - parameter-efficient fine-tuning
+  - semantic segmentation
+  - remote sensing
+  - LoveDA
+  - iSAID
+preferred-citation:
+  type: article
+  title: "What Validation Misses: Evaluating Low-Rank Adaptation of DINOv2 for Aerial Semantic Segmentation"
+  authors:
+    - family-names: Montazeri
+      given-names: Amirmohammad
+      affiliation: Sejong University
+      orcid: "https://orcid.org/0009-0000-1199-3544"
+    - family-names: Dang
+      given-names: L. Minh
+      affiliation: Ho Chi Minh City Open University
+      orcid: "https://orcid.org/0000-0001-7691-3453"
+    - family-names: Moon
+      given-names: Hyeonjoon
+      affiliation: Sejong University
+      orcid: "https://orcid.org/0000-0001-7668-3838"
+  journal: "arXiv preprint arXiv:2612.24184"
+  year: 2026
+  doi: "10.48550/arXiv.2612.24184"
+  url: "https://arxiv.org/abs/2612.24184"
