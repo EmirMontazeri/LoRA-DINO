@@ -2,3 +2,4 @@
 *.csv text eol=crlf
 *.png binary
 *.zip binary
+*.ps1 linguist-detectable=false
