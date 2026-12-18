@@ -136,7 +136,8 @@ The arrays are uncompressed, so they need much more disk space than the PNGs. Th
 
 ## Installation
 
-Training requires an NVIDIA GPU. At the default batch of 32, ViT-B LoRA runs peak at about 13 GB of GPU memory and full fine-tuning at about 21 GB (Table 5 of the paper). Memory scales with the batch size, set with `--batch` (default 32; see [Training](#training)). At batch 8, ViT-B LoRA r32 peaks at about 3.7 GB, ViT-B full fine-tuning at about 6.4 GB and ViT-L LoRA r32 at about 9.8 GB (Table S20); the paper's backbone-size study was trained at batch 8. A different batch size changes the training (the number of steps per epoch), so results will not exactly match runs at another batch size.
+Training requires an NVIDIA GPU. At the default batch of 32 (see [Training](#training)), ViT-B LoRA runs peak at about 13 GB of GPU memory and full fine-tuning at about 21 GB (Table 5 of the paper). Memory scales with the batch size, set with `--batch` . At batch 8, ViT-B LoRA r32 peaks at about 3.7 GB, ViT-B full fine-tuning at about 6.4 GB and ViT-L LoRA r32 at about 9.8 GB (Table S20); the paper's backbone-size study was trained at batch 8. A different batch size changes the training (the number of steps per epoch), so results will not exactly match runs at another batch size.
+
 Reproducing the paper's numbers from the run records needs neither a GPU nor the datasets (see [Reproducing the paper's numbers](#reproducing-the-papers-numbers)).
 
 Tested on:
