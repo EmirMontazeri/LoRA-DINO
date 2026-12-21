@@ -1,6 +1,6 @@
 [project]
 name = "lora-dino"
-version = "1.0.0"
+version = "1.0.1"
 description = "Code and run records for 'What Validation Misses: Evaluating Low-Rank Adaptation of DINOv2 for Aerial Semantic Segmentation' (arXiv:2612.24184)"
 readme = "README.md"
 requires-python = ">=3.10,<3.15"
